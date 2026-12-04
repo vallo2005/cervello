@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cervello">
+<meta name="theme-color" content="#0f1f19">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Cervello</title>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<style>
+  html,body{margin:0;background:#0f1f19;color:#e8f1ea;font:15px -apple-system,system-ui,sans-serif}
+  #boot{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;z-index:100;background:#0f1f19;transition:opacity .4s}
+  #boot.off{opacity:0;pointer-events:none}
+  #boot b{font:italic 64px Georgia,serif;color:#e8c55a;display:block}
+  #boot p{color:#9fb3a9;max-width:30ch;margin:12px auto 0}
+  #pushbtn{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));z-index:60;border:0;border-radius:999px;padding:9px 14px;font:600 13px -apple-system,system-ui;background:#e8c55a;color:#0f1f19;box-shadow:0 8px 24px rgba(0,0,0,.35);display:none}
+</style>
+</head>
+<body>
+<div id="boot"><div><b>c</b><p id="bootmsg">Caricamento…</p></div></div>
+<button id="pushbtn">Attiva notifiche</button>
+<script>
+/* ================= CONFIGURAZIONE ================= */
+var API = 'https://script.google.com/macros/s/AKfycbwvPNaTZ6P-V83P4-_UaMsSNh8fTQx5VsG5LMuWYbEHWN1AMWAJ5MfjGtv3lZWmsVjknA/exec';                 // web app Apps Script (accesso: chiunque, protetta da chiave)
+var ONESIGNAL_APP_ID = '82d8685a-1434-4c8b-ad38-f2318e0377c8';
+var UTENTE = 'pupo';                     // id con cui il motore ti manda le notifiche
+
+/* ================= CHIAVE DI ACCESSO =================
+   Arriva una volta sola dal link che ti manda il motore per email (…/cervello/#k=…)
+   e resta salvata su questo telefono. */
+(function () {
+  var m = location.hash.match(/k=([A-Za-z0-9_-]+)/);
+  if (m) { try { localStorage.setItem('cervello_k', m[1]); } catch (e) {} history.replaceState(null, '', location.pathname); }
+})();
+var K = null; try { K = localStorage.getItem('cervello_k'); } catch (e) {}
+
+/* ================= PONTE verso Apps Script =================
+   La grafica usa google.script.run come se fosse dentro Apps Script:
+   qui ogni chiamata diventa una richiesta al motore. */
+function chiama(fn, args) {
+  return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn: fn, args: args || [], k: K }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.e || 'Errore'); return j.r; });
+}
+function runner(ok, ko) {
+  return new Proxy({}, { get: function (t, k) {
+    if (k === 'withSuccessHandler') return function (f) { return runner(f, ko); };
+    if (k === 'withFailureHandler') return function (f) { return runner(ok, f); };
+    if (k === 'withUserObject') return function () { return runner(ok, ko); };
+    return function () { chiama(k, [].slice.call(arguments)).then(function (r) { ok && ok(r); }, function (e) { ko ? ko(e) : console.error(e); }); };
+  } });
+}
+window.google = { script: { run: runner(null, null) } };
+
+/* ================= NOTIFICHE PUSH (OneSignal, come APP BAULICA) ================= */
+var OS = null;
+var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+if (ONESIGNAL_APP_ID.indexOf('__') < 0) {
+  OneSignalDeferred.push(async function (O) {
+    try {
+      await O.init({ appId: ONESIGNAL_APP_ID, serviceWorkerPath: '/cervello/OneSignalSDKWorker.js',
+        serviceWorkerParam: { scope: '/cervello/' }, notifyButton: { enable: false } });
+      OS = O; await O.login(UTENTE); aggiornaBottone();
+    } catch (e) { console.error('OneSignal', e); }
+  });
+}
+function aggiornaBottone() {
+  var b = document.getElementById('pushbtn');
+  var serve = 'Notification' in window && Notification.permission !== 'granted' && (!ios || standalone);
+  b.style.display = serve ? 'block' : 'none';
+}
+document.getElementById('pushbtn').onclick = async function () {
+  try {
+    if (OS) { await OS.Notifications.requestPermission(); await OS.User.PushSubscription.optIn(); await OS.login(UTENTE); }
+    else if ('Notification' in window) { await Notification.requestPermission(); }
+  } catch (e) { alert('Notifiche: ' + e.message); }
+  aggiornaBottone();
+};
+
+/* ================= CARICA LA GRAFICA DAL MOTORE ================= */
+function msg(t) { document.getElementById('bootmsg').innerHTML = t; }
+function avvia() {
+  if (API.indexOf('__') === 0) { msg('Pagina non ancora collegata al motore.'); return; }
+  if (!K) { msg('Apri il link di accesso che ti è arrivato per email<br>(oggetto: <i>Cervello – link di accesso</i>).'); return; }
+  fetch(API + '?a=ui&k=' + encodeURIComponent(K))
+    .then(function (r) { return r.text(); })
+    .then(function (html) {
+      if (html.indexOf('<!DOCTYPE') < 0 && html.indexOf('<html') < 0) { msg(html || 'Accesso non valido.'); return; }
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      // stili e font nella head
+      doc.head.querySelectorAll('style,link[rel=stylesheet],link[rel=preconnect]').forEach(function (n) { document.head.appendChild(n.cloneNode(true)); });
+      // contenuto della pagina
+      var boot = document.getElementById('boot'), btn = document.getElementById('pushbtn');
+      [].slice.call(doc.body.attributes).forEach(function (a) { document.body.setAttribute(a.name, a.value); });
+      var scripts = [];
+      [].slice.call(doc.body.childNodes).forEach(function (n) {
+        if (n.nodeName === 'SCRIPT') { scripts.push(n.textContent); return; }
+        document.body.insertBefore(document.importNode(n, true), boot);
+      });
+      document.body.appendChild(btn);
+      scripts.forEach(function (code) { var s = document.createElement('script'); s.textContent = code; document.body.appendChild(s); });
+      setTimeout(function () { boot.classList.add('off'); }, 150);
+      aggiornaBottone();
+    })
+    .catch(function (e) { msg('Connessione assente o lenta: riprova.<br><small>' + e.message + '</small>'); });
+}
+avvia();
+</script>
+</body>
+</html>
