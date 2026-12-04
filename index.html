@@ -101,8 +101,12 @@ function avvia() {
     };
     return;
   }
-  fetch('ui.html', { cache: 'no-cache' })   // grafica servita da GitHub: si apre subito
-    .then(function (r) { return r.text(); })
+  // grafica: quella salvata sul telefono si apre all'istante, poi controllo se ce n'è una nuova (vale dalla prossima apertura)
+  var salvata = null; try { salvata = localStorage.getItem('cervello_ui'); } catch (e) {}
+  var nuova = fetch('ui.html', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function (h) { try { if (h !== salvata) localStorage.setItem('cervello_ui', h); } catch (e) {} return h; });
+  if (salvata) nuova.catch(function () {});
+  (salvata ? Promise.resolve(salvata) : nuova)
     .then(function (html) {
       if (html.indexOf('<!DOCTYPE') < 0 && html.indexOf('<html') < 0) { msg(html || 'Accesso non valido.'); return; }
       var doc = new DOMParser().parseFromString(html, 'text/html');

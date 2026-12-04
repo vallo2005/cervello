@@ -236,8 +236,8 @@ body,.c,.app,.wd{transition:background-color .35s var(--ease),color .35s var(--e
 @keyframes smp{50%{box-shadow:0 0 0 5px rgba(242,210,122,.25)}}
 @media (prefers-reduced-motion:reduce){.sm-d.t{animation:none}}
 /* bot */
-.kpi{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 8px}
-.kpi div b{display:block;font-size:24px;letter-spacing:-.02em}.kpi div span{font-size:12px;color:var(--ink2)}
+.bkpi{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 8px}
+.bkpi div b{display:block;font-size:24px;letter-spacing:-.02em}.bkpi div span{font-size:12px;color:var(--ink2)}
 .up{color:#1b8a52}.dn{color:#c8102e}
 .tgbtn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;background:#229ED9;color:#fff;text-decoration:none}
 </style>
@@ -295,7 +295,7 @@ body,.c,.app,.wd{transition:background-color .35s var(--ease),color .35s var(--e
     <div class="bento">
       <div class="c s5 dark"><div class="ch"><h2><svg class="i"><use href="#i-grad"/></svg>Esami ed esoneri</h2><button class="ib" data-form="Esami" aria-label="Aggiungi esame" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.14)"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="esami"></div></div>
       <div class="c s7"><div class="ch"><h2><svg class="i"><use href="#i-clip"/></svg>Quadro attività</h2><a class="btn ghost" id="qLink" target="_blank">Apri</a></div><div id="quadro"></div></div>
-      <div class="c s7"><div class="ch"><h2><svg class="i"><use href="#i-trend"/></svg>Piano degli Studi</h2><small>3ª Classe SM</small></div><div class="kpi"><b id="pdsPct">0%</b><span id="pdsTot"></span></div><div id="pds"></div></div>
+      <div class="c s7"><div class="ch"><h2><svg class="i"><use href="#i-trend"/></svg>Piano degli Studi</h2><button class="ib" data-form="PdS" aria-label="Aggiungi attività PdS"><svg class="i"><use href="#i-plus"/></svg></button></div><div class="kpi"><b id="pdsPct">0%</b><span id="pdsTot"></span></div><div id="pds"></div></div>
       <div class="c s5"><div class="ch"><h2><svg class="i"><use href="#i-shield"/></svg>Guardie</h2><button class="ib" data-form="Turni" aria-label="Aggiungi turno"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="turni"></div></div>
       <div class="c s6"><div class="ch"><h2><svg class="i"><use href="#i-clip"/></svg>BO · rapporti · statini</h2><button class="ib" data-form="Servizio" aria-label="Aggiungi scadenza"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="servizio"></div></div>
       <div class="c s6"><div class="ch"><h2><svg class="i"><use href="#i-cal"/></svg>Calendario a.a.</h2><button class="ib" data-form="Calendario" aria-label="Aggiungi evento"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="cal"></div></div>
@@ -445,12 +445,12 @@ function render(){
   const tg=u=>u?`<a class="tgbtn" href="https://t.me/${esc(u)}" target="_blank" rel="noopener">${ic('send')} Telegram</a>`:'';
   const logs=a=>(a||[]).map(l=>`<div class="row"><span class="tm">${esc(String(l.quando).slice(5).replace(/^(\d\d)-(\d\d)/,'$2/$1'))}</span><div class="t"><b>${esc(l.titolo)}</b><span>${esc(l.testo)}</span></div></div>`).join('');
   if(B.trading){const T=B.trading;$('trTitolo').textContent=T.nome||'Trading';$('trTg').innerHTML=tg(T.tg);
-    $('trading').innerHTML=(T.conto?`<div class="kpi"><div><b>${eur(T.conto.equity)}</b><span>valore conto</span></div><div><b class="${T.conto.pnl>=0?'up':'dn'}">${eur(T.conto.pnl)} · ${pc(T.conto.pnlPct)}</b><span>oggi</span></div>${T.spyPct!=null?`<div><b class="${T.spyPct>=0?'up':'dn'}">${pc(T.spyPct)}</b><span>SPY oggi</span></div>`:''}</div>`
+    $('trading').innerHTML=(T.conto?`<div class="bkpi"><div><b>${eur(T.conto.equity)}</b><span>valore conto</span></div><div><b class="${T.conto.pnl>=0?'up':'dn'}">${eur(T.conto.pnl)} · ${pc(T.conto.pnlPct)}</b><span>oggi</span></div>${T.spyPct!=null?`<div><b class="${T.spyPct>=0?'up':'dn'}">${pc(T.spyPct)}</b><span>SPY oggi</span></div>`:''}</div>`
       +(T.posizioni&&T.posizioni.length?T.posizioni.map(p=>`<div class="row"><span class="tm">${esc(p.sim)}</span><div class="t"><b>${p.qta} az. · ${eur(p.valore)}</b></div><b class="${p.pct>=0?'up':'dn'}">${pc(p.pct)}</b></div>`).join(''):'<div class="row"><div class="t"><span>Nessuna posizione aperta</span></div></div>')
       :empty(T.errore?'Alpaca: '+T.errore:'Per vedere il conto servono le chiavi Alpaca paper in Apps Script.'))
       +(T.log&&T.log.length?'<div class="lbl">Pagelle della domenica</div>'+logs(T.log):'');}
   if(B.drop){const R=B.drop;$('drTitolo').textContent=R.nome||'Drop-bot';$('drTg').innerHTML=tg(R.tg);
-    $('drop').innerHTML=(R.errore?empty('Drop-bot: '+R.errore):`<div class="kpi"><div><b>${R.capi||0}</b><span>capi seguiti</span></div><div><b>${(R.marche||[]).length}</b><span>marche</span></div><div><b>${esc((R.taglie||[]).join('/'))}</b><span>taglie</span></div></div>`)
+    $('drop').innerHTML=(R.errore?empty('Drop-bot: '+R.errore):`<div class="bkpi"><div><b>${R.capi||0}</b><span>capi seguiti</span></div><div><b>${(R.marche||[]).length}</b><span>marche</span></div><div><b>${esc((R.taglie||[]).join('/'))}</b><span>taglie</span></div></div>`)
       +(R.log&&R.log.length?'<div class="lbl">Ultimi sconti</div>'+logs(R.log):'<div class="lbl">Ultimi sconti</div>'+empty('Gli avvisi del bot compariranno qui.'))
       +(R.lista&&R.lista.length?'<div class="lbl">In lista</div>'+R.lista.slice(0,6).map(c=>`<a class="row" href="${esc(c.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="tm">${esc(c.sito.split('.')[0])}</span><div class="t"><b style="text-transform:capitalize">${esc(c.nome)}</b>${c.max?`<span>max ${esc(c.max)}€</span>`:''}</div></a>`).join(''):'');}
 
@@ -462,7 +462,7 @@ function render(){
   $('quadro').innerHTML=(qo.length?'<div class="lbl">Oggi</div>'+ql(qo):'')+(qd.length?'<div class="lbl">Domani</div>'+ql(qd):'')+(!qo.length&&!qd.length?empty('Quando esce il quadro di domani ti arriva una notifica e lo trovi qui.'):'');
   let tot=0,fat=0;
   $('pds').innerHTML=D.pds.map(p=>{tot+=p.periodi_tot;fat+=Math.min(p.svolti,p.periodi_tot);const w=p.periodi_tot?Math.min(1,p.svolti/p.periodi_tot):0;
-    return`<div class="row"><div class="t"><b>${esc(p.attivita)}</b><span>${esc(p.categoria)} · ${p.svolti} di ${p.periodi_tot} periodi</span><div class="bar"><i style="--w:0" data-w="${w}"></i></div></div><div class="stepper"><button data-pds="${p.id}:-1" aria-label="Togli un periodo">−</button><button data-pds="${p.id}:1" aria-label="Aggiungi un periodo">+</button></div></div>`}).join('');
+    return`<div class="row"><div class="t" data-edit="PdS:${p.id}" style="cursor:pointer" title="Tocca per modificare"><b>${esc(p.attivita)}</b><span>${esc(p.categoria)} · ${p.svolti} di ${p.periodi_tot} periodi · modifica</span><div class="bar"><i style="--w:${window._giaReso?w:0}" data-w="${w}"></i></div></div><div class="stepper"><button data-pds="${p.id}:-1" aria-label="Togli un periodo">−</button><button data-pds="${p.id}:1" aria-label="Aggiungi un periodo">+</button></div></div>`}).join('');
   const pp=tot?Math.round(fat/tot*100):0;$('pdsPct').textContent=pp+'%';$('pdsTot').textContent=fat+' di '+tot+' periodi svolti';
   const nt=D.turni[0];
   $('tagsAcc').innerHTML=(ex?`<span class="tag solid">${ic('grad')} ${esc(ex.materia)} tra ${ex.giorni} gg</span>`:'')+`<span class="tag">${ic('trend')} PdS ${pp}%</span>`+(nt?`<span class="tag">${ic('shield')} guardia ${dmy(nt.data)}</span>`:'');
@@ -485,6 +485,7 @@ function render(){
   $('piano').innerHTML=D.allenPiano.length?Object.keys(by).sort().map(g=>`<div class="row"><span class="tm">${GIORNI[g].slice(0,3)}</span><div class="t">${by[g].map(p=>`<span class="chip">${esc(p.ora?p.ora+' · ':'')}${esc(p.attivita)}<button class="x" data-del="AllenPiano:${p.id}" aria-label="Elimina" style="padding:0">${ic('x')}</button></span>`).join('')}</div></div>`).join(''):empty('Premi + e aggiungi giorno, attività e ora.');
 
   requestAnimationFrame(()=>document.querySelectorAll('.bar i').forEach(b=>b.style.setProperty('--w',b.dataset.w)));
+  window._giaReso=true;
 }
 
 /* ---------- azioni ---------- */
@@ -501,22 +502,46 @@ const FORMS={
   Turni:{t:'Turno o servizio',f:[['tipo','Tipo'],['data','Data','date'],['ora','Ora','time'],['note','Note']]},
   Servizio:{t:'Scadenza di servizio',f:[['titolo','Cosa'],['tipo','Tipo',['BO','Rapporto','Statino','Altro']],['scadenza','Scadenza','date'],['note','Note']]},
   Calendario:{t:'Evento dell’anno',f:[['evento','Evento'],['dal','Dal','date'],['al','Al','date'],['note','Note']]},
+  PdS:{t:'Attività del PdS',f:[['attivita','Attività'],['categoria','Categoria','cat'],['periodi_tot','Periodi previsti','number'],['svolti','Periodi svolti','number']]},
   AllenPiano:{t:'Allenamento fisso',f:[['giorno','Giorno',[['1','Lunedì'],['2','Martedì'],['3','Mercoledì'],['4','Giovedì'],['5','Venerdì'],['6','Sabato'],['7','Domenica']]],['attivita','Attività (Palestra, Corsa 5 km…)'],['ora','Ora','time']]}
 };
-function form(sh){const F=FORMS[sh],td=iso(new Date());
-  $('sheet').innerHTML=`<h3>${F.t}</h3><form id="frm">`+F.f.map(([k,l,ty])=>`<label for="f_${k}">${l}</label>`+(Array.isArray(ty)?`<select id="f_${k}">${ty.map(o=>Array.isArray(o)?`<option value="${o[0]}">${o[1]}</option>`:`<option>${o}</option>`).join('')}</select>`:`<input id="f_${k}" type="${ty||'text'}" ${ty==='date'&&!['fine','al'].includes(k)?`value="${td}"`:''}>`)).join('')+`<button class="btn" type="submit">Salva</button></form>`;
-  $('frm').onsubmit=e=>{e.preventDefault();const o={};F.f.forEach(([k])=>o[k]=$('f_'+k).value.trim());if(!o[F.f[0][0]]&&sh!=='AllenPiano'){$('f_'+F.f[0][0]).focus();return}
-    $('dlg').close();call('salva',sh,o).then(d=>{upd(d);toast('Salvato')})};
+const LISTA={Impegni:'impegni',Reminder:'reminder',Esami:'esami',Turni:'turni',Servizio:'servizio',Calendario:'calendario',AllenPiano:'allenPiano',PdS:'pds',Pagamenti:'pagamentiFissi'};
+function form(sh,o0){const F=FORMS[sh],td=iso(new Date());o0=o0||{};
+  const cats=[...new Set((D.pds||[]).map(p=>p.categoria).filter(Boolean))];
+  const val=(k,ty)=>o0[k]!=null&&o0[k]!==''?esc(o0[k]):(ty==='date'&&!['fine','al'].includes(k)&&!o0.id?td:'');
+  $('sheet').innerHTML=`<h3>${o0.id?'Modifica':F.t}</h3><form id="frm">`+F.f.map(([k,l,ty])=>`<label for="f_${k}">${l}</label>`+
+    (Array.isArray(ty)?`<select id="f_${k}">${ty.map(o=>{const v=Array.isArray(o)?o[0]:o,t=Array.isArray(o)?o[1]:o;return`<option value="${v}" ${String(o0[k])===String(v)?'selected':''}>${t}</option>`}).join('')}</select>`
+    :ty==='cat'?`<input id="f_${k}" list="dl_cat" value="${val(k)}"><datalist id="dl_cat">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`
+    :`<input id="f_${k}" type="${ty||'text'}" ${ty==='number'?'inputmode="numeric" min="0"':''} value="${val(k,ty)}">`)).join('')
+    +`<button class="btn" type="submit">Salva</button>${o0.id?`<button class="btn ghost" type="button" id="frmDel" style="margin-top:8px;color:#c8102e;background:transparent;border:1px solid var(--line);box-shadow:none">Elimina</button>`:''}</form>`;
+  $('frm').onsubmit=e=>{e.preventDefault();const o={};F.f.forEach(([k,,ty])=>{let v=$('f_'+k).value.trim();if(ty==='number')v=v===''?'':Number(v);o[k]=v});
+    if(!o[F.f[0][0]]&&sh!=='AllenPiano'){$('f_'+F.f[0][0]).focus();return}
+    if(o0.id)o.id=o0.id;$('dlg').close();
+    const L=LISTA[sh];if(L&&Array.isArray(D[L])){if(o.id){const x=D[L].find(r=>String(r.id)===String(o.id));if(x)Object.assign(x,o)}else D[L].push(Object.assign({id:'tmp'},o));
+      if(sh==='Impegni'&&o.data===D.oggi&&!o.id)D.impegniOggi.push(Object.assign({id:'tmp'},o));salvaLocale();render()}
+    toast('Salvato');call('salva',sh,o).then(()=>aggiorna()).catch(()=>aggiorna())};
+  if(o0.id)$('frmDel').onclick=()=>{if(!confirm('Eliminare?'))return;$('dlg').close();togli(sh,o0.id)};
   if(!$('dlg').open)$('dlg').showModal()}
+/* modifiche istantanee: cambio subito la pagina, il server lavora in sottofondo */
+function salvaLocale(){store.set('dash_cache',JSON.stringify(D))}
+let aggT=null;function aggiorna(){clearTimeout(aggT);aggT=setTimeout(()=>call('getDashboard').then(d=>{D=d;salvaLocale();render()}).catch(()=>{}),1500)}
+function togli(sh,id){const L=LISTA[sh];[L,'impegniOggi'].forEach(k=>{if(Array.isArray(D[k]))D[k]=D[k].filter(r=>String(r.id)!==String(id))});salvaLocale();render();toast('Eliminato');call('elimina',sh,id).then(()=>aggiorna()).catch(()=>aggiorna())}
+const pdsCoda={};
+function pdsPiu(id,n){const p=(D.pds||[]).find(x=>String(x.id)===String(id));if(!p)return;const prima=p.svolti;p.svolti=Math.max(0,p.svolti+n);if(p.svolti===prima)return;
+  salvaLocale();render();if(navigator.vibrate)navigator.vibrate(10);
+  const q=pdsCoda[id]=pdsCoda[id]||{n:0,t:null};q.n+=p.svolti-prima;clearTimeout(q.t);
+  q.t=setTimeout(()=>{const d=q.n;q.n=0;if(d)call('segnaPdS',id,d,'').then(r=>{if(r&&r.svolti!=null&&r.svolti!==p.svolti){p.svolti=r.svolti;salvaLocale();render()}}).catch(()=>aggiorna())},700)}
 function quick(){$('sheet').innerHTML='<h3>Aggiungi</h3><div class="qa">'+[['Impegni','cal','Impegno'],['Reminder','bell','Reminder'],['Esami','grad','Esame'],['Servizio','clip','Scadenza'],['Pagamenti','wallet','Spesa fissa'],['AllenPiano','dumbbell','Allenamento']].map(([s,i,l])=>`<button data-form="${s}">${ic(i)}${l}</button>`).join('')+'</div>';$('dlg').showModal()}
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
-document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go],[data-edit]');if(!b)return;const d=b.dataset;
+  if(d.edit){const[sh,id]=d.edit.split(':');const o=(D[LISTA[sh]]||[]).find(r=>String(r.id)===String(id));if(o)form(sh,o);return}
   if(d.go)go(d.go);else if('quick' in d)quick();
   else if('theme' in d){const n={auto:'dark',dark:'light',light:'auto'}[store.get('tema')||'auto'];store.set('tema',n);theme();toast({auto:'Tema automatico',dark:'Tema scuro',light:'Tema chiaro'}[n])}else if(d.form)form(d.form);
-  else if(d.del){const[s,id]=d.del.split(':');if(confirm('Eliminare?'))call('elimina',s,id).then(upd)}
-  else if(d.done){const[s,id]=d.done.split(':');call('fatto',s,id).then(x=>{upd(x);toast('Fatto')})}
-  else if(d.pds){const[id,n]=d.pds.split(':');call('segnaPdS',id,Number(n),'').then(x=>{upd(x);toast(n>0?'Periodo aggiunto':'Periodo tolto')})}
-  else if(d.gym){b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));if(navigator.vibrate)navigator.vibrate(20);call('toggleAllen',d.gym).then(upd)}
+  else if(d.del){const[sh,id]=d.del.split(':');if(confirm('Eliminare?'))togli(sh,id)}
+  else if(d.done){const[sh,id]=d.done.split(':');const L=LISTA[sh];if(Array.isArray(D[L]))D[L]=D[L].filter(r=>String(r.id)!==String(id));salvaLocale();render();toast('Fatto');call('fatto',sh,id).then(()=>aggiorna()).catch(()=>aggiorna())}
+  else if(d.pds){const[id,n]=d.pds.split(':');pdsPiu(id,Number(n))}
+  else if(d.gym){const a=(D.allenOggi||[]).find(x=>x.attivita===d.gym);if(a){a.fatto=!a.fatto;const s=D.allenSett;if(s){s.fatti+=a.fatto?1:-1;const g=(s.giorni||[]).find(x=>x.data===D.oggi);if(g)g.fatti+=a.fatto?1:-1}}
+    salvaLocale();render();if(navigator.vibrate)navigator.vibrate(20);call('toggleAllen',d.gym).catch(()=>aggiorna())}
 });
 
 /* ---------- anteprima senza motore (dati finti) ---------- */
