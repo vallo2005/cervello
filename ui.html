@@ -392,7 +392,7 @@ function theme(){const m=store.get('tema')||'auto',h=new Date().getHours();
 try{theme()}catch(e){console.error(e)}setInterval(()=>{try{theme()}catch(e){}},60000);
 
 /* ---------- render ---------- */
-function weekStrip(el,cells){el.innerHTML=cells.map(c=>`<div class="wd ${c.cls||''}" title="${esc(c.tt||'')}"><small>${c.g}</small><b>${c.n}</b><i>${(c.dots||[]).map(d=>`<span class="${d}"></span>`).join('')}</i></div>`).join('')}
+function weekStrip(el,cells){el.innerHTML=cells.map(c=>`<div class="wd ${c.cls||''} ${c.rt?'rt':''}" title="${esc(c.tt||c.rt||'')}"><small>${c.rt?esc(c.rt.split(' ')[0])+' ':''}${c.g}</small><b>${c.n}</b><i>${(c.dots||[]).map(d=>`<span class="${d}"></span>`).join('')}</i></div>`).join('')}
 
 function render(){
   const now=new Date(),h=now.getHours(),today=D.oggi,L=D.link;
@@ -408,13 +408,14 @@ function render(){
     .sort((a,b)=>String(a.o||'99').localeCompare(String(b.o||'99')));
   $('agenda').innerHTML=ag.length?ag.map(a=>`<div class="row"><span class="tm">${esc(a.o||'—')}</span><span class="dot ${a.d}"></span><div class="t"><b>${esc(a.t)}</b><span>${esc(a.s||'')}</span></div>${a.id?`<button class="x" data-del="Impegni:${a.id}" aria-label="Elimina">${ic('x')}</button>`:''}</div>`).join(''):empty('Nessun impegno segnato per oggi.');
   const hm=now.toTimeString().slice(0,5),nx=ag.find(a=>a.o&&a.o>hm),ex=D.esami.find(e=>e.giorni>=0);
-  $('tagsOggi').innerHTML=(nx?`<span class="tag solid">${ic('clock')} ${esc(nx.o)} · ${esc(nx.t)}</span>`:'')+(D.pagamenti.length?`<span class="tag warn">${ic('wallet')} ${D.pagamenti.length} da pagare</span>`:'')+(ex?`<span class="tag">${ic('grad')} ${esc(ex.materia)} tra ${ex.giorni} gg</span>`:'');
+  const rtOggi=(D.routine||{})[now.getDay()||7];
+  $('tagsOggi').innerHTML=(rtOggi?`<span class="tag">${esc(rtOggi)}</span>`:'')+(nx?`<span class="tag solid">${ic('clock')} ${esc(nx.o)} · ${esc(nx.t)}</span>`:'')+(D.pagamenti.length?`<span class="tag warn">${ic('wallet')} ${D.pagamenti.length} da pagare</span>`:'')+(ex?`<span class="tag">${ic('grad')} ${esc(ex.materia)} tra ${ex.giorni} gg</span>`:'');
 
   // settimana corrente (lun-dom) con puntini per impegni/turni/esami
   const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
   const cells=[];for(let k=0;k<7;k++){const d=new Date(mon);d.setDate(mon.getDate()+k);const s=iso(d);
     const dots=[];if(D.impegni.some(i=>i.data===s)||(s===today&&D.agendaGoogle.length))dots.push('');if(D.turni.some(t=>t.data===s)||(D.quadroProssimi||[]).some(g=>g.data===s&&g.voci.some(v=>v.indexOf('★')>=0)))dots.push('b');if(D.esami.some(e=>e.inizio===s))dots.push('');
-    cells.push({g:GG[d.getDay()],n:d.getDate(),cls:s===today?'today':'',dots:dots.slice(0,3)})}
+    cells.push({g:GG[d.getDay()],n:d.getDate(),cls:s===today?'today':'',dots:dots.slice(0,3),rt:(D.routine||{})[d.getDay()||7]})}
   weekStrip($('weekOggi'),cells);
   $('meseTxt').textContent=now.toLocaleDateString('it-IT',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
   $('settTxt').textContent=D.turni[0]?'guardia '+dmy(D.turni[0].data):'';
@@ -549,6 +550,7 @@ const MOCK={getAssets:()=>({})};
 function mock(){const t=iso(new Date()),g=[];for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);g.push({data:iso(d),previsti:k%3?2:1,fatti:k===0?1:k%4?2:0})}
   return{oggi:t,agendaGoogle:[{titolo:'Lezione di Navigazione',ora:'08:30'}],impegniOggi:[{id:'a',titolo:'Ricevimento Elettronica',ora:'17:00',categoria:'Studio'}],
   impegni:[{id:'b',titolo:'Asta di riparazione',data:'2027-02-02',ora:'21:00',categoria:'Personale'}],reminder:[{id:'r',testo:'Consegnare lo statino',data:t,ora:'18:00',ripeti:'no'}],
+  routine:{4:'🎉 Franchigia',6:'🏖️ Weekend',7:'🏖️ Weekend'},
   smarco:[{nome:'Licenza natalizia',data:'2026-12-21',dal:'2026-11-21',icona:'gift',stile:'taranto',fine:'🎄',info:'Lunedì 21 dicembre'},{nome:'Yerevan',data:'2027-01-02',ora:'20:40',dal:'2026-12-03',icona:'plane',stile:'armenia',fine:'✈️',info:'W6 7822 · Bari 20:40 → Yerevan 03:05'}],
   bots:{trading:{nome:'Trader Alpaca',tg:'',conto:{equity:101234,pnl:412,pnlPct:.41},spyPct:.22,posizioni:[{sim:'SPY',qta:40,valore:27100,pct:1.2},{sim:'NVDA',qta:10,valore:1800,pct:-0.8}],log:[{quando:'2026-12-04 15:40',titolo:'Apertura: comprati 10 NVDA',testo:'Motivo: momentum'}]},drop:{nome:'Drop-bot',tg:'',capi:14,marche:['Scuffers','Nude Project'],taglie:['M','L'],log:[{quando:'2026-12-04 10:20',titolo:'🏷️ Scuffers in sconto',testo:'Delorette knit −30% · M'}],lista:[{nome:'delorette brown knit zipper',url:'https://scuffers.com/x',sito:'scuffers.com',max:null}]}},
   turni:[{data:'2026-12-04',ora:'07:30',tipo:'Guardia inquadratori',note:'con Raimondo Edoardo, Mangia Gaia'}],checklistGuardia:{data:'2026-12-04',voci:['Mandare foto lavagnetta al kiwi 11.10','Passaggi di consegna']},
