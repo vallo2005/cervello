@@ -344,7 +344,7 @@ function call(fn,...a){return new Promise((ok,ko)=>{if(!LIVE){ok(MOCK[fn]?MOCK[f
   try{google.script.run.withSuccessHandler(ok).withFailureHandler(e=>{toast('Errore: '+(e.message||e));window.dispatchEvent(new ErrorEvent('error',{message:'server '+fn+': '+(e.message||e)}));ko(e)})[fn](...a)}catch(e){window.dispatchEvent(new ErrorEvent('error',{message:'chiamata '+fn+': '+e.message}))}})}
 
 /* ---------- foto e loghi da Drive, in cache sul telefono ---------- */
-const FOTO_WEB=['hero_oggi_1.jpg?v=2','hero_oggi_2.jpg?v=2','hero_accademia_1.jpg?v=2','hero_workout_1.jpg?v=2','logo_taranto.png','logo_kydoimos.png'];
+const FOTO_WEB=['hero_oggi_1.jpg?v=3','hero_oggi_2.jpg?v=3','hero_accademia_1.jpg?v=3','hero_workout_1.jpg?v=3','logo_taranto.png','logo_kydoimos.png'];
 const FOCUS={hero_oggi_1:'66% 50%',hero_oggi_2:'50% 45%',hero_accademia_1:'68% 50%',hero_workout_1:'55% 50%'};   // punto da tenere al centro sul telefono
 async function asset(n,a){if(a.url)return a.url;const k='as_'+n,c=store.get(k);if(c&&store.get(k+'_v')==String(a.v))return c;
   const u=await call('getAsset',a.id);store.set(k,u);store.set(k+'_v',String(a.v));return u}
