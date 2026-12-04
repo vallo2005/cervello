@@ -435,7 +435,8 @@ function render(){
     const body=rest>0?`<div class="sm-top"><div class="sm-n">${rest}</div><div class="sm-l"><b>${rest===1?'giorno':'giorni'} · ${esc(S.nome)}</b><span>${done} smarcati su ${tot} · ${Math.round(done/tot*100)}%</span></div></div><div class="sm-grid">${g}</div>`
       :`<div class="sm-top"><div class="sm-n">${S.fine}</div><div class="sm-l"><b>${rest===0?'È oggi!':'Ci sei!'}</b><span>${esc(S.nome)}</span></div></div>`;
     return`<div class="c s6 smarco ${esc(S.stile||'')}">${head}${body}${S.info?`<div class="sm-info">${esc(S.info)}</div>`:''}</div>`}).join('');
-  (D.smarco||[]).forEach(S=>{const r=Math.round((new Date(S.data+'T12:00')-new Date(today+'T12:00'))/864e5);if(r>0)$('tagsOggi').innerHTML+=`<span class="tag">${ic(S.icona||'gift')} ${esc(S.nome)} tra ${r} gg</span>`});
+  {const nx=(D.smarco||[]).map(S=>({S,r:Math.round((new Date(S.data+'T12:00')-new Date(today+'T12:00'))/864e5)})).filter(x=>x.r>0).sort((a,b)=>a.r-b.r)[0];   // in hero solo il più vicino
+   if(nx)$('tagsOggi').innerHTML+=`<span class="tag">${ic(nx.S.icona||'gift')} ${esc(nx.S.nome)} tra ${nx.r} gg</span>`}
 
   /* --- BOT --- */
   const B=D.bots||{},eur=v=>(v<0?'−':'')+'$'+Math.abs(v).toLocaleString('it-IT',{maximumFractionDigits:0}),pc=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2)+'%';
@@ -521,6 +522,8 @@ const MOCK={getAssets:()=>({})};
 function mock(){const t=iso(new Date()),g=[];for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);g.push({data:iso(d),previsti:k%3?2:1,fatti:k===0?1:k%4?2:0})}
   return{oggi:t,agendaGoogle:[{titolo:'Lezione di Navigazione',ora:'08:30'}],impegniOggi:[{id:'a',titolo:'Ricevimento Elettronica',ora:'17:00',categoria:'Studio'}],
   impegni:[{id:'b',titolo:'Asta di riparazione',data:'2027-02-02',ora:'21:00',categoria:'Personale'}],reminder:[{id:'r',testo:'Consegnare lo statino',data:t,ora:'18:00',ripeti:'no'}],
+  smarco:[{nome:'Licenza natalizia',data:'2026-12-21',dal:'2026-11-21',icona:'gift',stile:'taranto',fine:'🎄',info:'Lunedì 21 dicembre'},{nome:'Yerevan',data:'2027-01-02',ora:'20:40',dal:'2026-12-03',icona:'plane',stile:'armenia',fine:'✈️',info:'W6 7822 · Bari 20:40 → Yerevan 03:05'}],
+  bots:{trading:{nome:'Trader Alpaca',tg:'',conto:{equity:101234,pnl:412,pnlPct:.41},spyPct:.22,posizioni:[{sim:'SPY',qta:40,valore:27100,pct:1.2},{sim:'NVDA',qta:10,valore:1800,pct:-0.8}],log:[{quando:'2026-12-04 15:40',titolo:'Apertura: comprati 10 NVDA',testo:'Motivo: momentum'}]},drop:{nome:'Drop-bot',tg:'',capi:14,marche:['Scuffers','Nude Project'],taglie:['M','L'],log:[{quando:'2026-12-04 10:20',titolo:'🏷️ Scuffers in sconto',testo:'Delorette knit −30% · M'}],lista:[{nome:'delorette brown knit zipper',url:'https://scuffers.com/x',sito:'scuffers.com',max:null}]}},
   turni:[{data:'2026-12-04',ora:'07:30',tipo:'Guardia inquadratori',note:'con Raimondo Edoardo, Mangia Gaia'}],checklistGuardia:{data:'2026-12-04',voci:['Mandare foto lavagnetta al kiwi 11.10','Passaggi di consegna']},
   quadroOggi:['08:30 Lezioni @ Aule ★','15:00 SIMAP @ Simulatore ★'],quadroDomani:[],pagamenti:[{titolo:'Affitto',importo:220,quando:'dal 1 del mese'}],
   esami:[{id:'e1',materia:'Geopolitica',tipo:'appello',inizio:'2027-01-11',fine:'2027-01-13',giorni:39},{id:'e2',materia:'Chimica',tipo:'appello',inizio:'2027-01-18',fine:'2027-01-21',giorni:46},{id:'e3',materia:'Storia del pensiero strategico',tipo:'appello',inizio:'2027-01-25',giorni:53}],
