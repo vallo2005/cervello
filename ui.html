@@ -344,21 +344,22 @@ function call(fn,...a){return new Promise((ok,ko)=>{if(!LIVE){ok(MOCK[fn]?MOCK[f
   try{google.script.run.withSuccessHandler(ok).withFailureHandler(e=>{toast('Errore: '+(e.message||e));window.dispatchEvent(new ErrorEvent('error',{message:'server '+fn+': '+(e.message||e)}));ko(e)})[fn](...a)}catch(e){window.dispatchEvent(new ErrorEvent('error',{message:'chiamata '+fn+': '+e.message}))}})}
 
 /* ---------- foto e loghi da Drive, in cache sul telefono ---------- */
-const FOTO_WEB=['hero_oggi_1.jpg','hero_oggi_2.jpg','hero_oggi_3.jpg','hero_oggi_4.jpg','hero_accademia_1.jpg','hero_workout_1.jpg','hero_workout_2.jpg','logo_taranto.png','logo_kydoimos.png'];
+const FOTO_WEB=['hero_oggi_1.jpg?v=2','hero_oggi_2.jpg?v=2','hero_accademia_1.jpg?v=2','hero_workout_1.jpg?v=2','logo_taranto.png','logo_kydoimos.png'];
+const FOCUS={hero_oggi_1:'66% 50%',hero_oggi_2:'50% 45%',hero_accademia_1:'68% 50%',hero_workout_1:'55% 50%'};   // punto da tenere al centro sul telefono
 async function asset(n,a){if(a.url)return a.url;const k='as_'+n,c=store.get(k);if(c&&store.get(k+'_v')==String(a.v))return c;
   const u=await call('getAsset',a.id);store.set(k,u);store.set(k+'_v',String(a.v));return u}
 async function loadAssets(){
   let list={};
-  if(/github\.io$/.test(location.hostname)){FOTO_WEB.forEach(f=>{list[f.replace(/\.[a-z]+$/,'')]={url:'foto/'+f}})}   // foto servite da GitHub Pages: veloci e senza errori
+  if(/github\.io$|^localhost$/.test(location.hostname)){FOTO_WEB.forEach(f=>{list[f.replace(/\.[a-z]+(\?.*)?$/,'')]={url:'foto/'+f}})}   // foto servite da GitHub Pages: veloci e senza errori
   else{try{list=await call('getAssets')}catch(e){return}}
   for(const n of ['logo_taranto','logo_kydoimos']){const a=list[n];if(!a)continue;
     try{const u=await asset(n,a);document.querySelector(`[data-logo=${n}]`).innerHTML=`<img src="${u}" alt="">`}catch(e){}}
   for(const h of ['oggi','accademia','workout']){
     const names=Object.keys(list).filter(n=>n==='hero_'+h||n.indexOf('hero_'+h+'_')===0).sort();if(!names.length)continue;
     const hero=document.querySelector(`[data-hero=${h}]`),A=hero.querySelector('.ph:not(.b)'),B=hero.querySelector('.ph.b'),urls=[];
-    for(const n of names){try{urls.push(await asset(n,list[n]))}catch(e){}if(urls.length===1)A.style.backgroundImage=`url(${urls[0]})`}
+    const pos=[];for(const n of names){try{urls.push(await asset(n,list[n]));pos.push(FOCUS[n]||'center')}catch(e){}if(urls.length===1){A.style.backgroundImage=`url(${urls[0]})`;A.style.backgroundPosition=pos[0]}}
     if(urls.length>1){let i=0,front=false;setInterval(()=>{if(document.hidden||!hero.closest('.page').classList.contains('on'))return;
-      i=(i+1)%urls.length;(front?A:B).style.backgroundImage=`url(${urls[i]})`;requestAnimationFrame(()=>{B.classList.toggle('on',!front);front=!front})},9000)}
+      i=(i+1)%urls.length;const L=front?A:B;L.style.backgroundImage=`url(${urls[i]})`;L.style.backgroundPosition=pos[i];requestAnimationFrame(()=>{B.classList.toggle('on',!front);front=!front})},9000)}
   }
 }
 
