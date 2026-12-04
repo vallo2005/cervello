@@ -413,7 +413,7 @@ function render(){
   // settimana corrente (lun-dom) con puntini per impegni/turni/esami
   const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
   const cells=[];for(let k=0;k<7;k++){const d=new Date(mon);d.setDate(mon.getDate()+k);const s=iso(d);
-    const dots=[];if(D.impegni.some(i=>i.data===s)||(s===today&&D.agendaGoogle.length))dots.push('');if(D.turni.some(t=>t.data===s))dots.push('b');if(D.esami.some(e=>e.inizio===s))dots.push('');
+    const dots=[];if(D.impegni.some(i=>i.data===s)||(s===today&&D.agendaGoogle.length))dots.push('');if(D.turni.some(t=>t.data===s)||(D.quadroProssimi||[]).some(g=>g.data===s&&g.voci.some(v=>v.indexOf('★')>=0)))dots.push('b');if(D.esami.some(e=>e.inizio===s))dots.push('');
     cells.push({g:GG[d.getDay()],n:d.getDate(),cls:s===today?'today':'',dots:dots.slice(0,3)})}
   weekStrip($('weekOggi'),cells);
   $('meseTxt').textContent=now.toLocaleDateString('it-IT',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
@@ -422,7 +422,8 @@ function render(){
   $('pagare').innerHTML=D.pagamenti.length?D.pagamenti.map(p=>`<div class="pay"><div class="amt">${p.importo?esc(p.importo)+'€':'—'}</div><div class="t"><b>${esc(p.titolo)}</b><span style="color:var(--ink2);font-size:13px">${esc(p.quando||'')} · non risulta pagato</span></div></div>`).join('')
     :`<div class="pay ok"><div class="amt">${ic('ccheck','lg')}</div><div class="t"><b>Tutto pagato</b><span style="color:var(--ink2);font-size:13px">Affitto e scadenze sono in regola.</span></div></div>`;
   $('rem').innerHTML=D.reminder.length?D.reminder.slice(0,6).map(r=>`<div class="row"><span class="tm">${dmy(r.data)}</span><div class="t"><b>${esc(r.testo)}</b><span>${esc(r.ora||'')}${r.ripeti&&r.ripeti!=='no'?' · '+esc(r.ripeti):''}</span></div><button class="btn ghost" data-done="Reminder:${r.id}">Fatto</button></div>`).join(''):empty('Nessun reminder. Aggiungine uno con +.');
-  const fut=D.impegni.filter(i=>i.data>today).concat(D.turni.filter(t=>t.data>today).map(t=>({data:t.data,ora:t.ora,titolo:t.tipo,categoria:t.note,b:1}))).sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora)).slice(0,6);
+  const qp=[];(D.quadroProssimi||[]).forEach(g=>g.voci.filter(v=>v.indexOf('★')>=0).forEach(v=>{const m=v.match(/^(\d{1,2}:\d{2})\s*(.*)$/);qp.push({data:g.data,ora:m?m[1]:'',titolo:(m?m[2]:v).replace(' ★',''),categoria:'Quadro Kydoimos',b:1})}));
+  const fut=D.impegni.filter(i=>i.data>today).concat(qp).concat(D.turni.filter(t=>t.data>today).map(t=>({data:t.data,ora:t.ora,titolo:t.tipo,categoria:t.note,b:1}))).sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora)).slice(0,8);
   $('impegni').innerHTML=fut.length?fut.map(i=>`<div class="row"><span class="tm">${dmy(i.data)}</span><span class="dot ${i.b?'b':''}"></span><div class="t"><b>${esc(i.titolo)}</b><span>${esc(i.ora||'')} ${esc(i.categoria||'')}</span></div>${i.id?`<button class="x" data-del="Impegni:${i.id}" aria-label="Elimina">${ic('x')}</button>`:''}</div>`).join(''):empty('Niente nei prossimi giorni.');
   const app=(href,col,icn,n,s)=>`<a class="app" href="${href}" target="_blank" rel="noopener"><span class="ic" style="background:${col}">${ic(icn)}</span><span>${n}<small>${s}</small></span></a>`;
   $('apps').innerHTML=app(L.BAULICA,'#1e3a26','shield','Baulica','turni')+app(L.KYDOIMOS,'#1b6b47','clip','Kydoimos','quadro')+app(L.FINANZE,'#0b3a8c','wallet','Finanze','conti')+app('https://mail.google.com','#c8102e','mail','Gmail','posta')+app('https://claude.ai/project/01a111fc-0235-706a-8c25-2d9fb5055e93','#6b4a1b','scale','Regolamenti','chiedi');
@@ -447,7 +448,7 @@ function render(){
     $('trading').innerHTML=(T.conto?`<div class="kpi"><div><b>${eur(T.conto.equity)}</b><span>valore conto</span></div><div><b class="${T.conto.pnl>=0?'up':'dn'}">${eur(T.conto.pnl)} · ${pc(T.conto.pnlPct)}</b><span>oggi</span></div>${T.spyPct!=null?`<div><b class="${T.spyPct>=0?'up':'dn'}">${pc(T.spyPct)}</b><span>SPY oggi</span></div>`:''}</div>`
       +(T.posizioni&&T.posizioni.length?T.posizioni.map(p=>`<div class="row"><span class="tm">${esc(p.sim)}</span><div class="t"><b>${p.qta} az. · ${eur(p.valore)}</b></div><b class="${p.pct>=0?'up':'dn'}">${pc(p.pct)}</b></div>`).join(''):'<div class="row"><div class="t"><span>Nessuna posizione aperta</span></div></div>')
       :empty(T.errore?'Alpaca: '+T.errore:'Per vedere il conto servono le chiavi Alpaca paper in Apps Script.'))
-      +(T.log&&T.log.length?'<div class="lbl">Ultimi resoconti</div>'+logs(T.log):'');}
+      +(T.log&&T.log.length?'<div class="lbl">Pagelle della domenica</div>'+logs(T.log):'');}
   if(B.drop){const R=B.drop;$('drTitolo').textContent=R.nome||'Drop-bot';$('drTg').innerHTML=tg(R.tg);
     $('drop').innerHTML=(R.errore?empty('Drop-bot: '+R.errore):`<div class="kpi"><div><b>${R.capi||0}</b><span>capi seguiti</span></div><div><b>${(R.marche||[]).length}</b><span>marche</span></div><div><b>${esc((R.taglie||[]).join('/'))}</b><span>taglie</span></div></div>`)
       +(R.log&&R.log.length?'<div class="lbl">Ultimi sconti</div>'+logs(R.log):'<div class="lbl">Ultimi sconti</div>'+empty('Gli avvisi del bot compariranno qui.'))
