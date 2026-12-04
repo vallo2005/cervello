@@ -101,7 +101,7 @@ function avvia() {
     };
     return;
   }
-  fetch(API + '?a=ui&k=' + encodeURIComponent(K))
+  fetch('ui.html', { cache: 'no-cache' })   // grafica servita da GitHub: si apre subito
     .then(function (r) { return r.text(); })
     .then(function (html) {
       if (html.indexOf('<!DOCTYPE') < 0 && html.indexOf('<html') < 0) { msg(html || 'Accesso non valido.'); return; }
