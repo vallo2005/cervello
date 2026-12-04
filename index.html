@@ -101,18 +101,8 @@ function avvia() {
     };
     return;
   }
-  // grafica: quella salvata sul telefono si apre all'istante, poi controllo se ce n'è una nuova (vale dalla prossima apertura)
-  var salvata = null; try { salvata = localStorage.getItem('cervello_ui'); } catch (e) {}
-  var nuova = fetch('ui.html', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status)); })
-    .then(function (h) {
-      try { if (h !== salvata) localStorage.setItem('cervello_ui', h); } catch (e) {}
-      // c'è una grafica nuova: ricarico subito (una volta sola) invece di aspettare la prossima apertura
-      if (salvata && h !== salvata && !sessionStorage.getItem('cervello_ricaricato')) { sessionStorage.setItem('cervello_ricaricato', '1'); location.reload(); }
-      if (h === salvata) sessionStorage.removeItem('cervello_ricaricato');
-      return h;
-    });
-  if (salvata) nuova.catch(function () {});
-  (salvata ? Promise.resolve(salvata) : nuova)
+  try { localStorage.removeItem('cervello_ui'); } catch (e) {}      // niente più copia della grafica: sempre l'ultima versione
+  fetch('ui.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status)); })
     .then(function (html) {
       if (html.indexOf('<!DOCTYPE') < 0 && html.indexOf('<html') < 0) { msg(html || 'Accesso non valido.'); return; }
       var doc = new DOMParser().parseFromString(html, 'text/html');
