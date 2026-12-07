@@ -728,7 +728,7 @@ function apriChat(){const S=storia();
   if(!$('dlg').open)$('dlg').showModal();const lg=$('chatLog');lg.scrollTop=lg.scrollHeight}
 function chiedi(q){q=String(q||'').trim();if(!q||chatAttesa)return;const prima=storia();const S=prima.concat([{r:'u',t:q,q:Date.now()}]);store.set(STORIA,JSON.stringify(S.slice(-30)));
   chatAttesa=true;apriChat();renderAsk();
-  chiamaQ('chiediAgente',[q,prima.slice(-10).map(m=>({r:m.r,t:m.t}))],false).then(r=>{const t=(r&&r.testo)||'Nessuna risposta.';
+  chiamaQ('chiediAgente',[q,prima.slice(-4).map(m=>({r:m.r,t:m.t}))],false).then(r=>{const nota=r&&r.fonte==='fisse'?'\n\n('+(r.motivo==='chiave'?'Risposta automatica: manca la chiave GEMINI_API_KEY':r.motivo==='chiave_errata'?'Risposta automatica: la chiave GEMINI_API_KEY non è valida':r.motivo==='limite'?'Risposta automatica: limite gratuito di Gemini finito per ora':'Risposta automatica: Gemini non risponde adesso')+')':'';const t=((r&&r.testo)||'Nessuna risposta.')+nota;
       const S2=storia();S2.push({r:'a',t:t+(r&&r.troncata?' …':''),q:Date.now()});store.set(STORIA,JSON.stringify(S2.slice(-30)))},
     e=>{const S2=storia();S2.push({r:'a',t:'Non sono riuscito a rispondere ('+String(e&&e.message||e).slice(0,80)+'). Riprova.',q:Date.now(),err:1});store.set(STORIA,JSON.stringify(S2.slice(-30)))})
     .then(()=>{chatAttesa=false;renderAsk();if($('dlg').open&&$('chatLog'))apriChat()})}
@@ -764,7 +764,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
 });
 
 /* ---------- anteprima senza motore (dati finti) ---------- */
-const MOCK={getAssets:()=>({}),chiediAgente:q=>({testo:'Anteprima senza motore: qui risponderebbe Claude a «'+q+'».'})};
+const MOCK={getAssets:()=>({}),chiediAgente:q=>({testo:'Anteprima senza motore: qui risponderebbe Gemini a «'+q+'».'})};
 function mock(){const t=iso(new Date()),g=[];for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);g.push({data:iso(d),previsti:k%3?2:1,fatti:k===0?1:k%4?2:0})}
   return{oggi:t,agendaGoogle:[{titolo:'Lezione di Navigazione',ora:'08:30'}],impegniOggi:[{id:'a',titolo:'Ricevimento Elettronica',ora:'17:00',categoria:'Studio'}],
   impegni:[{id:'b',titolo:'Asta di riparazione',data:'2027-02-02',ora:'21:00',categoria:'Personale'}],reminder:[{id:'r',testo:'Consegnare lo statino',data:t,ora:'18:00',ripeti:'no'}],
