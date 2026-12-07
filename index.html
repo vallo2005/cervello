@@ -41,9 +41,9 @@ var K = null; try { K = localStorage.getItem('cervello_k'); } catch (e) {}
 /* ================= PONTE verso Apps Script =================
    La grafica usa google.script.run come se fosse dentro Apps Script:
    qui ogni chiamata diventa una richiesta al motore. */
-function chiama(fn, args) {
-  return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ fn: fn, args: args || [], k: K }) })
+function chiama(fn, args, opt) {             // opt.keepalive: la richiesta parte anche se l'app viene chiusa subito dopo
+  return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, cache: 'no-store',
+    keepalive: !!(opt && opt.keepalive), body: JSON.stringify({ fn: fn, args: args || [], k: K }) })
     .then(function (r) { return r.json(); })
     .then(function (j) { if (!j.ok) throw new Error(j.e || 'Errore'); return j.r; });
 }
@@ -56,6 +56,7 @@ function runner(ok, ko) {
   } });
 }
 window.google = { script: { run: runner(null, null) } };
+window.chiama = chiama;
 
 /* ================= NOTIFICHE PUSH (OneSignal, come APP BAULICA) ================= */
 var OS = null;

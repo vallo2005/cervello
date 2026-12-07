@@ -240,11 +240,67 @@ body,.c,.app,.wd{transition:background-color .35s var(--ease),color .35s var(--e
 .bkpi div b{display:block;font-size:24px;letter-spacing:-.02em}.bkpi div span{font-size:12px;color:var(--ink2)}
 .up{color:#1b8a52}.dn{color:#c8102e}
 .tgbtn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;background:#229ED9;color:#fff;text-decoration:none}
+/* stato salvataggio */
+.sync{position:fixed;right:14px;bottom:24px;z-index:45;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;font:600 12.5px var(--font);background:var(--card);color:var(--ink2);border:1px solid var(--line);box-shadow:var(--sh);opacity:0;translate:0 8px;pointer-events:none;transition:opacity .25s var(--ease),translate .25s var(--ease)}
+.sync.on{opacity:1;translate:0 0}
+.sync.err{background:#c8102e;color:#fff;border-color:transparent;pointer-events:auto;cursor:pointer}
+.sync.ok .i{color:#1b8a52}
+.sync .sp{width:10px;height:10px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:820px){.sync{bottom:calc(86px + env(safe-area-inset-bottom));right:12px}}
+/* chiedi a cervello */
+.askrow{display:flex;gap:8px}
+.askrow input{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:16px var(--font)}
+.askrow input:focus{outline:2px solid var(--a1);outline-offset:0;background:var(--card)}
+.askrow .btn{padding:0 16px;display:grid;place-items:center;background:var(--a1)}
+.sheet .askrow input{flex:1;width:auto}.sheet .askrow .btn{width:auto;margin-top:0;padding:0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{border:1px solid var(--line);background:var(--paper);color:var(--ink2);border-radius:999px;padding:6px 11px;font:500 13px var(--font);cursor:pointer;transition:transform .16s var(--ease)}
+.chips button:active{transform:scale(.96)}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:min(52vh,460px);overflow:auto;margin:10px 0 12px;padding:2px}
+.bub{max-width:88%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+.bub.u{align-self:flex-end;background:var(--a1);color:#fff;border-bottom-right-radius:5px}
+.bub.a{align-self:flex-start;background:var(--paper);border:1px solid var(--line);border-bottom-left-radius:5px}
+.bub.a ul{margin:4px 0 0 18px}.bub.a p+p{margin-top:6px}
+.bub.wait{color:var(--mut)}
+.mini{background:none;border:0;color:var(--mut);font:500 13px var(--font);cursor:pointer;padding:6px 0;text-decoration:underline}
+/* diario allenamento */
+.sheet.big{max-height:88dvh;overflow:auto}
+.sheet textarea{width:100%;padding:12px 14px;border-radius:13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:15px var(--font);min-height:64px;resize:vertical}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+.exb{border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:12px;background:var(--card)}
+.exb .exh{display:flex;gap:8px;align-items:center}
+.exb .exh input{font-weight:600}
+.exb .hint{font-size:12.5px;color:var(--mut);margin:6px 0 2px}
+.sr{display:grid;grid-template-columns:22px 1fr 14px 1fr 1fr 30px;gap:6px;align-items:center;margin-top:6px}
+.sr b{font-size:13px;color:var(--a1);text-align:center}
+.sr span{color:var(--mut);font-size:13px;text-align:center}
+.sheet .sr input{padding:9px 8px;text-align:center;font-size:16px;border-radius:10px}
+.exa{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.exa button,.addex{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 13px var(--font);cursor:pointer}
+.exa .rm{color:#c8102e;margin-left:auto}
+.addex{width:100%;margin-top:12px;padding:12px;border-style:dashed}
+.sheet .btn.sec{background:transparent;color:#c8102e;border:1px solid var(--line);margin-top:8px}
+.gtap{cursor:pointer}
+.gtap span u{text-decoration:none;color:var(--a1);font-weight:600}
+.c.dark .gtap span u{color:#ff4d57}
+.vol{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end;height:120px;margin-top:6px}
+.vol div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.vol i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:var(--a2);opacity:.85;min-height:3px;transition:height .6s var(--ease)}
+.vol div.cur i{background:var(--a1);opacity:1}
+.vol small{font-size:10.5px;color:var(--mut);font-weight:600}
+body.dark .vol i{background:#5d5d5d}body.dark .vol div.cur i{background:var(--a1)}
+.rec{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.rec div{background:var(--paper);border-radius:14px;padding:11px 12px;border:1px solid var(--line)}
+.rec b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec strong{display:block;font-size:24px;letter-spacing:-.03em;color:var(--a1);margin-top:2px}
+.rec span{font-size:12px;color:var(--mut)}
 </style>
 </head>
 <body data-p="oggi">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-anchor" viewBox="0 0 24 24"><path d="M12 6v16" /> <path d="m19 13 2-1a9 9 0 0 1-18 0l2 1" /> <path d="M9 11h6" /> <circle cx="12" cy="4" r="2" /></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15" /> <path d="M11 12 5.12 2.2" /> <path d="m13 12 5.88-9.8" /> <path d="M8 7h8" /> <circle cx="12" cy="17" r="5" /> <path d="M12 18v-2h-.5" /></symbol><symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /> <path d="m2.5 21.5 1.4-1.4" /> <path d="m20.1 3.9 1.4-1.4" /> <path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /> <path d="m9.6 14.4 4.8-4.8" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></symbol><symbol id="i-clip" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></symbol><symbol id="i-grad" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18" /> <path d="m19 8 3 8a5 5 0 0 1-6 0zV7" /> <path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1" /> <path d="m5 8 3 8a5 5 0 0 1-6 0zV7" /> <path d="M7 21h10" /></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="M16 7h6v6" /> <path d="m22 7-8.5 8.5-5-5L2 17" /></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" /></symbol><symbol id="i-ship" viewBox="0 0 24 24"><path d="M12 2v2" /> <path d="M12 9.189V13" /> <path d="M19 12V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6" /> <path d="M19.38 19A11.6 11.6 0 0 0 21 13l-8.188-3.639a2 2 0 0 0-1.624 0L3 13.001a11.6 11.6 0 0 0 2.81 7.76" /> <path d="M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /></symbol><symbol id="i-ccheck" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="i-landmark" viewBox="0 0 24 24"><path d="M10 18v-7" /> <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /> <path d="M14 18v-7" /> <path d="M18 18v-7" /> <path d="M3 22h18" /> <path d="M6 18v-7" /></symbol><symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M12 3v6" /> <path d="M16 17a4 4 0 0 0-8 0" /> <path d="m19.07 9.93-1.41 1.41" /> <path d="M2 17h2" /> <path d="M20 17h2" /> <path d="M22 21H2" /> <path d="m4.93 9.93 1.41 1.41" /> <path d="m9 6 3-3 3 3" /></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol><symbol id="i-auto" viewBox="0 0 24 24"><path d="M12 2v2" /> <path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715" /> <path d="M16 12a4 4 0 0 0-4-4" /> <path d="m19 5-1.256 1.256" /> <path d="M20 12h2" /></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></symbol><symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-anchor" viewBox="0 0 24 24"><path d="M12 6v16" /> <path d="m19 13 2-1a9 9 0 0 1-18 0l2 1" /> <path d="M9 11h6" /> <circle cx="12" cy="4" r="2" /></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15" /> <path d="M11 12 5.12 2.2" /> <path d="m13 12 5.88-9.8" /> <path d="M8 7h8" /> <circle cx="12" cy="17" r="5" /> <path d="M12 18v-2h-.5" /></symbol><symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /> <path d="m2.5 21.5 1.4-1.4" /> <path d="m20.1 3.9 1.4-1.4" /> <path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /> <path d="m9.6 14.4 4.8-4.8" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></symbol><symbol id="i-clip" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></symbol><symbol id="i-grad" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18" /> <path d="m19 8 3 8a5 5 0 0 1-6 0zV7" /> <path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1" /> <path d="m5 8 3 8a5 5 0 0 1-6 0zV7" /> <path d="M7 21h10" /></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="M16 7h6v6" /> <path d="m22 7-8.5 8.5-5-5L2 17" /></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" /></symbol><symbol id="i-ship" viewBox="0 0 24 24"><path d="M12 2v2" /> <path d="M12 9.189V13" /> <path d="M19 12V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6" /> <path d="M19.38 19A11.6 11.6 0 0 0 21 13l-8.188-3.639a2 2 0 0 0-1.624 0L3 13.001a11.6 11.6 0 0 0 2.81 7.76" /> <path d="M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /></symbol><symbol id="i-ccheck" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="i-landmark" viewBox="0 0 24 24"><path d="M10 18v-7" /> <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /> <path d="M14 18v-7" /> <path d="M18 18v-7" /> <path d="M3 22h18" /> <path d="M6 18v-7" /></symbol><symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M12 3v6" /> <path d="M16 17a4 4 0 0 0-8 0" /> <path d="m19.07 9.93-1.41 1.41" /> <path d="M2 17h2" /> <path d="M20 17h2" /> <path d="M22 21H2" /> <path d="m4.93 9.93 1.41 1.41" /> <path d="m9 6 3-3 3 3" /></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol><symbol id="i-auto" viewBox="0 0 24 24"><path d="M12 2v2" /> <path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715" /> <path d="M16 12a4 4 0 0 0-4-4" /> <path d="m19 5-1.256 1.256" /> <path d="M20 12h2" /></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></symbol><symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol></svg>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sync" id="sync" role="status" aria-live="polite"></div>
 <div class="shell">
   <aside class="rail">
     <div class="brand" title="Cervello">c</div>
@@ -274,6 +330,9 @@ body,.c,.app,.wd{transition:background-color .35s var(--ease),color .35s var(--e
       <div class="c s5 lift"><div class="ch"><h2><svg class="i"><use href="#i-wallet"/></svg>Da pagare</h2><button class="ib" data-form="Pagamenti" aria-label="Aggiungi spesa fissa"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="pagare"><div class="sk"></div></div></div>
       <div class="c s7"><div class="ch"><h2><svg class="i"><use href="#i-clock"/></svg>Agenda di oggi</h2><button class="ib" data-form="Impegni" aria-label="Nuovo impegno"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="agenda"><div class="sk"></div><div class="sk"></div></div></div>
       <div class="c s5"><div class="ch"><h2><svg class="i"><use href="#i-bell"/></svg>Reminder</h2><button class="ib" data-form="Reminder" aria-label="Nuovo reminder"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="rem"><div class="sk"></div></div></div>
+      <div class="c s12" id="askCard"><div class="ch"><h2><svg class="i"><use href="#i-chat"/></svg>Chiedi a Cervello</h2><small>soldi e scadenze</small></div>
+        <form class="askrow" id="askF"><input id="askIn" placeholder="Es. quando arriva lo stipendio?" autocomplete="off" enterkeyhint="send" aria-label="Domanda per Cervello"><button class="btn" type="submit" aria-label="Chiedi"><svg class="i"><use href="#i-send"/></svg></button></form>
+        <div class="chips" id="askChips"></div></div>
       <div class="c s6"><div class="ch"><h2><svg class="i"><use href="#i-trend"/></svg>Prossimi giorni</h2></div><div id="impegni"><div class="sk"></div></div></div>
       <div class="c s6"><div class="ch"><h2><svg class="i"><use href="#i-landmark"/></svg>Le tue app</h2></div><div class="apps" id="apps"></div></div>
       <div class="c s6"><div class="ch"><h2><svg class="i"><use href="#i-chart"/></svg><span id="trTitolo">Trading</span></h2><span id="trTg"></span></div><div id="trading"><div class="sk"></div></div></div>
@@ -315,7 +374,10 @@ body,.c,.app,.wd{transition:background-color .35s var(--ease),color .35s var(--e
     </header>
     <div class="bento">
       <div class="c s7"><div class="ch"><h2><svg class="i"><use href="#i-flame"/></svg>Ultimi 7 giorni</h2><small id="gymPct"></small></div><div class="week" id="weekGym"></div></div>
-      <div class="c s5 dark"><div class="ch"><h2><svg class="i"><use href="#i-dumbbell"/></svg>Oggi</h2></div><div id="allen"></div></div>
+      <div class="c s5 dark"><div class="ch"><h2><svg class="i"><use href="#i-dumbbell"/></svg>Oggi</h2><small id="allenData"></small></div><div id="allen"></div></div>
+      <div class="c s7"><div class="ch"><h2><svg class="i"><use href="#i-clip"/></svg>Diario sedute</h2><button class="ib" data-nuovaseduta aria-label="Nuova seduta"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="diario"></div></div>
+      <div class="c s5"><div class="ch"><h2><svg class="i"><use href="#i-chart"/></svg>Volume settimanale</h2><small id="volTxt"></small></div><div id="vol"></div></div>
+      <div class="c s12"><div class="ch"><h2><svg class="i"><use href="#i-medal"/></svg>Record personali</h2><small>miglior carico · 1RM stimato</small></div><div id="rec"></div></div>
       <div class="c s12"><div class="ch"><h2><svg class="i"><use href="#i-repeat"/></svg>Piano fisso</h2><button class="ib" data-form="AllenPiano" aria-label="Aggiungi allenamento fisso"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="piano"></div></div>
     </div>
   </section>
@@ -479,7 +541,10 @@ function render(){
   weekStrip($('weekGym'),(s.giorni||[]).map(g=>{const d=new Date(g.data+'T12:00');return{g:GG[d.getDay()],n:d.getDate(),tt:g.fatti+'/'+g.previsti,
     cls:g.previsti&&g.fatti>=g.previsti?'done':g.fatti?'part':(g.data===today?'today':''),dots:[]}}));
   $('gymPct').textContent=s.fatti+' di '+s.previsti+' sessioni · '+gp+'%';
-  $('allen').innerHTML=D.allenOggi.length?D.allenOggi.map(a=>`<div class="row"><button class="chk ${a.fatto?'on':''}" data-gym="${esc(a.attivita)}" aria-pressed="${a.fatto}" aria-label="Segna ${esc(a.attivita)}">${ic('check')}</button><div class="t"><b>${esc(a.attivita)}</b><span>${esc(a.ora||'')}</span></div></div>`).join(''):empty('Giorno di riposo, o piano fisso ancora vuoto.');
+  $('allenData').textContent=GIORNI[new Date(today+'T12:00').getDay()||7];
+  const sedOggi=a=>sedute().find(x=>x.data===today&&x.attivita===a.attivita);
+  $('allen').innerHTML=D.allenOggi.length?D.allenOggi.map(a=>{const sd=sedOggi(a);return`<div class="row"><button class="chk ${a.fatto?'on':''}" data-gym="${esc(a.attivita)}" aria-pressed="${a.fatto}" aria-label="Segna ${esc(a.attivita)} come fatto" style="width:38px;height:38px;border-radius:12px">${ic('check')}</button><div class="t gtap" data-diario="${esc(a.attivita)}" role="button" tabindex="0" aria-label="Apri il diario di ${esc(a.attivita)}"><b style="font-size:16px">${esc(a.attivita)}</b><span>${esc(a.ora||'')}${a.ora?' · ':''}${a.fatto?'fatto ✓ · ':''}<u>${sd?esc(riassSed(sd)):'apri il diario'}</u></span></div>${ic('chev')}</div>`}).join(''):empty('Giorno di riposo, o piano fisso ancora vuoto.')+`<button class="btn ghost" data-nuovaseduta style="margin-top:6px">Segna comunque una seduta</button>`;
+  renderDiario();
   const fo=D.allenOggi.filter(a=>a.fatto).length;
   $('tagsGym').innerHTML=`<span class="tag solid">${ic('flame')} settimana ${gp}%</span><span class="tag">${ic('ccheck')} oggi ${fo}/${D.allenOggi.length}</span>`;
   const by={};D.allenPiano.forEach(p=>(by[p.giorno]=by[p.giorno]||[]).push(p));
@@ -517,36 +582,189 @@ function form(sh,o0){const F=FORMS[sh],td=iso(new Date());o0=o0||{};
     +`<button class="btn" type="submit">Salva</button>${o0.id?`<button class="btn ghost" type="button" id="frmDel" style="margin-top:8px;color:#c8102e;background:transparent;border:1px solid var(--line);box-shadow:none">Elimina</button>`:''}</form>`;
   $('frm').onsubmit=e=>{e.preventDefault();const o={};F.f.forEach(([k,,ty])=>{let v=$('f_'+k).value.trim();if(ty==='number')v=v===''?'':Number(v);o[k]=v});
     if(!o[F.f[0][0]]&&sh!=='AllenPiano'){$('f_'+F.f[0][0]).focus();return}
-    if(o0.id)o.id=o0.id;$('dlg').close();
-    const L=LISTA[sh];if(L&&Array.isArray(D[L])){if(o.id){const x=D[L].find(r=>String(r.id)===String(o.id));if(x)Object.assign(x,o)}else D[L].push(Object.assign({id:'tmp'},o));
-      if(sh==='Impegni'&&o.data===D.oggi&&!o.id)D.impegniOggi.push(Object.assign({id:'tmp'},o));salvaLocale();render()}
-    toast('Salvato');call('salva',sh,o).then(()=>aggiorna()).catch(()=>aggiorna())};
+    o.id=o0.id||nuovoId('n');$('dlg').close();
+    if(sh==='PdS'&&o0.id){const sv=o.svolti;delete o.svolti;if(sv!==''&&sv!=null&&Number(sv)!==Number(o0.svolti))modifica('pds:'+o.id,{k:'pds',fn:'pdsImposta',args:[o.id,Math.max(0,Number(sv)||0)]})}
+    modifica('salva:'+sh+':'+o.id,{k:'salva',fn:'salvaV2',args:[sh,o]});toast('Salvato')};
   if(o0.id)$('frmDel').onclick=()=>{if(!confirm('Eliminare?'))return;$('dlg').close();togli(sh,o0.id)};
   if(!$('dlg').open)$('dlg').showModal()}
 /* modifiche istantanee: cambio subito la pagina, il server lavora in sottofondo */
-function salvaLocale(){store.set('dash_cache',JSON.stringify(D))}
-let aggT=null;function aggiorna(){clearTimeout(aggT);aggT=setTimeout(()=>call('getDashboard').then(d=>{D=d;salvaLocale();render()}).catch(()=>{}),1500)}
-function togli(sh,id){const L=LISTA[sh];[L,'impegniOggi'].forEach(k=>{if(Array.isArray(D[k]))D[k]=D[k].filter(r=>String(r.id)!==String(id))});salvaLocale();render();toast('Eliminato');call('elimina',sh,id).then(()=>aggiorna()).catch(()=>aggiorna())}
-const pdsCoda={};
-function pdsPiu(id,n){const p=(D.pds||[]).find(x=>String(x.id)===String(id));if(!p)return;const prima=p.svolti;p.svolti=Math.max(0,p.svolti+n);if(p.svolti===prima)return;
-  salvaLocale();render();if(navigator.vibrate)navigator.vibrate(10);
-  const q=pdsCoda[id]=pdsCoda[id]||{n:0,t:null};q.n+=p.svolti-prima;clearTimeout(q.t);
-  q.t=setTimeout(()=>{const d=q.n;q.n=0;if(d)call('segnaPdS',id,d,'').then(r=>{if(r&&r.svolti!=null&&r.svolti!==p.svolti){p.svolti=r.svolti;salvaLocale();render()}}).catch(()=>aggiorna())},700)}
+function salvaLocale(){if(D)store.set('dash_cache',JSON.stringify(D))}
+const nuovoId=p=>p+Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,6);
+
+/* ---------- CODA DELLE MODIFICHE ----------
+   Ogni modifica: 1) cambia subito la pagina  2) finisce in una coda salvata sul telefono (localStorage)
+   3) parte verso il server (anche se chiudi l'app: fetch keepalive)  4) esce dalla coda solo quando il server conferma.
+   Finché è in coda viene riapplicata sopra qualunque dato arrivi dal server, così un dato vecchio non la cancella.
+   Il server risponde con un numero di revisione (rev): le dashboard più vecchie dell'ultima modifica vengono ignorate. */
+let PEND={};try{PEND=JSON.parse(store.get('cervello_pend')||'{}')||{}}catch(e){PEND={}}
+let REV=Number(store.get('cervello_rev')||0),ultimaMod=Number(store.get('cervello_ultmod')||0);
+const salvaPend=()=>store.set('cervello_pend',JSON.stringify(PEND));
+const ord=a=>a.sort((x,y)=>String(y.data).localeCompare(String(x.data)));
+const OVER={
+  pds:(d,[id,v])=>{const p=(d.pds||[]).find(x=>String(x.id)===String(id));if(p)p.svolti=v},
+  allen:(d,[att,data,si])=>{if(data!==d.oggi)return;const a=(d.allenOggi||[]).find(x=>x.attivita===att);if(a){a.fatto=si;ricalcSett(d)}},
+  sed:(d,[s])=>{const dia=d.allenDiario=d.allenDiario||{sedute:[]};dia.sedute=dia.sedute.filter(x=>x.id!==s.id);dia.sedute.push(JSON.parse(JSON.stringify(s)));ord(dia.sedute);
+    if(s.data===d.oggi){const a=(d.allenOggi||[]).find(x=>x.attivita===s.attivita);if(a&&!a.fatto){a.fatto=true;ricalcSett(d)}}},
+  sedDel:(d,[id])=>{if(d.allenDiario)d.allenDiario.sedute=d.allenDiario.sedute.filter(x=>x.id!==id)},
+  salva:(d,[sh,o])=>{const L=LISTA[sh];if(!Array.isArray(d[L]))return;const x=d[L].find(r=>String(r.id)===String(o.id));if(x)Object.assign(x,o);else d[L].push(Object.assign({},o));
+    if(sh==='Impegni'&&Array.isArray(d.impegniOggi)){d.impegniOggi=d.impegniOggi.filter(r=>String(r.id)!==String(o.id));if(o.data===d.oggi)d.impegniOggi.push(Object.assign({},o))}},
+  del:(d,[sh,id])=>{[LISTA[sh],'impegniOggi'].forEach(k=>{if(Array.isArray(d[k]))d[k]=d[k].filter(r=>String(r.id)!==String(id))})},
+  fatto:(d,[sh,id])=>{const L=LISTA[sh];if(Array.isArray(d[L]))d[L]=d[L].filter(r=>String(r.id)!==String(id))}
+};
+function ricalcSett(d){const s=d.allenSett;if(!s||!s.giorni)return;const g=s.giorni.find(x=>x.data===d.oggi);if(!g)return;
+  g.fatti=(d.allenOggi||[]).filter(a=>a.fatto).length;s.fatti=s.giorni.reduce((t,x)=>t+(x.fatti||0),0)}
+function applicaCoda(d){if(d)Object.keys(PEND).forEach(k=>{const o=PEND[k];try{OVER[o.k]&&OVER[o.k](d,o.args)}catch(e){}});return d}
+// dati dal server: li accetto solo se non sono più vecchi dell'ultima modifica confermata
+function accetta(d){if(!d||typeof d!=='object'||!d.oggi)return false;
+  if(D&&d.rev!=null&&d.rev<REV){if(Date.now()-ultimaMod<180000){aggiorna(4000);return false}REV=d.rev;store.set('cervello_rev',String(REV))}
+  D=applicaCoda(d);salvaLocale();render();return true}
+function modifica(key,op){op.t=Date.now()+Math.random();PEND[key]=op;salvaPend();ultimaMod=Date.now();store.set('cervello_ultmod',String(ultimaMod));
+  if(D){OVER[op.k]&&OVER[op.k](D,op.args);salvaLocale();render()}
+  stato('wait');clearTimeout(flushT);flushT=setTimeout(flush,350)}
+// chiamata al server senza messaggi d'errore a schermo (li gestisce la coda); keepalive = parte anche se chiudi l'app
+function chiamaQ(fn,args,keep){return new Promise((ok,ko)=>{
+  if(typeof window.chiama==='function'){window.chiama(fn,args,{keepalive:keep!==false}).then(ok,ko);return}
+  if(!LIVE){try{ok(MOCK[fn]?MOCK[fn](...args):{rev:REV+1})}catch(e){ko(e)}return}
+  google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...args)})}
+let flushT=null,retryT=null,errN=0;const inVolo={};
+const DEFINITIVO=/non trovat|non permess|non modificabil|senza id|sconosciut/i;
+function flush(){clearTimeout(flushT);const ks=Object.keys(PEND);if(!ks.length)return;stato('wait');
+  ks.forEach(k=>{if(inVolo[k])return;const op=PEND[k];inVolo[k]=1;
+    chiamaQ(op.fn,op.args).then(r=>{delete inVolo[k];errN=0;
+        if(r&&r.rev>REV){REV=r.rev;store.set('cervello_rev',String(REV))}
+        if(PEND[k]&&PEND[k].t===op.t){delete PEND[k];salvaPend()}
+        if(Object.keys(PEND).length)flush();else{stato('ok');aggiorna(1200)}},
+      e=>{delete inVolo[k];const m=String(e&&e.message||e);
+        if(DEFINITIVO.test(m)){if(PEND[k]&&PEND[k].t===op.t){delete PEND[k];salvaPend()}stato('err','Non salvato: '+m);aggiorna(500);return}
+        errN++;stato('err');clearTimeout(retryT);retryT=setTimeout(flush,Math.min(60000,3000*errN))})})}
+let statoT=null;
+function stato(s,msg){const el=$('sync');if(!el)return;clearTimeout(statoT);el.className='sync on '+s;
+  const n=Object.keys(PEND).length;
+  el.innerHTML=s==='wait'?'<span class="sp"></span>Salvataggio…':s==='ok'?ic('check')+'Salvato':ic('x')+esc(msg||'Errore, riprova')+(n?' ('+n+')':'');
+  el.onclick=s==='err'?()=>{errN=0;flush()}:null;
+  if(s==='ok')statoT=setTimeout(()=>el.classList.remove('on'),2200)}
+let aggT=null,ultimoCarico=0;
+function aggiorna(ms){clearTimeout(aggT);aggT=setTimeout(()=>carica('getDashboard'),ms==null?1500:ms)}
+function carica(fn){ultimoCarico=Date.now();return call(fn).then(accetta).catch(()=>{})}
+function togli(sh,id){modifica('del:'+sh+':'+id,{k:'del',fn:'eliminaV2',args:[sh,id]});toast('Eliminato')}
+function pdsPiu(id,n){const p=(D.pds||[]).find(x=>String(x.id)===String(id));if(!p)return;const v=Math.max(0,Number(p.svolti)+n);if(v===Number(p.svolti))return;
+  if(navigator.vibrate)navigator.vibrate(10);modifica('pds:'+id,{k:'pds',fn:'pdsImposta',args:[id,v]})}
+
+/* ---------- DIARIO ALLENAMENTO ---------- */
+const sedute=()=>(D&&D.allenDiario&&D.allenDiario.sedute)||[];
+const kgf=n=>Number(n||0).toLocaleString('it-IT',{maximumFractionDigits:1});
+const volSed=s=>(s.serie||[]).reduce((t,x)=>t+(Number(x.kg)||0)*(Number(x.rip)||0),0);
+function gruppi(s){const m=[];(s.serie||[]).forEach(x=>{let g=m.find(e=>e.nome===x.esercizio);if(!g)m.push(g={nome:x.esercizio,sets:[]});g.sets.push({rip:x.rip,kg:x.kg,rpe:x.rpe})});return m}
+function riassSed(s){const g=gruppi(s),v=volSed(s);return g.length?g.length+' eserciz'+(g.length===1?'io':'i')+(v?' · '+kgf(v)+' kg':''):(s.note?'note salvate':'seduta segnata')}
+const lunedi=iso_=>{const d=new Date(iso_+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
+function ultimaVolta(nome,escludi){for(const s of sedute()){if(s.id===escludi)continue;const g=gruppi(s).find(e=>e.nome.toLowerCase()===nome.toLowerCase());if(g)return{data:s.data,sets:g.sets}}return null}
+function recordDi(nome){let best=null,e1=0;const n=nome.trim().toLowerCase();
+  sedute().forEach(s=>(s.serie||[]).forEach(x=>{const kg=Number(x.kg)||0,rip=Number(x.rip)||0;if(String(x.esercizio).trim().toLowerCase()!==n||rip<1)return;
+    e1=Math.max(e1,kg*(1+rip/30));if(!best||kg>best.kg||(kg===best.kg&&rip>best.rip))best={kg,rip,data:s.data}}));
+  if(best)best.e1=e1;return best}
+function renderDiario(){
+  const S=sedute();
+  $('diario').innerHTML=S.length?S.slice(0,8).map(s=>`<div class="row gtap" data-seduta="${esc(s.id)}" role="button" tabindex="0"><span class="tm">${dmy(s.data)}</span><div class="t"><b>${esc(s.attivita)}</b><span>${esc(riassSed(s))}${s.durata?' · '+esc(s.durata)+' min':''}${s.note?' · '+esc(String(s.note).slice(0,60)):''}</span></div>${ic('chev')}</div>`).join('')
+    :empty('Ancora nessuna seduta. Tocca l’attività di oggi o + per registrare esercizi, serie, ripetizioni e kg.');
+  // volume delle ultime 8 settimane
+  const lun=lunedi(D.oggi),sett=[];for(let k=7;k>=0;k--){const d=new Date(lun+'T12:00');d.setDate(d.getDate()-7*k);sett.push({w:iso(d),v:0,n:0})}
+  S.forEach(s=>{const w=sett.find(x=>x.w===lunedi(s.data));if(w){w.v+=volSed(s);w.n++}});
+  const mx=Math.max(1,...sett.map(x=>x.v)),cur=sett[sett.length-1];
+  $('volTxt').textContent=cur.n?kgf(cur.v)+' kg · '+cur.n+' sedute':'';
+  $('vol').innerHTML=`<div class="vol">${sett.map((x,i)=>`<div class="${i===sett.length-1?'cur':''}" title="${dmy(x.w)}: ${kgf(x.v)} kg"><i style="height:${Math.round(x.v/mx*100)}%"></i><small>${dmy(x.w)}</small></div>`).join('')}</div>`;
+  // record personali
+  const cnt={};S.forEach(s=>gruppi(s).forEach(g=>{const k=g.nome.trim();if(k)cnt[k]=(cnt[k]||0)+1}));
+  const nomi=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,12),rs=nomi.map(n=>[n,recordDi(n)]).filter(x=>x[1]&&x[1].kg>0);
+  $('rec').innerHTML=rs.length?`<div class="rec">${rs.map(([n,r])=>`<div><b>${esc(n)}</b><strong>${kgf(r.kg)} kg</strong><span>× ${r.rip} · 1RM ~${kgf(Math.round(r.e1*2)/2)} kg · ${dmy(r.data)}</span></div>`).join('')}</div>`:empty('I record compaiono dopo le prime serie con i kg.')}
+let W=null;   // seduta in modifica
+const BOZZA='diario_bozza';
+function apriDiario(o){o=o||{};let s=o.id?sedute().find(x=>x.id===o.id):null;
+  if(!s&&o.att)s=sedute().find(x=>x.data===(o.data||D.oggi)&&x.attivita===o.att);
+  W=s?{id:s.id,data:s.data,attivita:s.attivita,note:s.note||'',durata:s.durata||'',ex:gruppi(s),esiste:true}
+     :{id:nuovoId('sd'),data:o.data||D.oggi,attivita:o.att||((D.allenOggi||[])[0]||{}).attivita||'🏋️ Palestra',note:'',durata:'',ex:[]};
+  try{const b=JSON.parse(store.get(BOZZA)||'null');if(b&&b.id===W.id&&b.salvata_il>(W.salvata_il||0))W=b}catch(e){}
+  disegnaDiario();if(!$('dlg').open)$('dlg').showModal()}
+function bozza(){if(W){W.salvata_il=Date.now();store.set(BOZZA,JSON.stringify(W))}}
+function disegnaDiario(){const att=[...new Set((D.allenPiano||[]).map(p=>p.attivita).concat(sedute().map(s=>s.attivita)))];
+  const nomi=[...new Set(sedute().flatMap(s=>(s.serie||[]).map(x=>x.esercizio)))].sort();
+  $('sheet').classList.add('big');
+  $('sheet').innerHTML=`<h3>Diario · ${esc(W.attivita)}</h3>
+   <div class="g3"><div><label for="dAtt">Attività</label><input id="dAtt" list="dlAtt" value="${esc(W.attivita)}"></div><div><label for="dData">Data</label><input id="dData" type="date" value="${esc(W.data)}"></div><div><label for="dDur">Minuti</label><input id="dDur" inputmode="numeric" value="${esc(W.durata)}" placeholder="—"></div></div>
+   <datalist id="dlAtt">${att.map(a=>`<option value="${esc(a)}">`).join('')}</datalist><datalist id="dlEx">${nomi.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
+   <label for="dNote">Note</label><textarea id="dNote" placeholder="Come è andata, sensazioni, cosa cambiare…">${esc(W.note)}</textarea>
+   <div id="dEx">${W.ex.map((e,i)=>{const u=e.nome?ultimaVolta(e.nome,W.id):null,r=e.nome?recordDi(e.nome):null;
+     return`<div class="exb"><div class="exh"><input data-exn="${i}" list="dlEx" value="${esc(e.nome)}" placeholder="Esercizio (es. Panca piana)" aria-label="Nome esercizio"></div>
+     ${u||r?`<div class="hint">${u?'Ultima volta '+dmy(u.data)+': '+u.sets.map(x=>x.rip+'×'+kgf(x.kg)).join(', ')+' kg':''}${u&&r?' · ':''}${r?'record '+kgf(r.kg)+' kg × '+r.rip:''}</div>`:''}
+     ${e.sets.map((x,j)=>`<div class="sr"><b>${j+1}</b><input data-s="${i}:${j}:rip" inputmode="numeric" value="${esc(x.rip)}" placeholder="rip" aria-label="Ripetizioni serie ${j+1}"><span>×</span><input data-s="${i}:${j}:kg" inputmode="decimal" value="${esc(x.kg)}" placeholder="kg" aria-label="Kg serie ${j+1}"><input data-s="${i}:${j}:rpe" inputmode="decimal" value="${esc(x.rpe)}" placeholder="RPE" aria-label="RPE serie ${j+1} (facoltativo)"><button class="x" type="button" data-sdel="${i}:${j}" aria-label="Togli serie ${j+1}">${ic('x')}</button></div>`).join('')}
+     <div class="exa"><button type="button" data-sadd="${i}">+ serie</button>${u?`<button type="button" data-copia="${i}">${ic('repeat')} copia ultima volta</button>`:''}<button type="button" class="rm" data-exdel="${i}">Togli</button></div></div>`}).join('')}</div>
+   <button class="addex" type="button" data-exadd>+ Esercizio</button>
+   <button class="btn" type="button" data-dsalva>Salva seduta</button>
+   ${W.esiste?'<button class="btn sec" type="button" data-ddel>Elimina seduta</button>':''}`}
+function leggiDiario(){if(!W||!$('dAtt'))return;W.attivita=$('dAtt').value.trim()||W.attivita;W.data=$('dData').value||W.data;W.durata=$('dDur').value.trim();W.note=$('dNote').value}
+const numIt=v=>{v=String(v==null?'':v).trim().replace(',','.');return v===''?'':(isNaN(Number(v))?'':Number(v))};
+function salvaDiario(){leggiDiario();const serie=[];W.ex.forEach(e=>{const n=e.nome.trim();if(!n)return;let k=0;
+    e.sets.forEach(x=>{const rip=numIt(x.rip),kg=numIt(x.kg);if(rip===''&&kg==='')return;serie.push({esercizio:n,serie:++k,rip:rip||0,kg:kg||0,rpe:numIt(x.rpe)})})});
+  const s={id:W.id,data:W.data,attivita:W.attivita,note:W.note,durata:numIt(W.durata),serie};
+  modifica('sed:'+s.id,{k:'sed',fn:'salvaSeduta',args:[s]});store.set(BOZZA,'');W=null;$('dlg').close();toast('Seduta salvata')}
+$('dlg').addEventListener('input',e=>{if(!W)return;const t=e.target,d=t.dataset;
+  if(d.exn!=null)W.ex[+d.exn].nome=t.value;else if(d.s){const[i,j,f]=d.s.split(':');W.ex[+i].sets[+j][f]=t.value}else leggiDiario();bozza()});
+$('dlg').addEventListener('close',()=>{$('sheet').classList.remove('big');W=null});
+
+/* ---------- CHIEDI A CERVELLO ---------- */
+const STORIA='agente_storia';
+const storia=()=>{try{return JSON.parse(store.get(STORIA)||'[]')||[]}catch(e){return[]}};
+const SUGG=['Quando arriva lo stipendio?','Quanto ho speso questo mese?','Cosa devo pagare entro fine mese?','Quali scadenze ho questa settimana?'];
+function md(t){const L=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n');let h='',ul=false;
+  L.forEach(r=>{const m=r.match(/^\s*[-•*]\s+(.*)/);if(m){if(!ul){h+='<ul>';ul=true}h+='<li>'+m[1]+'</li>'}else{if(ul){h+='</ul>';ul=false}if(r.trim())h+='<p>'+r+'</p>'}});return h+(ul?'</ul>':'')}
+function renderAsk(){const fatte=[...new Set(storia().filter(m=>m.r==='u').map(m=>m.t).reverse())].slice(0,3);
+  const lista=fatte.concat(SUGG.filter(s=>fatte.indexOf(s)<0)).slice(0,5);
+  $('askChips').innerHTML=lista.map(q=>`<button type="button" data-ask="${esc(q)}">${esc(q)}</button>`).join('')+(storia().length?`<button type="button" data-chat>${ic('chat')} conversazione</button>`:'')}
+let chatAttesa=false;
+function apriChat(){const S=storia();
+  $('sheet').innerHTML=`<h3>Chiedi a Cervello</h3><div class="chat" id="chatLog">${S.length?S.map(m=>`<div class="bub ${m.r}">${m.r==='a'?md(m.t):esc(m.t)}</div>`).join(''):'<div class="empty">Chiedimi di stipendio, spese, pagamenti e scadenze.</div>'}${chatAttesa?'<div class="bub a wait">Sto guardando i tuoi dati…</div>':''}</div>
+   <form class="askrow" id="chatF"><input id="chatIn" placeholder="Scrivi una domanda" autocomplete="off" enterkeyhint="send" aria-label="Domanda"><button class="btn" type="submit" aria-label="Invia">${ic('send')}</button></form>
+   ${S.length?'<button class="mini" type="button" data-chatclear>Cancella le domande salvate sul telefono</button>':''}`;
+  $('chatF').onsubmit=e=>{e.preventDefault();chiedi($('chatIn').value)};
+  if(!$('dlg').open)$('dlg').showModal();const lg=$('chatLog');lg.scrollTop=lg.scrollHeight}
+function chiedi(q){q=String(q||'').trim();if(!q||chatAttesa)return;const prima=storia();const S=prima.concat([{r:'u',t:q,q:Date.now()}]);store.set(STORIA,JSON.stringify(S.slice(-30)));
+  chatAttesa=true;apriChat();renderAsk();
+  chiamaQ('chiediAgente',[q,prima.slice(-10).map(m=>({r:m.r,t:m.t}))],false).then(r=>{const t=(r&&r.testo)||'Nessuna risposta.';
+      const S2=storia();S2.push({r:'a',t:t+(r&&r.troncata?' …':''),q:Date.now()});store.set(STORIA,JSON.stringify(S2.slice(-30)))},
+    e=>{const S2=storia();S2.push({r:'a',t:'Non sono riuscito a rispondere ('+String(e&&e.message||e).slice(0,80)+'). Riprova.',q:Date.now(),err:1});store.set(STORIA,JSON.stringify(S2.slice(-30)))})
+    .then(()=>{chatAttesa=false;renderAsk();if($('dlg').open&&$('chatLog'))apriChat()})}
+$('askF').onsubmit=e=>{e.preventDefault();const v=$('askIn').value;$('askIn').value='';chiedi(v)};
 function quick(){$('sheet').innerHTML='<h3>Aggiungi</h3><div class="qa">'+[['Impegni','cal','Impegno'],['Reminder','bell','Reminder'],['Esami','grad','Esame'],['Servizio','clip','Scadenza'],['Pagamenti','wallet','Spesa fissa'],['AllenPiano','dumbbell','Allenamento']].map(([s,i,l])=>`<button data-form="${s}">${ic(i)}${l}</button>`).join('')+'</div>';$('dlg').showModal()}
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
-document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go],[data-edit]');if(!b)return;const d=b.dataset;
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-diario],[data-seduta]'))e.target.click()});
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go],[data-edit],[data-diario],[data-seduta]');if(!b)return;const d=b.dataset;
+  if(d.diario!=null){apriDiario({att:d.diario});return}
+  if(d.seduta){apriDiario({id:d.seduta});return}
+  if('nuovaseduta' in d){apriDiario({});return}
+  if(W&&b.closest('#sheet')){leggiDiario();
+    if(d.sadd!=null){const e2=W.ex[+d.sadd],l=e2.sets[e2.sets.length-1];e2.sets.push(l?Object.assign({},l):{rip:'',kg:'',rpe:''})}
+    else if(d.sdel){const[i,j]=d.sdel.split(':');W.ex[+i].sets.splice(+j,1)}
+    else if(d.copia!=null){const e2=W.ex[+d.copia],u=ultimaVolta(e2.nome,W.id);if(u)e2.sets=u.sets.map(x=>({rip:x.rip,kg:x.kg,rpe:x.rpe}))}
+    else if(d.exdel!=null){if(!confirm('Togliere questo esercizio?'))return;W.ex.splice(+d.exdel,1)}
+    else if('exadd' in d){W.ex.push({nome:'',sets:[{rip:'',kg:'',rpe:''}]});bozza();disegnaDiario();const ins=$('sheet').querySelectorAll('[data-exn]');ins[ins.length-1].focus();return}
+    else if('dsalva' in d){salvaDiario();return}
+    else if('ddel' in d){if(!confirm('Eliminare la seduta?'))return;modifica('sed:'+W.id,{k:'sedDel',fn:'eliminaSeduta',args:[W.id]});store.set(BOZZA,'');W=null;$('dlg').close();toast('Seduta eliminata');return}
+    else return;
+    bozza();disegnaDiario();return}
+  if(d.ask){chiedi(d.ask);return}
+  if('chat' in d){apriChat();return}
+  if('chatclear' in d){if(confirm('Cancellare le domande salvate?')){store.set(STORIA,'[]');apriChat();renderAsk()}return}
   if(d.edit){const[sh,id]=d.edit.split(':');const o=(D[LISTA[sh]]||[]).find(r=>String(r.id)===String(id));if(o)form(sh,o);return}
   if(d.go)go(d.go);else if('quick' in d)quick();
   else if('theme' in d){const n={auto:'dark',dark:'light',light:'auto'}[store.get('tema')||'auto'];store.set('tema',n);theme();toast({auto:'Tema automatico',dark:'Tema scuro',light:'Tema chiaro'}[n])}else if(d.form)form(d.form);
   else if(d.del){const[sh,id]=d.del.split(':');if(confirm('Eliminare?'))togli(sh,id)}
-  else if(d.done){const[sh,id]=d.done.split(':');const L=LISTA[sh];if(Array.isArray(D[L]))D[L]=D[L].filter(r=>String(r.id)!==String(id));salvaLocale();render();toast('Fatto');call('fatto',sh,id).then(()=>aggiorna()).catch(()=>aggiorna())}
+  else if(d.done){const[sh,id]=d.done.split(':');modifica('fatto:'+sh+':'+id,{k:'fatto',fn:'fattoV2',args:[sh,id]});toast('Fatto')}
   else if(d.pds){const[id,n]=d.pds.split(':');pdsPiu(id,Number(n))}
-  else if(d.gym){const a=(D.allenOggi||[]).find(x=>x.attivita===d.gym);if(a){a.fatto=!a.fatto;const s=D.allenSett;if(s){s.fatti+=a.fatto?1:-1;const g=(s.giorni||[]).find(x=>x.data===D.oggi);if(g)g.fatti+=a.fatto?1:-1}}
-    salvaLocale();render();if(navigator.vibrate)navigator.vibrate(20);call('toggleAllen',d.gym).catch(()=>aggiorna())}
+  else if(d.gym){const a=(D.allenOggi||[]).find(x=>x.attivita===d.gym);if(!a)return;if(navigator.vibrate)navigator.vibrate(20);
+    modifica('allen:'+D.oggi+'|'+a.attivita,{k:'allen',fn:'allenFatto',args:[a.attivita,D.oggi,!a.fatto]})}
 });
 
 /* ---------- anteprima senza motore (dati finti) ---------- */
-const MOCK={getAssets:()=>({})};
+const MOCK={getAssets:()=>({}),chiediAgente:q=>({testo:'Anteprima senza motore: qui risponderebbe Claude a «'+q+'».'})};
 function mock(){const t=iso(new Date()),g=[];for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);g.push({data:iso(d),previsti:k%3?2:1,fatti:k===0?1:k%4?2:0})}
   return{oggi:t,agendaGoogle:[{titolo:'Lezione di Navigazione',ora:'08:30'}],impegniOggi:[{id:'a',titolo:'Ricevimento Elettronica',ora:'17:00',categoria:'Studio'}],
   impegni:[{id:'b',titolo:'Asta di riparazione',data:'2027-02-02',ora:'21:00',categoria:'Personale'}],reminder:[{id:'r',testo:'Consegnare lo statino',data:t,ora:'18:00',ripeti:'no'}],
@@ -562,10 +780,16 @@ function mock(){const t=iso(new Date()),g=[];for(let k=6;k>=0;k--){const d=new D
   allenSett:{previsti:9,fatti:6,giorni:g},frasi:{oggi:'Taranto, la città dei due mari.',accademia:'Ex fragore fulgor.',workout:'La disciplina batte la motivazione.'},link:{BAULICA:'#',KYDOIMOS:'#',FINANZE:'#'}}}
 
 document.querySelectorAll('canvas[data-fx]').forEach(fx);
-{let first=true;const c=store.get('dash_cache');if(c){try{D=JSON.parse(c);render();loadAssets();first=false}catch(e){}}   // apertura istantanea con gli ultimi dati
- call(LIVE&&google.script.run.dashVeloce?'dashVeloce':'getDashboard').then(d=>{D=d;store.set('dash_cache',JSON.stringify(d));render();if(first)loadAssets();
-   if(LIVE&&google.script.run.dashVeloce)call('getDashboard').then(n=>{if(JSON.stringify(n)!==JSON.stringify(D)){D=n;store.set('dash_cache',JSON.stringify(n));render()}}).catch(()=>{})})}
-setInterval(()=>{if(LIVE&&document.visibilityState==='visible')call('getDashboard').then(upd)},5*60*1000);
+renderAsk();
+{let first=true;const c=store.get('dash_cache');if(c){try{D=applicaCoda(JSON.parse(c));render();loadAssets();first=false}catch(e){D=null}}   // apertura istantanea con gli ultimi dati (+ modifiche ancora in coda)
+ if(Object.keys(PEND).length)flush();                                   // modifiche rimaste in sospeso dall'ultima volta
+ carica(LIVE?'dashVeloce':'getDashboard').then(()=>{if(first)loadAssets();if(LIVE&&D&&D.daCache)aggiorna(2500)})}
+setInterval(()=>{if(LIVE&&document.visibilityState==='visible')carica('getDashboard')},5*60*1000);
+// iPhone/Mac: quando riapri l'app spesso la pagina non si ricarica: aggiorno io. Quando la chiudi, invio subito la coda.
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flush();return}
+  flush();if(LIVE&&Date.now()-ultimoCarico>20000)carica('dashVeloce')});
+addEventListener('pagehide',flush);addEventListener('online',()=>{errN=0;flush()});
+addEventListener('pageshow',e=>{if(e.persisted&&LIVE)carica('dashVeloce')});
 
 window.go=go;window.loadAssets=loadAssets;window.MOCK=MOCK;window.theme=theme;
 })();
