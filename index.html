@@ -87,19 +87,29 @@ document.getElementById('pushbtn').onclick = async function () {
 
 /* ================= CARICA LA GRAFICA DAL MOTORE ================= */
 function msg(t) { document.getElementById('bootmsg').innerHTML = t; }
+function collegaChiave() {
+  document.getElementById('kgo').onclick = function () {
+    var v = document.getElementById('kin').value.trim(), mm = v.match(/k=([A-Za-z0-9_-]+)/);
+    var key = mm ? mm[1] : (/^[A-Za-z0-9_-]{20,}$/.test(v) ? v : null);
+    if (!key) { alert('Link non valido'); return; }
+    try { localStorage.setItem('cervello_k', key); } catch (e) {}
+    location.reload();
+  };
+}
 function avvia() {
   if (API.indexOf('__') === 0) { msg('Pagina non ancora collegata al motore.'); return; }
+  if (!K && location.hash.indexOf('#quadro=') === 0) {
+    msg('<b style="font-size:20px;font-style:normal">Sync non eseguito</b>Questo browser non ha la tua chiave di Cervello (su iPhone Safari e l\'app sulla Home hanno memorie separate). Incolla qui sotto il link di accesso: il sync parte subito dopo.'
+      + '<br><input id="kin" placeholder="Incolla il link di accesso" autocomplete="off" style="margin-top:16px;width:min(320px,80vw);padding:12px 14px;border-radius:12px;border:1px solid #3a4a42;background:#1b2b24;color:#fff;font:inherit">'
+      + '<br><button id="kgo" style="margin-top:10px;padding:11px 22px;border-radius:12px;border:0;background:#e0c060;color:#10201a;font:inherit;font-weight:600">Entra</button>');
+    collegaChiave();
+    return;
+  }
   if (!K) {
     msg('Copia il link dell\'email <i>Cervello – link di accesso</i><br>(tieni premuto sul link → Copia link) e incollalo qui:'
       + '<br><input id="kin" placeholder="Incolla il link" autocomplete="off" style="margin-top:16px;width:min(320px,80vw);padding:12px 14px;border-radius:12px;border:1px solid #3a4a42;background:#1b2b24;color:#fff;font:inherit">'
       + '<br><button id="kgo" style="margin-top:10px;padding:11px 22px;border-radius:12px;border:0;background:#e0c060;color:#10201a;font:inherit;font-weight:600">Entra</button>');
-    document.getElementById('kgo').onclick = function () {
-      var v = document.getElementById('kin').value.trim(), mm = v.match(/k=([A-Za-z0-9_-]+)/);
-      var key = mm ? mm[1] : (/^[A-Za-z0-9_-]{20,}$/.test(v) ? v : null);
-      if (!key) { alert('Link non valido'); return; }
-      try { localStorage.setItem('cervello_k', key); } catch (e) {}
-      location.reload();
-    };
+    collegaChiave();
     return;
   }
   try { localStorage.removeItem('cervello_ui'); } catch (e) {}      // niente più copia della grafica: sempre l'ultima versione
