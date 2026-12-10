@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sync Cervello</title>
+<style>
+body{margin:0 auto;max-width:560px;padding:24px;background:#0f1f19;color:#e8f1ea;font:16px/1.5 -apple-system,system-ui,sans-serif}
+a.bm,button{display:inline-block;background:#e8c55a;color:#0f1f19;border:0;border-radius:999px;padding:12px 22px;font:600 16px -apple-system,system-ui;text-decoration:none;cursor:pointer}
+li{margin:6px 0}
+</style>
+</head>
+<body>
+<h1>Sync Cervello</h1>
+<p>Un preferito che copia in Cervello le tue attività del Quadro di oggi, domani e dopodomani. Non contiene chiavi né password.</p>
+<h2>Mac</h2>
+<ol>
+<li>Mostra la barra dei preferiti (Chrome: ⌘⇧B).</li>
+<li>Trascina questo tasto sulla barra: <p><a class="bm" id="bm" href="javascript:(async()=>{try{if(location.hostname!=='49-12-20-182.sslip.io'){alert('Apri%20prima%20il%20Quadro%20Kydoimos,%20poi%20tocca%20Sync%20Cervello');return}let%20t=sessionStorage.getItem('kydoimos|qa:token');if(t&amp;&amp;t[0]==='%22')t=JSON.parse(t);if(!t){alert('Accedi%20prima%20al%20Quadro');return}const%20f=new%20Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}),days=[];const%20oggi=new%20Date(f.format(new%20Date())+'T12:00:00Z').getTime();for(let%20k=0;k%3C3;k++){const%20date=new%20Date(oggi+k*864e5).toISOString().slice(0,10);const%20res=await%20fetch('/kydoimos/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fn:'getDoc',args:['days/'+date,t]})});const%20j=await%20res.json();if(!j.ok||!j.r)throw%20new%20Error('il%20Quadro%20non%20risponde%20per%20il%20'+date+'%20(prova%20a%20rifare%20il%20login)');if(j.r.exists!==true)continue;const%20items=j.r.data&amp;&amp;j.r.data.items;if(!Array.isArray(items))throw%20new%20Error('formato%20inatteso%20per%20il%20'+date);const%20mio=x=>(x.people||[]).includes('p14')||Object.values(x.posts||{}).includes('p14');days.push({date,items:items.filter(mio).map(x=>({qid:x.id,name:x.name,time:x.time,from:x.from,to:x.to,place:x.place,guard:!!x.guard,post:Object.keys(x.posts||{}).find(p=>x.posts[p]==='p14')||''}))});}if(!days.length){alert('Nessun%20quadro%20pubblicato%20per%20i%20prossimi%203%20giorni');return}location.href='https://vallo2005.github.io/cervello/%23quadro='+encodeURIComponent(JSON.stringify({v:1,days}));}catch(e){alert('Sync%20Cervello:%20'+e.message)}})()">Sync Cervello</a></p></li>
+<li>Apri il <a href="https://49-12-20-182.sslip.io/kydoimos/" style="color:#e8c55a">Quadro</a>, fai il login e clicca il preferito.</li>
+</ol>
+<h2>iPhone</h2>
+<ol>
+<li><button id="copia">Copia il codice</button></li>
+<li>In Safari salva un preferito qualsiasi (Condividi → Aggiungi segnalibro) e chiamalo <b>Sync Cervello</b>.</li>
+<li>Segnalibri → Modifica → tocca quel preferito, cancella l'indirizzo e incolla il codice.</li>
+<li>Una volta sola: apri in Safari il link di accesso di Cervello (quello dell'email). Safari e l'app sulla Home hanno memorie separate.</li>
+<li>Apri il Quadro in Safari, fai il login e scegli il preferito dai segnalibri.</li>
+</ol>
+<script>
+document.getElementById('copia').onclick=function(){var b=this;navigator.clipboard.writeText(document.getElementById('bm').getAttribute('href')).then(function(){b.textContent='Copiato ✓'},function(){prompt('Copia tutto:',document.getElementById('bm').getAttribute('href'))})};
+document.getElementById('bm').onclick=function(e){e.preventDefault();alert('Non cliccarlo qui: trascinalo sulla barra dei preferiti.')};
+</script>
+</body>
+</html>
