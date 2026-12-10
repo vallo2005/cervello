@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Cervello · Apple Salute</title>
+<style>
+:root{--rosso:#d4101c;--bg:#f0f1ec;--card:#fff;--ink:#111;--mut:#666;--line:#dedfd8}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0d0d;--card:#181818;--ink:#f2f2f2;--mut:#a2a2a2;--line:#2c2c2c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,sans-serif}
+header{background:#0d0d0d;color:#fff;padding:28px 18px 22px;border-bottom:6px solid var(--rosso)}
+header h1{margin:0;font-size:27px;letter-spacing:-.02em}
+header p{margin:6px 0 0;color:#bbb}
+main{max-width:680px;margin:0 auto;padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 12px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 8px;color:var(--rosso)}
+ol{padding-left:20px;margin:6px 0}li{margin:7px 0}
+code{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:1px 6px;font-size:14px;overflow-wrap:anywhere}
+.url{display:block;padding:10px;margin:6px 0}
+button{background:var(--rosso);color:#fff;border:0;border-radius:999px;padding:10px 16px;font:600 14px inherit;cursor:pointer}
+.nota{color:var(--mut);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}
+td,th{border-top:1px solid var(--line);padding:7px 4px;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<header><h1>🔴⚫ Apple Salute → Cervello</h1><p>Un Comando Rapido che ogni sera manda passi, sonno, battito, calorie e allenamenti.</p></header>
+<main>
+
+<section>
+<h2>0 · La chiave (una volta, dal Mac)</h2>
+<ol>
+<li>Apri <b>script.google.com</b> → progetto <b>CERVELLO</b> → <b>⚙️ Impostazioni progetto</b> → <b>Proprietà script</b>.</li>
+<li><b>Aggiungi proprietà script</b>. Nome: <code>SALUTE_KEY</code>. Valore: una password lunga inventata da te (almeno 30 caratteri, solo lettere e numeri).</li>
+<li>Salva. Questa chiave serve solo a mandare i dati di Salute: non apre nient'altro di Cervello.</li>
+</ol>
+<p class="nota">Non mandarla a nessuno e non condividere il Comando Rapido (la contiene).</p>
+</section>
+
+<section>
+<h2>1 · Nuovo comando</h2>
+<ol>
+<li>iPhone → app <b>Comandi</b> → <b>+</b> in alto → rinominalo <b>Salute a Cervello</b>.</li>
+<li>Le azioni si aggiungono dalla barra <b>Cerca azioni</b> in basso, nell'ordine qui sotto.</li>
+<li>Dopo ogni blocco crea una variabile con l'azione <b>Imposta variabile</b>, col nome indicato.</li>
+</ol>
+<p class="nota">I nomi di azioni e filtri possono cambiare un po' secondo la versione di iOS.</p>
+</section>
+
+<section>
+<h2>2 · Data di oggi</h2>
+<ol>
+<li><b>Formatta data</b>: Data attuale · Formato <b>Personalizzato</b> · <code>yyyy-MM-dd</code></li>
+<li><b>Imposta variabile</b> → <code>Data</code></li>
+</ol>
+</section>
+
+<section>
+<h2>3 · Passi</h2>
+<ol>
+<li><b>Trova campioni di Salute</b>: Tipo <b>Passi</b> · filtro <b>Data di inizio</b> <b>è oggi</b> · <b>Raggruppa per Giorno</b>.</li>
+<li><b>Calcola statistiche</b>: <b>Somma</b> di Campioni di Salute.</li>
+<li><b>Imposta variabile</b> → <code>Passi</code></li>
+</ol>
+<p class="nota">"Raggruppa per Giorno" evita di contare due volte i passi di iPhone e Watch.</p>
+</section>
+
+<section>
+<h2>4 · Sonno</h2>
+<ol>
+<li><b>Trova campioni di Salute</b>: Tipo <b>Sonno</b> (Analisi del sonno) · <b>Data di fine è oggi</b> · <b>Valore non è A letto</b> · <b>Valore non è Sveglio</b> · Ordina per <b>Data di inizio</b>, dal più vecchio.</li>
+<li><b>Imposta variabile</b> → <code>Notte</code></li>
+<li><b>Ripeti con ogni</b> elemento in <code>Notte</code>. Dentro il ciclo: <b>Calcola tempo tra le date</b>: da <i>Elemento ripetuto → Data di inizio</i> a <i>Elemento ripetuto → Data di fine</i>, in <b>Minuti</b>.</li>
+<li>Dopo <i>Fine ripetizione</i>: <b>Calcola statistiche</b> → <b>Somma</b> di <i>Risultati ripetizione</i>.</li>
+<li><b>Calcola</b>: Risultato <b>÷ 60</b> → <b>Imposta variabile</b> <code>OreSonno</code></li>
+<li><b>Ottieni elemento da elenco</b>: <b>Primo elemento</b> di <code>Notte</code> → <b>Formatta data</b> della sua <b>Data di inizio</b>, formato <code>HH:mm</code> → variabile <code>ALetto</code></li>
+<li><b>Ottieni elemento da elenco</b>: <b>Ultimo elemento</b> di <code>Notte</code> → <b>Formatta data</b> della sua <b>Data di fine</b>, <code>HH:mm</code> → variabile <code>Sveglia</code></li>
+</ol>
+</section>
+
+<section>
+<h2>5 · Battito a riposo e calorie</h2>
+<ol>
+<li><b>Trova campioni di Salute</b>: <b>Frequenza cardiaca a riposo</b> · Data di inizio è oggi · Ordina per Data di inizio, dal più recente · <b>Limite 1</b> → variabile <code>Battito</code></li>
+<li><b>Trova campioni di Salute</b>: <b>Energia attiva</b> · Data di inizio è oggi · Raggruppa per Giorno.</li>
+<li><b>Calcola statistiche</b> → <b>Somma</b> → variabile <code>Calorie</code></li>
+</ol>
+</section>
+
+<section>
+<h2>6 · Allenamenti di oggi</h2>
+<p>Comandi di solito non sa leggere gli allenamenti da solo. Installa dall'App Store l'app gratuita <b>Actions</b> (di Sindre Sorhus, richiede iOS 26), che aggiunge l'azione <b>Find Workout</b>. Se sul tuo iPhone esiste già un'azione "Trova allenamenti", usa quella.</p>
+<ol>
+<li><b>Find Workout</b>: solo quelli di <b>oggi</b>.</li>
+<li><b>Ripeti con ogni</b> allenamento. Dentro il ciclo aggiungi <b>Dizionario</b> con queste voci (tutte di tipo <b>Testo</b>), prendendo i valori da <i>Elemento ripetuto</i>:
+<table>
+<tr><th>Chiave</th><th>Valore</th></tr>
+<tr><td><code>tipo</code></td><td>Tipo di allenamento</td></tr>
+<tr><td><code>inizio</code></td><td>Data di inizio</td></tr>
+<tr><td><code>durata_min</code></td><td>Durata (minuti, oppure mm:ss)</td></tr>
+<tr><td><code>distanza_km</code></td><td>Distanza (in km, o con la "m" se in metri)</td></tr>
+<tr><td><code>calorie</code></td><td>Calorie attive</td></tr>
+</table></li>
+<li>Dopo <i>Fine ripetizione</i>: <b>Combina testo</b> di <i>Risultati ripetizione</i> con <b>A capo</b> → variabile <code>Allenamenti</code></li>
+</ol>
+<p class="nota">Se una voce (per esempio la distanza) non c'è, lasciala vuota. Corsa → 🏃, Nuoto → 🏊, Forza o Funzionale → 🏋️, Basket → 🏀; gli altri (es. camminata) vengono ignorati. Senza Actions salta questo blocco: il resto funziona lo stesso.</p>
+</section>
+
+<section>
+<h2>7 · Invia a Cervello</h2>
+<ol>
+<li>Azione <b>URL</b>, incolla:
+<code class="url" id="u">https://script.google.com/macros/s/AKfycbwvPNaTZ6P-V83P4-_UaMsSNh8fTQx5VsG5LMuWYbEHWN1AMWAJ5MfjGtv3lZWmsVjknA/exec</code>
+<button type="button" onclick="navigator.clipboard.writeText(document.getElementById('u').textContent).then(()=>this.textContent='Copiato ✓')">Copia indirizzo</button></li>
+<li><b>Ottieni contenuti dell'URL</b> → <b>Mostra altro</b> → Metodo <b>POST</b> → Corpo della richiesta <b>JSON</b>.</li>
+<li>Aggiungi questi campi:
+<table>
+<tr><th>Chiave</th><th>Tipo</th><th>Valore</th></tr>
+<tr><td><code>fn</code></td><td>Testo</td><td><code>importSalute</code></td></tr>
+<tr><td><code>k</code></td><td>Testo</td><td><b>INCOLLA QUI LA TUA SALUTE_KEY</b></td></tr>
+<tr><td><code>payload</code></td><td>Dizionario</td><td>le voci qui sotto</td></tr>
+</table></li>
+<li>Dentro <code>payload</code>:
+<table>
+<tr><th>Chiave</th><th>Tipo</th><th>Valore</th></tr>
+<tr><td><code>data</code></td><td>Testo</td><td>variabile Data</td></tr>
+<tr><td><code>passi</code></td><td>Testo</td><td>variabile Passi</td></tr>
+<tr><td><code>sonno</code></td><td>Dizionario</td><td><code>ore</code> = OreSonno · <code>a_letto</code> = ALetto · <code>sveglia</code> = Sveglia (tutti Testo)</td></tr>
+<tr><td><code>battito_riposo</code></td><td>Testo</td><td>variabile Battito</td></tr>
+<tr><td><code>calorie_attive</code></td><td>Testo</td><td>variabile Calorie</td></tr>
+<tr><td><code>allenamenti</code></td><td>Testo</td><td>variabile Allenamenti</td></tr>
+</table></li>
+<li>Ultima azione: <b>Mostra risultato</b> → <i>Contenuti dell'URL</i> (serve per la prova).</li>
+</ol>
+</section>
+
+<section>
+<h2>8 · Prova</h2>
+<ol>
+<li>Premi <b>▶︎</b>. Alla richiesta di accesso a Salute e a script.google.com scegli <b>Consenti sempre</b>.</li>
+<li>Deve comparire <code>"ok":true</code>. Apri Cervello → Workout: vedi la card <b>Salute</b>.</li>
+<li>Rilanciarlo non crea doppioni: aggiorna il giorno.</li>
+<li>Quando funziona, cancella l'azione <b>Mostra risultato</b>.</li>
+</ol>
+<table>
+<tr><th>Se leggi</th><th>Cosa fare</th></tr>
+<tr><td><code>Chiave Salute non valida</code></td><td>La chiave nel comando è diversa da <code>SALUTE_KEY</code>.</td></tr>
+<tr><td><code>Manca la data</code></td><td>Controlla il blocco 2 e il campo <code>data</code>.</td></tr>
+<tr><td>Un valore resta "—"</td><td>Salute → foto profilo → App → Comandi: attiva la lettura di quel dato.</td></tr>
+</table>
+</section>
+
+<section>
+<h2>9 · Ogni sera da solo</h2>
+<ol>
+<li>Comandi → scheda <b>Automazione</b> → <b>+</b> → <b>Ora del giorno</b>.</li>
+<li><b>22:30</b> · Ripeti <b>Ogni giorno</b> · <b>Esegui immediatamente</b> (non "Chiedi conferma").</li>
+<li>Scegli il comando <b>Salute a Cervello</b>.</li>
+</ol>
+<p class="nota">Con l'iPhone bloccato iOS può negare la lettura di Salute. Se una sera i dati non arrivano, apri Comandi e premi ▶︎, oppure aggiungi una seconda automazione a un'ora in cui di solito usi il telefono.</p>
+</section>
+
+</main>
+</body>
+</html>

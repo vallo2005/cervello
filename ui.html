@@ -303,6 +303,22 @@ body,.c,.app,.wd{transition:background-color .35s var(--ease),color .35s var(--e
 .vol div.cur i{background:var(--a1);opacity:1}
 .vol small{font-size:10.5px;color:var(--mut);font-weight:600}
 body.dark .vol i{background:#5d5d5d}body.dark .vol div.cur i{background:var(--a1)}
+/* corsa/nuoto, previste dal Quadro, Apple Salute */
+.vol.v7{grid-template-columns:repeat(7,1fr);height:96px}
+.nuovi{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.nuovi button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:8px 12px;font:600 13px var(--font);cursor:pointer;touch-action:manipulation}
+.c.dark .nuovi button{border-color:rgba(255,255,255,.22)}
+.row.prevista{opacity:.55}
+.row.prevista .chips{display:flex;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stats>*{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:11px 12px;text-align:left;color:var(--ink);font-family:var(--font);min-width:0}
+.stats button{cursor:pointer}
+.stats small{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.stats strong{display:block;font-size:22px;letter-spacing:-.03em;color:var(--a1);margin-top:2px}
+.stats span{display:block;font-size:12px;color:var(--mut)}
+.grafici{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.grafici b{font-size:13px}
+@media(max-width:620px){.stats{grid-template-columns:1fr 1fr}.grafici{grid-template-columns:1fr}}
 .rec{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
 .rec div{background:var(--paper);border-radius:14px;padding:11px 12px;border:1px solid var(--line)}
 .rec b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -389,7 +405,9 @@ body.dark .vol i{background:#5d5d5d}body.dark .vol div.cur i{background:var(--a1
     </header>
     <div class="bento">
       <div class="c s7"><div class="ch"><h2><svg class="i"><use href="#i-flame"/></svg>Ultimi 7 giorni</h2><small id="gymPct"></small></div><div class="week" id="weekGym"></div></div>
-      <div class="c s5 dark"><div class="ch"><h2><svg class="i"><use href="#i-dumbbell"/></svg>Oggi</h2><small id="allenData"></small></div><div id="allen"></div></div>
+      <div class="c s5 dark"><div class="ch"><h2><svg class="i"><use href="#i-dumbbell"/></svg>Oggi</h2><small id="allenData"></small></div><div id="allen"></div><div id="previste"></div><div class="nuovi"><button type="button" data-nuovo="palestra">🏋️ Palestra</button><button type="button" data-nuovo="basket">🏀 Basket</button><button type="button" data-nuovo="corsa">🏃 Corsa</button><button type="button" data-nuovo="nuoto">🏊 Nuoto</button><button type="button" data-nuovaseduta>+ Altro</button></div></div>
+      <div class="c s12"><div class="ch"><h2><svg class="i"><use href="#i-flame"/></svg>Salute</h2><small id="saluteQuando"></small></div><div id="salute"></div></div>
+      <div class="c s12"><div class="ch"><h2><svg class="i"><use href="#i-chart"/></svg>Corsa e nuoto</h2><small>settimana · mese · miglior passo</small></div><div id="cardio"></div></div>
       <div class="c s7"><div class="ch"><h2><svg class="i"><use href="#i-clip"/></svg>Diario sedute</h2><button class="ib" data-nuovaseduta aria-label="Nuova seduta"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="diario"></div></div>
       <div class="c s5"><div class="ch"><h2><svg class="i"><use href="#i-chart"/></svg>Volume settimanale</h2><small id="volTxt"></small></div><div id="vol"></div></div>
       <div class="c s12"><div class="ch"><h2><svg class="i"><use href="#i-medal"/></svg>Record personali</h2><small>miglior carico · 1RM stimato</small></div><div id="rec"></div></div>
@@ -558,8 +576,13 @@ function render(){renderConferme();apriLink();
     cls:g.previsti&&g.fatti>=g.previsti?'done':g.fatti?'part':(g.data===today?'today':''),dots:[]}}));
   $('gymPct').textContent=s.fatti+' di '+s.previsti+' sessioni · '+gp+'%';
   $('allenData').textContent=GIORNI[new Date(today+'T12:00').getDay()||7];
-  const sedOggi=a=>sedute().find(x=>x.data===today&&x.attivita===a.attivita);
-  $('allen').innerHTML=D.allenOggi.length?D.allenOggi.map(a=>{const sd=sedOggi(a);return`<div class="row"><button class="chk ${a.fatto?'on':''}" data-gym="${esc(a.attivita)}" aria-pressed="${a.fatto}" aria-label="Segna ${esc(a.attivita)} come fatto" style="width:38px;height:38px;border-radius:12px">${ic('check')}</button><div class="t gtap" data-diario="${esc(a.attivita)}" role="button" tabindex="0" aria-label="Apri il diario di ${esc(a.attivita)}"><b style="font-size:16px">${esc(a.attivita)}</b><span>${esc(a.ora||'')}${a.ora?' · ':''}${a.fatto?'fatto ✓ · ':''}<u>${sd?esc(riassSed(sd)):'apri il diario'}</u></span></div>${ic('chev')}</div>`}).join(''):empty('Giorno di riposo, o piano fisso ancora vuoto.')+`<button class="btn ghost" data-nuovaseduta style="margin-top:6px">Segna comunque una seduta</button>`;
+  const sedOggi=a=>sedute().find(x=>x.data===today&&x.attivita===a.attivita)||sedute().find(x=>x.data===today&&tipoAllen(x.attivita)===tipoAllen(a.attivita));
+  $('allen').innerHTML=D.allenOggi.length?D.allenOggi.map(a=>{const sd=sedOggi(a);return`<div class="row"><button class="chk ${a.fatto?'on':''}" data-gym="${esc(a.attivita)}" aria-pressed="${a.fatto}" aria-label="Segna ${esc(a.attivita)} come fatto" style="width:38px;height:38px;border-radius:12px">${ic('check')}</button><div class="t gtap" data-diario="${esc(a.attivita)}" role="button" tabindex="0" aria-label="Apri il diario di ${esc(a.attivita)}"><b style="font-size:16px">${esc(a.attivita)}</b><span>${esc(a.ora||'')}${a.ora?' · ':''}${a.fatto?'fatto ✓ · ':''}<u>${sd?esc(riassSed(sd)):'apri il diario'}</u></span></div>${ic('chev')}</div>`}).join(''):empty('Giorno di riposo, o piano fisso ancora vuoto.');
+  // allenamenti di oggi che non sono nel piano fisso (a mano, dal Quadro, dal Watch)
+  const nelPiano=new Set(D.allenOggi.map(a=>tipoAllen(a.attivita)));
+  $('allen').innerHTML+=sedute().filter(x=>x.data===today&&!nelPiano.has(tipoAllen(x.attivita))).map(x=>`<div class="row gtap" data-seduta="${esc(x.id)}" role="button" tabindex="0"><span class="chk on" style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center">${ic('check')}</span><div class="t"><b style="font-size:16px">${esc(x.attivita)}</b><span>fatto ✓ · <u>${esc(riassSed(x))}</u></span></div>${ic('chev')}</div>`).join('');
+  renderPreviste();
+  renderSalute();
   renderDiario();
   const fo=D.allenOggi.filter(a=>a.fatto).length;
   $('tagsGym').innerHTML=`<span class="tag solid">${ic('flame')} settimana ${gp}%</span><span class="tag">${ic('ccheck')} oggi ${fo}/${D.allenOggi.length}</span>`;
@@ -622,7 +645,13 @@ const OVER={
   sed:(d,[s])=>{const dia=d.allenDiario=d.allenDiario||{sedute:[]};dia.sedute=dia.sedute.filter(x=>x.id!==s.id);dia.sedute.push(JSON.parse(JSON.stringify(s)));ord(dia.sedute);
     if(s.data===d.oggi){const a=(d.allenOggi||[]).find(x=>x.attivita===s.attivita);if(a&&!a.fatto){a.fatto=true;ricalcSett(d)}}},
   sedDel:(d,[id])=>{if(d.allenDiario)d.allenDiario.sedute=d.allenDiario.sedute.filter(x=>x.id!==id)},
-  conf:(d,[id,r])=>{const c=(d.conferme||[]).find(x=>x.id===id);if(c)c.risposta=r},
+  conf:(d,[id,r])=>{const c=(d.conferme||[]).find(x=>x.id===id);if(!c)return;c.risposta=r;
+    // effetto immediato sull'allenamento collegato (l'unione vera la fa il server)
+    const m=(d.mappaQuadro||[]).find(x=>norma(x.attivita)===norma(c.attivita_quadro));if(!m||!m.allenamento)return;
+    const t=tipoAllen(m.allenamento),dia=d.allenDiario=d.allenDiario||{sedute:[]};
+    if(r==='si'){if(!dia.sedute.some(s=>s.data===c.data&&tipoAllen(s.attivita)===t)){dia.sedute.push({id:'pv-'+id,data:c.data,attivita:NOMI_TIPO[t]||m.allenamento,note:'',durata:'',fonte:'quadro',serie:[]});ord(dia.sedute)}}
+    else dia.sedute=dia.sedute.filter(s=>s.id!=='pv-'+id)},
+  passi:(d,[n])=>{if(d.salute)d.salute.obiettivo=n},
   salva:(d,[sh,o])=>{const L=LISTA[sh];if(!Array.isArray(d[L]))return;const x=d[L].find(r=>String(r.id)===String(o.id));if(x)Object.assign(x,o);else d[L].push(Object.assign({},o));
     if(sh==='Impegni'&&Array.isArray(d.impegniOggi)){d.impegniOggi=d.impegniOggi.filter(r=>String(r.id)!==String(o.id));if(o.data===d.oggi)d.impegniOggi.push(Object.assign({},o))}},
   del:(d,[sh,id])=>{[LISTA[sh],'impegniOggi'].forEach(k=>{if(Array.isArray(d[k]))d[k]=d[k].filter(r=>String(r.id)!==String(id))})},
@@ -678,7 +707,44 @@ const sedute=()=>(D&&D.allenDiario&&D.allenDiario.sedute)||[];
 const kgf=n=>Number(n||0).toLocaleString('it-IT',{maximumFractionDigits:1});
 const volSed=s=>(s.serie||[]).reduce((t,x)=>t+(Number(x.kg)||0)*(Number(x.rip)||0),0);
 function gruppi(s){const m=[];(s.serie||[]).forEach(x=>{let g=m.find(e=>e.nome===x.esercizio);if(!g)m.push(g={nome:x.esercizio,sets:[]});g.sets.push({rip:x.rip,kg:x.kg,rpe:x.rpe})});return m}
-function riassSed(s){const g=gruppi(s),v=volSed(s);return g.length?g.length+' eserciz'+(g.length===1?'io':'i')+(v?' · '+kgf(v)+' kg':''):(s.note?'note salvate':'seduta segnata')}
+function riassSed(s){const g=gruppi(s),v=volSed(s),c=riassCardio(s);return g.length?g.length+' eserciz'+(g.length===1?'io':'i')+(v?' · '+kgf(v)+' kg':'')+(c?' · '+c:''):c||(s.note?'note salvate':'seduta segnata')}
+/* --- tipi di allenamento (stesse regole del server) --- */
+const NOMI_TIPO={corsa:'🏃 Corsa',nuoto:'🏊 Nuoto',basket:'🏀 Basket',palestra:'🏋️ Palestra'};
+function norma(t){return String(t||'').split('@')[0].normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function tipoAllen(n){const t=norma(n);if(/nuot|swim/.test(t))return'nuoto';if(/basket|pallacanestro/.test(t))return'basket';
+  if(/\bcorsa\b|\brun(ning)?\b|campestre|stadio|mezzofondo|velocita/.test(t))return'corsa';if(/palestra|forza|funzional|\bpesi\b|strength/.test(t))return'palestra';return t}
+const isCardio=n=>['corsa','nuoto'].includes(tipoAllen(n));
+const mmss=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=String(sec%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
+// "25:30" o "1:02:03" o "25" (minuti) → secondi
+function secondi(v){v=String(v||'').trim().replace(/[.,'’]/g,':').replace(/:+$/,'');if(!/^\d+(:\d{1,2}){0,2}$/.test(v))return'';const p=v.split(':').map(Number);return p.length===1?p[0]*60:p.reduce((t,x)=>t*60+x,0)}
+// passo in secondi: al km per la corsa, ogni 100 m per il nuoto
+function passo(s){const km=Number(s.distanza_km)||0,t=Number(s.tempo_sec)||0,tipo=tipoAllen(s.attivita);return km&&t&&isCardio(s.attivita)?t/(tipo==='nuoto'?km*10:km):0}
+const passoTxt=(p,tipo)=>mmss(p)+(tipo==='nuoto'?' /100 m':' /km');
+const distTxt=(km,tipo)=>tipo==='nuoto'?Math.round(km*1000).toLocaleString('it-IT')+' m':Number(km).toLocaleString('it-IT',{maximumFractionDigits:2})+' km';
+function riassCardio(s){if(!isCardio(s.attivita))return'';const t=tipoAllen(s.attivita),p=passo(s);
+  return[Number(s.distanza_km)?distTxt(s.distanza_km,t):'',Number(s.tempo_sec)?mmss(s.tempo_sec):'',p?passoTxt(p,t):''].filter(Boolean).join(' · ')}
+function renderCardio(){const S=sedute(),lun=lunedi(D.oggi),mese=D.oggi.slice(0,7);
+  const tot=(t,f)=>S.filter(s=>tipoAllen(s.attivita)===t&&s.data<=D.oggi&&f(s)).reduce((a,s)=>a+(Number(s.distanza_km)||0),0);
+  $('cardio').innerHTML='<div class="stats">'+['corsa','nuoto'].map(t=>{const best=S.filter(s=>tipoAllen(s.attivita)===t&&passo(s)).sort((a,b)=>passo(a)-passo(b))[0],ico=t==='corsa'?'🏃':'🏊';
+    return`<div><small>${ico} questa settimana</small><strong>${distTxt(tot(t,s=>s.data>=lun),t)}</strong><span>questo mese ${distTxt(tot(t,s=>s.data.slice(0,7)===mese),t)}</span></div><div><small>${ico} miglior passo</small><strong>${best?mmss(passo(best)):'—'}</strong><span>${best?(t==='nuoto'?'ogni 100 m':'al km')+' · '+dmy(best.data):'serve distanza e tempo'}</span></div>`}).join('')+'</div>'}
+function renderPreviste(){const M=D.mappaQuadro||[],C=D.conferme||[],viste={};
+  const righe=(D.impegniOggi||[]).filter(i=>i.categoria==='Quadro Kydoimos').map(i=>{const t=norma(i.titolo)+' ';
+    const v=M.filter(m=>norma(m.attivita)&&t.startsWith(norma(m.attivita)+' ')).sort((a,b)=>norma(b.attivita).length-norma(a.attivita).length)[0];
+    if(!v||!v.allenamento)return'';const id=String(i.data).replace(/-/g,'')+'_'+norma(v.attivita).replace(/ /g,'-'),c=C.find(x=>x.id===id);
+    if(viste[id]||(c&&c.risposta))return'';viste[id]=1;
+    return`<div class="row prevista"><span class="tm">${esc(i.ora||'')}</span><div class="t"><b>${esc(v.allenamento)}</b><span>prevista · ${esc(v.attivita)}</span></div>${c?`<span class="nuovi" style="margin:0"><button type="button" data-conf="${esc(id)}:si">Sì</button><button type="button" data-conf="${esc(id)}:no">No</button></span>`:''}</div>`}).join('');
+  $('previste').innerHTML=righe}
+function renderSalute(){const H=D.salute||{obiettivo:10000,giorni:[]},G=H.giorni||[],ob=H.obiettivo||10000;
+  const u=G.filter(g=>g.data<=D.oggi)[0],n=v=>Number(v)||0,ore=v=>{const m=Math.round(n(v)*60);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')},mig=v=>Math.round(n(v)).toLocaleString('it-IT');
+  $('saluteQuando').textContent=u?(u.data===D.oggi?'oggi':'ultimo dato: '+dmy(u.data)):'';
+  if(!u){$('salute').innerHTML=empty('Ancora nessun dato da Apple Salute: configura il Comando Rapido sull’iPhone.');return}
+  const gg=[];for(let k=6;k>=0;k--){const d=new Date(D.oggi+'T12:00');d.setDate(d.getDate()-k);const i=iso(d);gg.push({i,r:G.find(g=>g.data===i)||{}})}
+  const graf=(titolo,campo,min,fmt)=>{const mx=Math.max(min,...gg.map(x=>n(x.r[campo])));return`<div><b>${titolo}</b><div class="vol v7">${gg.map(x=>{const v=n(x.r[campo]);return`<div class="${v>=min?'cur':''}" title="${dmy(x.i)}: ${v?fmt(v):'nessun dato'}"><i style="height:${Math.round(v/mx*100)}%"></i><small>${GG[new Date(x.i+'T12:00').getDay()]}</small></div>`}).join('')}</div></div>`};
+  $('salute').innerHTML=`<div class="stats"><button type="button" data-obiettivo><small>👣 Passi</small><strong>${n(u.passi)?mig(u.passi):'—'}</strong><span>obiettivo ${mig(ob)} · cambia</span></button>
+    <div><small>😴 Sonno</small><strong>${n(u.sonno_ore)?ore(u.sonno_ore):'—'}</strong><span>${u.a_letto&&u.sveglia?esc(u.a_letto)+' → '+esc(u.sveglia):''}</span></div>
+    <div><small>❤️ Battito a riposo</small><strong>${n(u.battito_riposo)||'—'}</strong><span>bpm</span></div>
+    <div><small>🔥 Calorie attive</small><strong>${n(u.calorie_attive)?mig(u.calorie_attive):'—'}</strong><span>kcal</span></div></div>
+    <div class="grafici">${graf('Passi · 7 giorni','passi',ob,mig)}${graf('Sonno · 7 giorni (rosso da 7 h)','sonno_ore',7,ore)}</div>`}
 const lunedi=iso_=>{const d=new Date(iso_+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
 function ultimaVolta(nome,escludi){for(const s of sedute()){if(s.id===escludi)continue;const g=gruppi(s).find(e=>e.nome.toLowerCase()===nome.toLowerCase());if(g)return{data:s.data,sets:g.sets}}return null}
 function recordDi(nome){let best=null,e1=0;const n=nome.trim().toLowerCase();
@@ -687,7 +753,8 @@ function recordDi(nome){let best=null,e1=0;const n=nome.trim().toLowerCase();
   if(best)best.e1=e1;return best}
 function renderDiario(){
   const S=sedute();
-  $('diario').innerHTML=S.length?S.slice(0,8).map(s=>`<div class="row gtap" data-seduta="${esc(s.id)}" role="button" tabindex="0"><span class="tm">${dmy(s.data)}</span><div class="t"><b>${esc(s.attivita)}</b><span>${esc(riassSed(s))}${s.durata?' · '+esc(s.durata)+' min':''}${s.note?' · '+esc(String(s.note).slice(0,60)):''}</span></div>${ic('chev')}</div>`).join('')
+  renderCardio();
+  $('diario').innerHTML=S.length?S.slice(0,8).map(s=>`<div class="row gtap" data-seduta="${esc(s.id)}" role="button" tabindex="0"><span class="tm">${dmy(s.data)}</span><div class="t"><b>${esc(s.attivita)}</b><span>${esc(riassSed(s))}${s.durata&&!Number(s.tempo_sec)?' · '+esc(s.durata)+' min':''}${String(s.fonte||'').includes('watch')?' · ⌚':''}${s.note?' · '+esc(String(s.note).slice(0,60)):''}</span></div>${ic('chev')}</div>`).join('')
     :empty('Ancora nessuna seduta. Tocca l’attività di oggi o + per registrare esercizi, serie, ripetizioni e kg.');
   // volume delle ultime 8 settimane
   const lun=lunedi(D.oggi),sett=[];for(let k=7;k>=0;k--){const d=new Date(lun+'T12:00');d.setDate(d.getDate()-7*k);sett.push({w:iso(d),v:0,n:0})}
@@ -702,18 +769,22 @@ function renderDiario(){
 let W=null;   // seduta in modifica
 const BOZZA='diario_bozza';
 function apriDiario(o){o=o||{};let s=o.id?sedute().find(x=>x.id===o.id):null;
-  if(!s&&o.att)s=sedute().find(x=>x.data===(o.data||D.oggi)&&x.attivita===o.att);
+  if(!s&&o.att){const g=sedute().filter(x=>x.data===(o.data||D.oggi));s=g.find(x=>x.attivita===o.att)||g.find(x=>tipoAllen(x.attivita)===tipoAllen(o.att))}
   W=s?{id:s.id,data:s.data,attivita:s.attivita,note:s.note||'',durata:s.durata||'',ex:gruppi(s),esiste:true}
      :{id:nuovoId('sd'),data:o.data||D.oggi,attivita:o.att||((D.allenOggi||[])[0]||{}).attivita||'🏋️ Palestra',note:'',durata:'',ex:[]};
+  const km=s&&Number(s.distanza_km)||0;
+  W.dist=km?String(tipoAllen(W.attivita)==='nuoto'?Math.round(km*1000):km).replace('.',','):'';W.tempo=s&&Number(s.tempo_sec)?mmss(s.tempo_sec):'';
   try{const b=JSON.parse(store.get(BOZZA)||'null');if(b&&b.id===W.id&&b.salvata_il>(W.salvata_il||0))W=b}catch(e){}
   disegnaDiario();if(!$('dlg').open)$('dlg').showModal()}
 function bozza(){if(W){W.salvata_il=Date.now();store.set(BOZZA,JSON.stringify(W))}}
-function disegnaDiario(){const att=[...new Set((D.allenPiano||[]).map(p=>p.attivita).concat(sedute().map(s=>s.attivita)))];
+function disegnaDiario(){const att=[...new Set((D.allenPiano||[]).map(p=>p.attivita).concat(sedute().map(s=>s.attivita),Object.values(NOMI_TIPO),['Campestre','Stadio']))];
+  const tipo=tipoAllen(W.attivita);
   const nomi=[...new Set(sedute().flatMap(s=>(s.serie||[]).map(x=>x.esercizio)))].sort();
   $('sheet').classList.add('big');
   $('sheet').innerHTML=`<h3>Diario · ${esc(W.attivita)}</h3>
    <div class="g3"><div><label for="dAtt">Attività</label><input id="dAtt" list="dlAtt" value="${esc(W.attivita)}"></div><div><label for="dData">Data</label><input id="dData" type="date" value="${esc(W.data)}"></div><div><label for="dDur">Minuti</label><input id="dDur" inputmode="numeric" value="${esc(W.durata)}" placeholder="—"></div></div>
    <datalist id="dlAtt">${att.map(a=>`<option value="${esc(a)}">`).join('')}</datalist><datalist id="dlEx">${nomi.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
+   ${isCardio(W.attivita)?`<div class="g2"><div><label for="dDist">Distanza (${tipo==='nuoto'?'metri':'km'})</label><input id="dDist" inputmode="decimal" value="${esc(W.dist||'')}" placeholder="${tipo==='nuoto'?'1000':'5,0'}"></div><div><label for="dTempo">Tempo (mm:ss)</label><input id="dTempo" inputmode="numbers-and-punctuation" value="${esc(W.tempo||'')}" placeholder="25:30"></div></div><div class="hint" id="dPasso" style="margin-top:6px;color:var(--mut);font-size:13px">${esc(passoBozza())}</div>`:''}
    <label for="dNote">Note</label><textarea id="dNote" placeholder="Come è andata, sensazioni, cosa cambiare…">${esc(W.note)}</textarea>
    <div id="dEx">${W.ex.map((e,i)=>{const u=e.nome?ultimaVolta(e.nome,W.id):null,r=e.nome?recordDi(e.nome):null;
      return`<div class="exb"><div class="exh"><input data-exn="${i}" list="dlEx" value="${esc(e.nome)}" placeholder="Esercizio (es. Panca piana)" aria-label="Nome esercizio"></div>
@@ -723,20 +794,30 @@ function disegnaDiario(){const att=[...new Set((D.allenPiano||[]).map(p=>p.attiv
    <button class="addex" type="button" data-exadd>+ Esercizio</button>
    <button class="btn" type="button" data-dsalva>Salva seduta</button>
    ${W.esiste?'<button class="btn sec" type="button" data-ddel>Elimina seduta</button>':''}`}
-function leggiDiario(){if(!W||!$('dAtt'))return;W.attivita=$('dAtt').value.trim()||W.attivita;W.data=$('dData').value||W.data;W.durata=$('dDur').value.trim();W.note=$('dNote').value}
+function leggiDiario(){if(!W||!$('dAtt'))return;W.attivita=$('dAtt').value.trim()||W.attivita;W.data=$('dData').value||W.data;W.durata=$('dDur').value.trim();W.note=$('dNote').value;
+  if($('dDist')){W.dist=$('dDist').value.trim();W.tempo=$('dTempo').value.trim();$('dPasso').textContent=passoBozza()}}
+// distanza e tempo scritti nel modulo → { distanza_km, tempo_sec }
+function cardioBozza(){const d=Number(String(W.dist||'').replace(tipoAllen(W.attivita)==='nuoto'?/\./g:/$^/,'').replace(',','.'))||0;
+  return{distanza_km:d?(tipoAllen(W.attivita)==='nuoto'?d/1000:d):'',tempo_sec:secondi(W.tempo)||''}}
+function passoBozza(){const c=Object.assign({attivita:W.attivita},cardioBozza()),p=passo(c);return p?'Passo: '+passoTxt(p,tipoAllen(W.attivita)):'Facoltativi: con tutti e due calcolo il passo.'}
 const numIt=v=>{v=String(v==null?'':v).trim().replace(',','.');return v===''?'':(isNaN(Number(v))?'':Number(v))};
 function salvaDiario(){leggiDiario();const serie=[];W.ex.forEach(e=>{const n=e.nome.trim();if(!n)return;let k=0;
     e.sets.forEach(x=>{const rip=numIt(x.rip),kg=numIt(x.kg);if(rip===''&&kg==='')return;serie.push({esercizio:n,serie:++k,rip:rip||0,kg:kg||0,rpe:numIt(x.rpe)})})});
   const s={id:W.id,data:W.data,attivita:W.attivita,note:W.note,durata:numIt(W.durata),serie};
+  if(isCardio(W.attivita)){if(W.tempo&&!secondi(W.tempo)){toast('Tempo non valido: scrivi mm:ss');return}
+    Object.assign(s,cardioBozza());if(s.durata===''&&s.tempo_sec)s.durata=Math.round(s.tempo_sec/60)}
+  const prima=sedute().find(x=>x.id===s.id);s.fonte=prima&&prima.fonte||'manuale';
   modifica('sed:'+s.id,{k:'sed',fn:'salvaSeduta',args:[s]});store.set(BOZZA,'');W=null;$('dlg').close();toast('Seduta salvata')}
 $('dlg').addEventListener('input',e=>{if(!W)return;const t=e.target,d=t.dataset;
   if(d.exn!=null)W.ex[+d.exn].nome=t.value;else if(d.s){const[i,j,f]=d.s.split(':');W.ex[+i].sets[+j][f]=t.value}else leggiDiario();bozza()});
 $('dlg').addEventListener('close',()=>{$('sheet').classList.remove('big');W=null});
+// cambiando attività compaiono o spariscono i campi distanza e tempo
+$('dlg').addEventListener('change',e=>{if(W&&e.target.id==='dAtt'){leggiDiario();bozza();disegnaDiario()}});
 
 /* ---------- CHIEDI A CERVELLO ---------- */
 const STORIA='agente_storia';
 const storia=()=>{try{return JSON.parse(store.get(STORIA)||'[]')||[]}catch(e){return[]}};
-const SUGG=['Quando arriva lo stipendio?','Quanto ho speso questo mese?','Cosa devo pagare entro fine mese?','Quali scadenze ho questa settimana?'];
+const SUGG=['Quando arriva lo stipendio?','Quanto ho speso questo mese?','Cosa devo pagare entro fine mese?','Quali scadenze ho questa settimana?','Quanto ho dormito questa settimana?'];
 /* ---------- SOLDI (dalla dashboard Finanze) ---------- */
 const euro=v=>(Number(v)<0?'−':'')+Math.abs(Number(v)||0).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 function renderSoldi(){const el=$('soldi');if(!el)return;const S=D.soldi;
@@ -785,6 +866,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
   if(d.diario!=null){apriDiario({att:d.diario});return}
   if(d.seduta){apriDiario({id:d.seduta});return}
   if('nuovaseduta' in d){apriDiario({});return}
+  if(d.nuovo){const p=(D.allenOggi||[]).find(x=>tipoAllen(x.attivita)===d.nuovo);apriDiario({att:p?p.attivita:NOMI_TIPO[d.nuovo]});return}
+  if('obiettivo' in d){const n=Math.round(Number(String(prompt('Obiettivo di passi al giorno',(D.salute&&D.salute.obiettivo)||10000)||'').replace(/\D/g,'')));
+    if(n>=1000&&n<=100000)modifica('passi',{k:'passi',fn:'obiettivoPassi',args:[n]});else if(n)toast('Scrivi un numero tra 1000 e 100000');return}
   if(W&&b.closest('#sheet')){leggiDiario();
     if(d.sadd!=null){const e2=W.ex[+d.sadd],l=e2.sets[e2.sets.length-1];e2.sets.push(l?Object.assign({},l):{rip:'',kg:'',rpe:''})}
     else if(d.sdel){const[i,j]=d.sdel.split(':');W.ex[+i].sets.splice(+j,1)}
@@ -810,7 +894,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
   else if(d.done){const[sh,id]=d.done.split(':');modifica('fatto:'+sh+':'+id,{k:'fatto',fn:'fattoV2',args:[sh,id]});toast('Fatto')}
   else if(d.pds){const[id,n]=d.pds.split(':');pdsPiu(id,Number(n))}
   else if(d.gym){const a=(D.allenOggi||[]).find(x=>x.attivita===d.gym);if(!a)return;if(navigator.vibrate)navigator.vibrate(20);
-    modifica('allen:'+D.oggi+'|'+a.attivita,{k:'allen',fn:'allenFatto',args:[a.attivita,D.oggi,!a.fatto]})}
+    const si=!a.fatto;modifica('allen:'+D.oggi+'|'+a.attivita,{k:'allen',fn:'allenFatto',args:[a.attivita,D.oggi,si]});
+    if(si&&isCardio(a.attivita))apriDiario({att:a.attivita})}   // corsa e nuoto: chiedo subito distanza e tempo (facoltativi)
 });
 
 /* ---------- "L'HAI SVOLTA?" ---------- */
