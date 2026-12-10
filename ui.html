@@ -843,8 +843,23 @@ function formQuadro(){const M=(D&&D.mappaQuadro)||[];
   if(!$('dlg').open)$('dlg').showModal()}
 leggiLink();
 
+/* ---------- SYNC CERVELLO (dati dal preferito sul Quadro) ---------- */
+function leggiQuadroLink(){if(location.hash.indexOf('#quadro=')!==0)return;let p=null;
+  try{p=JSON.parse(decodeURIComponent(location.hash.slice(8)))}catch(e){}
+  history.replaceState(null,'',location.pathname+location.search);
+  const mostra=(t,h)=>{$('sheet').innerHTML=`<h3>${t}</h3>${h}`;if(!$('dlg').open)$('dlg').showModal()};
+  if(!p){mostra('Sync non riuscito','<p>Il collegamento è incompleto. Rilancia il preferito dal Quadro.</p>');return}
+  mostra('Sync Cervello','<p>Aggiorno gli impegni…</p>');
+  chiamaQ('syncQuadro',[p],false).then(r=>{const n=(a,uno,tanti)=>a.length+' '+(a.length===1?uno:tanti);
+      const tot=r.aggiunte.length+r.tolte.length+r.cambiate.length+r.guardie.length;
+      mostra('Sync completato',tot?`<p><b>${n(r.aggiunte,'aggiunta','aggiunte')}, ${n(r.tolte,'tolta','tolte')}, ${n(r.cambiate,'cambiata','cambiate')}${r.guardie.length?', '+n(r.guardie,'guardia','guardie'):''}</b></p><p>${esc(r.riepilogo)}</p>`:`<p>Nessun cambiamento (${r.giorni} giorni controllati).</p>`);
+      aggiorna(300)},
+    e=>mostra('Sync non riuscito',`<p>${esc(String(e&&e.message||e))}</p><p>Rilancia il preferito dal Quadro.</p>`))}
+addEventListener('hashchange',leggiQuadroLink);
+leggiQuadroLink();
+
 /* ---------- anteprima senza motore (dati finti) ---------- */
-const MOCK={getAssets:()=>({}),chiediAgente:q=>({testo:'Anteprima senza motore: qui risponderebbe Gemini a «'+q+'».'})};
+const MOCK={syncQuadro:()=>({aggiunte:[{}],tolte:[{}],cambiate:[],guardie:[],giorni:3,riepilogo:'Campestre → Recupero Pensiero Strategico'}),getAssets:()=>({}),chiediAgente:q=>({testo:'Anteprima senza motore: qui risponderebbe Gemini a «'+q+'».'})};
 function mock(){const t=iso(new Date()),g=[];for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);g.push({data:iso(d),previsti:k%3?2:1,fatti:k===0?1:k%4?2:0})}
   return{oggi:t,conferme:[{id:'x_nuoto',attivita_quadro:'Nuoto',riga_pds:'EF Acqua',data:t,risposta:''},{id:'x_simap',attivita_quadro:'SIMAP',riga_pds:'SIMAP',data:t,risposta:'si'}],mappaQuadro:[{attivita:'Nuoto',durata_min:90},{attivita:'SIMAP',durata_min:120}],agendaGoogle:[{titolo:'Lezione di Navigazione',ora:'08:30'}],impegniOggi:[{id:'a',titolo:'Ricevimento Elettronica',ora:'17:00',categoria:'Studio'}],
   impegni:[{id:'b',titolo:'Asta di riparazione',data:'2027-02-02',ora:'21:00',categoria:'Personale'}],reminder:[{id:'r',testo:'Consegnare lo statino',data:t,ora:'18:00',ripeti:'no'}],
