@@ -1714,6 +1714,7 @@ function leggiQuadroLink(){if(location.hash.indexOf('#quadro=')!==0)return;let p
     e=>mostra('Sync non riuscito',`<p>${esc(String(e&&e.message||e))}</p><p>Rilancia il preferito dal Quadro.</p>`))}
 addEventListener('hashchange',leggiQuadroLink);
 leggiQuadroLink();
+if(location.hash==='#fin'){history.replaceState(null,'',location.pathname+location.search);go('fin')}
 
 /* ---------- anteprima senza motore (dati finti) ---------- */
 const MOCK={statoCollegamenti:()=>[{nome:'Quadro',ok:true,quando:'11/12 08:00'},{nome:'Salute',ok:false,nota:'nessun dato'}],syncQuadro:()=>({aggiunte:[{}],tolte:[{}],cambiate:[],guardie:[],giorni:3,riepilogo:'Campestre → Recupero Pensiero Strategico'}),getAssets:()=>({}),chiediAgente:q=>({testo:'Anteprima senza motore: qui risponderebbe Gemini a «'+q+'».'})};
