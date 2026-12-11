@@ -304,6 +304,7 @@ body[data-p=oggi]{--a1:#c8102e;--a2:#0b3a8c;--a1s:rgba(200,16,46,.10);--a2s:rgba
 body[data-p=acc]{--a1:#1b6b47;--a2:#9a780f;--a1s:rgba(27,107,71,.12);--a2s:rgba(184,144,28,.16);--paper:#e4ede5;--paper2:#d5e3d8;--card:#fbfcf4;--ink:#0f2418;--ink2:#2c4837;--mut:#526b5a;--rail:#0f3a27;--btn:#1b6b47;--line:rgba(27,107,71,.16)}
 body[data-p=gym]{--a1:#d50f1c;--a2:#151515;--a1s:rgba(213,15,28,.10);--a2s:rgba(21,21,21,.07);--paper:#f2eeee;--paper2:#e7dfdf;--card:#fff;--ink:#160c0d;--ink2:#46383a;--mut:#6f5f61;--rail:#151010}
 body[data-p=tg]{--a1:#1c86bf;--a2:#17679a;--a1s:rgba(34,158,217,.12);--a2s:rgba(23,103,154,.09);--paper:#ecf3f7;--paper2:#dfeaf1;--card:#fff;--ink:#0e1b24;--ink2:#354955;--mut:#5b707d;--rail:#17435e}
+body[data-p=fin]{--a1:#1f5a3a;--a2:#b8902a;--a1s:rgba(31,90,58,.12);--a2s:rgba(184,144,42,.14);--paper:#e6ede4;--paper2:#d7e2d6;--card:#fbfcf4;--ink:#0f2418;--ink2:#2c4837;--mut:#526b5a;--rail:#0f3a27;--line:rgba(31,90,58,.16)}
 body[data-p=set]{--a1:#4b5058;--a2:#4b5058;--a1s:rgba(75,80,88,.10);--a2s:rgba(75,80,88,.07);--paper:#f0f0f2;--paper2:#e4e4e8;--card:#fff;--ink:#17181b;--ink2:#41434a;--mut:#65686f;--rail:#2c2e33}
 body.dark[data-p=oggi]{--a1:#ff4a60;--a2:#6d98ff;--a1s:rgba(255,74,96,.13);--a2s:rgba(109,152,255,.13);--paper:#090d19;--paper2:#161d31;--card:#111728;--ink:#eef1fa;--ink2:#c2c9dc;--mut:#8e97b0;--rail:#16254f;--btn:#2f5fd0;--line:rgba(255,255,255,.09)}
 body.dark[data-p=acc]{--a1:#47c98c;--a2:#e0bc4c;--a1s:rgba(71,201,140,.13);--a2s:rgba(224,188,76,.13);--paper:#07130c;--paper2:#16291d;--card:#0e1e15;--ink:#eef4e8;--ink2:#c3d3c2;--mut:#8ca593;--rail:#16402c;--btn:#e0bc4c;--btnink:#10200f;--line:rgba(224,188,76,.16)}
@@ -699,6 +700,7 @@ body[data-p=tg] .fab.cerca,body[data-p=set] .fab.cerca{display:grid;bottom:calc(
   </section>
 
   <!-- ================= IMPOSTAZIONI ================= -->
+  <section class="page" id="p-fin"><div id="finEl"></div></section>
   <section class="page" id="p-set">
     <h1 class="titolo">Impostazioni</h1>
     <div class="bento">
@@ -718,6 +720,7 @@ body[data-p=tg] .fab.cerca,body[data-p=set] .fab.cerca{display:grid;bottom:calc(
   <button type="button" data-go="acc"><i aria-hidden="true">⚓</i>Accademia</button>
   <button type="button" data-go="gym"><i aria-hidden="true">💪</i>Workout</button>
   <button type="button" data-go="tg"><i aria-hidden="true">✈️</i>Telegram</button>
+  <button type="button" data-go="fin"><i aria-hidden="true">💶</i>Finanze</button>
   <button type="button" data-go="set"><i aria-hidden="true">⚙️</i>Impostazioni</button>
 </nav>
 
@@ -726,6 +729,214 @@ body[data-p=tg] .fab.cerca,body[data-p=set] .fab.cerca{display:grid;bottom:calc(
 <button type="button" id="pomoChip" hidden></button>
 <dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
 
+<script>
+// Sezione "Finanze" per Cervello, in stile "cash anni '70" (SOP 14 del progetto Finanze).
+// Uso: el.innerHTML = FINANZE.render(soldi); FINANZE.bind(el, { classifica: (id, cat) => Promise<soldi>, apri: () => url })
+// `soldi` è la risposta del ponte (azione 'riepilogo'). Cervello non calcola niente: mostra e basta.
+var FINANZE = (function () {
+  const CSS = `
+  .fz { --verde:#12261C; --verde2:#1B3528; --banco:#2E5A43; --menta:#8FC79A; --crema:#F3EAD3; --crema2:#E4D7B5; --ottone:#D4A83A;
+    --rosso:#E0664A; --inchiostro:#0C1A13; --muto:#A9B9A6;
+    position:relative; isolation:isolate; background:var(--verde); color:var(--crema); border-radius:22px; padding:22px 18px 26px;
+    font:400 15px/1.5 var(--font); font-variant-numeric:tabular-nums; overflow:hidden; }
+  .fz::before { content:''; position:absolute; inset:0; z-index:-1; opacity:.16; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .fz::after { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(120% 80% at 80% -10%, rgba(212,168,58,.20), transparent 60%), radial-gradient(90% 70% at -10% 110%, rgba(143,199,154,.12), transparent 60%); }
+  .fz h2, .fz h3 { font-family:var(--serif); font-weight:600; letter-spacing:-.01em; margin:0; }
+  .fz .kick { font:700 11px/1 var(--font); letter-spacing:.22em; text-transform:uppercase; color:var(--ottone); }
+  .fz-head { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:18px; }
+  .fz-head h2 { font-size:clamp(28px,7vw,40px); font-style:italic; line-height:1; }
+  .fz-head .per { color:var(--muto); font-size:13px; text-align:right; }
+  .fz-grid { display:grid; gap:16px; }
+  @media (min-width:900px) { .fz-grid { grid-template-columns:1.1fr 1fr; } .fz-grid .wide { grid-column:1/-1; } }
+  .fz-card { background:var(--verde2); border:1px solid rgba(243,234,211,.08); border-radius:18px; padding:18px 16px; }
+  .fz-card h3 { font-size:20px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .fz-card h3 small { font:500 12px var(--font); color:var(--muto); }
+
+  /* La mazzetta: il numero principale stampato su una banconota */
+  .fz-bill { position:relative; background:var(--crema); color:var(--inchiostro); border-radius:14px; padding:18px 18px 16px; overflow:hidden;
+    box-shadow:0 1px 0 rgba(0,0,0,.25), 6px 6px 0 -1px var(--crema2), 12px 12px 0 -2px #CDBE97; margin:0 12px 12px 0; }
+  .fz-bill::before { content:''; position:absolute; inset:7px; border:1.5px solid rgba(46,90,67,.45); border-radius:9px; pointer-events:none; }
+  .fz-bill::after { content:''; position:absolute; right:-30px; top:-30px; width:140px; height:140px; border-radius:50%;
+    background:repeating-radial-gradient(circle, rgba(46,90,67,.16) 0 2px, transparent 2px 7px); }
+  .fz-bill .lab { font:700 11px var(--font); letter-spacing:.2em; text-transform:uppercase; color:var(--banco); }
+  .fz-bill .big { font:700 clamp(46px,13vw,72px)/1 var(--serif); letter-spacing:-.03em; margin:8px 0 6px; }
+  .fz-bill .big.neg { color:#A8321C; }
+  .fz-bill .sub { color:#3C5546; font-size:14px; }
+  .fz-bill .sub b { color:var(--inchiostro); }
+  .fz-band { position:absolute; right:19%; top:0; bottom:0; width:34px; background:linear-gradient(90deg,#B98D2A,#E2BE5E,#B98D2A); opacity:.85; mix-blend-mode:multiply; }
+  .fz-track { height:8px; border-radius:4px; background:rgba(12,26,19,.12); margin:14px 0 6px; position:relative; }
+  .fz-track i { position:absolute; inset:0 auto 0 0; border-radius:4px; background:var(--banco); }
+  .fz-track span { position:absolute; top:-5px; width:3px; height:18px; background:var(--ottone); border-radius:2px; margin-left:-1px; }
+  .fz-fixed { list-style:none; margin:10px 0 0; padding:0; font-size:13px; color:#3C5546; display:flex; flex-wrap:wrap; gap:6px; }
+  .fz-fixed li { border:1px dashed rgba(46,90,67,.5); border-radius:999px; padding:2px 9px; }
+  .fz-fixed li.ok { text-decoration:line-through; opacity:.6; }
+
+  /* Patrimonio: pile di mazzette */
+  .fz-stacks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; align-items:end; height:150px; margin:6px 0 10px; }
+  .fz-stack { display:flex; flex-direction:column-reverse; align-items:center; height:100%; justify-content:flex-start; }
+  .fz-stack .pile { width:78%; border-radius:6px; min-height:6px;
+    background:repeating-linear-gradient(0deg, var(--menta) 0 7px, #6FA67B 7px 9px); box-shadow:inset 0 0 0 1px rgba(0,0,0,.15); position:relative; }
+  .fz-stack .pile::after { content:''; position:absolute; left:0; right:0; top:42%; height:10px; background:var(--ottone); opacity:.9; }
+  .fz-stack.inv .pile { background:repeating-linear-gradient(0deg, #7EB6D9 0 7px, #5E93B6 7px 9px); }
+  .fz-stack.net .pile { background:repeating-linear-gradient(0deg, var(--crema) 0 7px, var(--crema2) 7px 9px); }
+  .fz-stack .v { font:700 17px var(--serif); margin-bottom:6px; white-space:nowrap; }
+  .fz-legend { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; text-align:center; font-size:12px; color:var(--muto); }
+  .fz-kv { display:grid; grid-template-columns:1fr auto; gap:6px 12px; margin:14px 0 0; font-size:14px; border-top:1px dashed rgba(243,234,211,.18); padding-top:12px; }
+  .fz-kv dt { color:var(--muto); } .fz-kv dd { margin:0; text-align:right; font-weight:600; }
+
+  /* Il ragioniere: timbri */
+  .fz-tips { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  .fz-tips li { display:grid; grid-template-columns:auto 1fr; gap:12px; align-items:start; background:rgba(243,234,211,.05); border-radius:12px; padding:11px 12px; }
+  .fz-stamp { font:800 10px/1 var(--font); letter-spacing:.14em; text-transform:uppercase; padding:6px 7px; border:2px solid currentColor;
+    border-radius:4px; transform:rotate(-4deg); white-space:nowrap; margin-top:2px; }
+  .fz-stamp.alto { color:var(--rosso); } .fz-stamp.attenzione { color:var(--ottone); } .fz-stamp.ok { color:var(--menta); }
+  .fz-tips b { display:block; font-weight:700; } .fz-tips span.t { color:var(--muto); font-size:14px; }
+
+  /* Fisse e variabili */
+  .fz-sum { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:14px; }
+  .fz-sum div { border-radius:12px; padding:10px; background:rgba(243,234,211,.05); }
+  .fz-sum small { display:block; color:var(--muto); font-size:12px; }
+  .fz-sum b { font:700 20px var(--serif); }
+  .fz-per { padding:9px 0; border-top:1px dashed rgba(243,234,211,.14); }
+  .fz-per .top { display:flex; justify-content:space-between; font-size:14px; }
+  .fz-per .top em { font-style:normal; color:var(--ottone); font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-left:6px; }
+  .fz-bar { display:flex; height:12px; border-radius:6px; background:rgba(243,234,211,.08); margin:7px 0 4px; position:relative; }
+  .fz-bar i { height:100%; } .fz-bar i.f { background:var(--crema2); border-radius:6px 0 0 6px; } .fz-bar i.v { background:var(--rosso); border-radius:0 6px 6px 0; }
+  .fz-bar span { position:absolute; top:-4px; bottom:-4px; width:3px; background:var(--menta); border-radius:2px; margin-left:-1px; }
+  .fz-per .n { font-size:12px; color:var(--muto); }
+  .fz-leg { display:flex; gap:14px; font-size:12px; color:var(--muto); margin:0 0 6px; }
+  .fz-leg i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+
+  /* Budget */
+  .fz-bud { display:grid; gap:10px; }
+  .fz-bud .row { display:grid; grid-template-columns:1fr auto; gap:2px 10px; font-size:14px; }
+  .fz-bud .row .bar { grid-column:1/-1; height:7px; border-radius:4px; background:rgba(243,234,211,.08); position:relative; }
+  .fz-bud .row .bar i { position:absolute; inset:0 auto 0 0; border-radius:4px; background:var(--menta); max-width:100%; }
+  .fz-bud .row.sforato .bar i { background:var(--rosso); } .fz-bud .row.veloce .bar i { background:var(--ottone); }
+  .fz-bud .row .bar span { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--crema); opacity:.6; }
+
+  /* Movimenti e classificazione */
+  .fz-tx { list-style:none; margin:0; padding:0; }
+  .fz-tx li { display:grid; grid-template-columns:52px 1fr auto; gap:10px; padding:8px 0; border-top:1px dashed rgba(243,234,211,.12); font-size:14px; align-items:baseline; }
+  .fz-tx .d { color:var(--muto); font-size:12px; } .fz-tx .w { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .fz-tx .w small { display:block; color:var(--muto); font-size:12px; } .fz-tx .a { font-weight:700; } .fz-tx .a.pos { color:var(--menta); }
+  .fz-pend { background:var(--crema); color:var(--inchiostro); border-radius:14px; padding:12px; margin:0 0 10px; }
+  .fz-pend .top { display:flex; justify-content:space-between; gap:8px; font-weight:700; }
+  .fz-pend .top small { display:block; font-weight:400; color:#3C5546; font-size:12px; }
+  .fz-btns { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+  .fz-btns button { font:700 13px var(--font); border-radius:999px; padding:7px 12px; border:1.5px solid var(--banco); background:transparent; color:var(--banco); cursor:pointer; }
+  .fz-btns button.sug { background:var(--ottone); border-color:var(--ottone); color:var(--inchiostro); }
+  .fz-btns select { font:600 13px var(--font); border-radius:999px; padding:6px 10px; border:1.5px solid var(--banco); background:transparent; color:var(--banco); }
+  .fz-pend.via { opacity:.35; pointer-events:none; transition:opacity .2s; }
+  .fz-empty { color:var(--muto); font-size:14px; }
+  .fz-foot { margin-top:16px; text-align:center; } .fz-foot a { color:var(--ottone); font-weight:700; text-decoration:none; }
+  .fz button:focus-visible, .fz a:focus-visible, .fz select:focus-visible { outline:3px solid var(--ottone); outline-offset:2px; }
+  `;
+  const MESI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const eur = (n, d) => n == null ? '—' : Number(n).toLocaleString('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  const gg = (iso) => { if (!iso) return '—'; const p = iso.split('-').map(Number); return p[2] + ' ' + MESI[p[1] - 1]; };
+  const segno = (n) => (n > 0 ? '+' : '') + eur(n);
+
+  function hero(S) {
+    const sp = S.spendibile; if (!sp) return '';
+    const per = S.periodo || {}, pct = Math.min(100, per.pct_passato || 0);
+    return '<div class="fz-bill"><span class="fz-band" aria-hidden="true"></span><div class="lab">Puoi spendere ancora</div>'
+      + '<div class="big ' + (sp.spendibile < 0 ? 'neg' : '') + '">' + eur(sp.spendibile) + '</div>'
+      + '<div class="sub">circa <b>' + eur(sp.al_giorno) + ' al giorno</b> per ' + sp.giorni + ' giorni · sul conto ' + eur(sp.conto) + (sp.da_pagare ? ', fisse da pagare ' + eur(sp.da_pagare) : '') + '</div>'
+      + '<div class="fz-track" aria-hidden="true"><i style="width:' + pct + '%"></i><span style="left:' + pct + '%"></span></div>'
+      + '<div class="sub" style="display:flex;justify-content:space-between;font-size:12px"><span>' + gg(per.da) + '</span><span>stipendio ' + gg(per.a) + '</span></div>'
+      + (sp.voci && sp.voci.length ? '<ul class="fz-fixed">' + sp.voci.map((v) => '<li class="' + (v.pagata ? 'ok' : '') + '">' + esc(v.nome) + ' ' + eur(v.importo) + '</li>').join('') + '</ul>' : '')
+      + '</div>';
+  }
+
+  function patrimonio(S) {
+    const P = S.patrimonio; if (!P) return '';
+    const vals = [P.liquidita || 0, P.investimenti || 0, P.patrimonio_netto || 0], max = Math.max(1, ...vals);
+    const st = (cls, v) => '<div class="fz-stack ' + cls + '"><div class="pile" style="height:' + Math.max(4, v / max * 78) + '%"></div><div class="v">' + eur(v) + '</div></div>';
+    const kv = [['Conto Intesa', P.intesa], ['Revolut', P.revolut], ['Salvadanaio', P.salvadanaio], ['Trading 212 (titoli)', P.t212_titoli], ['Fondi Intesa', P.fondi_intesa]]
+      .filter((x) => x[1] != null).map((x) => '<dt>' + x[0] + '</dt><dd>' + eur(x[1]) + '</dd>').join('');
+    return '<div class="fz-card"><h3>Il malloppo <small>patrimonio</small></h3>'
+      + '<div class="fz-stacks">' + st('liq', vals[0]) + st('inv', vals[1]) + st('net', vals[2]) + '</div>'
+      + '<div class="fz-legend"><span>Liquidità</span><span>Investimenti</span><span>Totale</span></div>'
+      + '<dl class="fz-kv">' + kv + '</dl></div>';
+  }
+
+  function consigli(S) {
+    const C = S.consigli || [];
+    const lab = { alto: 'Occhio', attenzione: 'Piano', ok: 'Bene' };
+    return '<div class="fz-card"><h3>Il ragioniere dice <small>regole sui tuoi numeri</small></h3>'
+      + (C.length ? '<ul class="fz-tips">' + C.map((c) => '<li><span class="fz-stamp ' + c.tipo + '">' + lab[c.tipo] + '</span><div><b>' + esc(c.titolo) + '</b><span class="t">' + esc(c.testo) + '</span></div></li>').join('') + '</ul>'
+        : '<p class="fz-empty">Niente da segnalare. Tutto sotto controllo.</p>') + '</div>';
+  }
+
+  function fisseVar(S) {
+    const F = S.fisse_variabili; if (!F || !F.periodi.length) return '';
+    const M = F.media || {}, per = F.periodi.slice().reverse().slice(0, 5);
+    const scala = Math.max(1, ...per.map((p) => Math.max(p.stipendio, p.fisse.totale + Math.max(0, p.variabili.totale))));
+    const w = (n) => Math.max(0, n) / scala * 100;
+    return '<div class="fz-card"><h3>Fisse e variabili <small>da stipendio a stipendio</small></h3>'
+      + (M.periodi ? '<div class="fz-sum"><div><small>Fisse, media</small><b>' + eur(M.fisse) + '</b></div><div><small>Variabili, media</small><b>' + eur(M.variabili) + '</b></div><div><small>Avanzo, media</small><b style="color:' + (M.avanzo >= 0 ? 'var(--menta)' : 'var(--rosso)') + '">' + segno(M.avanzo) + '</b></div></div>' : '')
+      + '<div class="fz-leg"><span><i style="background:var(--crema2)"></i>Fisse</span><span><i style="background:var(--rosso)"></i>Variabili</span><span><i style="background:var(--menta);width:3px"></i>Stipendio</span></div>'
+      + per.map((p) => '<div class="fz-per"><div class="top"><span>' + gg(p.da) + ' – ' + (p.in_corso ? 'oggi<em>in corso</em>' : gg(p.a)) + (p.parziale ? '<em style="color:var(--muto)">parziale</em>' : '') + '</span><b style="color:' + (p.avanzo >= 0 ? 'var(--menta)' : 'var(--rosso)') + '">' + segno(p.avanzo) + '</b></div>'
+        + '<div class="fz-bar" aria-hidden="true"><i class="f" style="width:' + w(p.fisse.totale) + '%"></i><i class="v" style="width:' + w(p.variabili.totale) + '%"></i>' + (p.stipendio ? '<span style="left:' + w(p.stipendio) + '%"></span>' : '') + '</div>'
+        + '<div class="n">Fisse ' + eur(p.fisse.totale) + ' · Variabili ' + eur(p.variabili.totale) + ' · Stipendio ' + eur(p.stipendio) + '</div></div>').join('')
+      + '</div>';
+  }
+
+  function budget(S) {
+    const B = (S.budget || []).filter((b) => b.limite);
+    if (!B.length) return '';
+    return '<div class="fz-card"><h3>Budget del periodo <small>la linea è dove dovresti essere</small></h3><div class="fz-bud">'
+      + B.map((b) => '<div class="row ' + b.stato + '"><span>' + esc(b.categoria) + '</span><span>' + eur(b.speso) + ' / ' + eur(b.limite) + '</span><div class="bar"><i style="width:' + Math.min(100, b.pct) + '%"></i><span style="left:' + Math.min(100, b.ritmo_pct) + '%"></span></div></div>').join('')
+      + '</div></div>';
+  }
+
+  function movimenti(S) {
+    const dc = S.da_classificare || { totale: 0, primi: [] };
+    const freq = (S.frequenti && S.frequenti.uscite) || [];
+    const pend = (dc.primi || []).map((m) => {
+      const entrata = m.importo > 0, scelte = entrata ? (S.scelte_entrate || []) : (S.scelte || []);
+      const sug = m.suggerimento && m.suggerimento.categoria;
+      const rapidi = [sug].concat(entrata ? scelte.slice(0, 3) : freq).filter((c, i, a) => c && a.indexOf(c) === i).slice(0, 4);
+      return '<div class="fz-pend" data-id="' + esc(m.id) + '"><div class="top"><span>' + esc(m.esercente || m.descrizione) + '<small>' + gg(m.data) + ' · ' + esc(m.conto) + '</small></span><span>' + eur(m.importo, 2) + '</span></div>'
+        + '<div class="fz-btns">' + rapidi.map((c) => '<button type="button" data-cat="' + esc(c) + '" class="' + (c === sug ? 'sug' : '') + '">' + esc(c) + '</button>').join('')
+        + '<select aria-label="Altra categoria"><option value="">Altro…</option>' + scelte.filter((c) => rapidi.indexOf(c) === -1).map((c) => '<option>' + esc(c) + '</option>').join('') + '</select></div></div>';
+    }).join('');
+    const rec = (S.recenti || []).slice(0, 8).map((m) => '<li><span class="d">' + gg(m.data) + '</span><span class="w">' + esc(m.esercente) + '<small>' + esc(m.categoria) + '</small></span><span class="a ' + (m.importo > 0 ? 'pos' : '') + '">' + eur(m.importo, 2) + '</span></li>').join('');
+    return '<div class="fz-card"><h3>Ultimi movimenti <small>' + (dc.totale ? dc.totale + ' da classificare' : 'tutti classificati') + '</small></h3>'
+      + pend + (rec ? '<ul class="fz-tx">' + rec + '</ul>' : '<p class="fz-empty">Nessun movimento.</p>') + '</div>';
+  }
+
+  function render(S) {
+    if (!S) return '<style>' + CSS + '</style><section class="fz"><p class="fz-empty">Finanze non raggiungibili in questo momento.</p></section>';
+    return '<style>' + CSS + '</style><section class="fz" aria-label="Finanze">'
+      + '<div class="fz-head"><div><div class="kick">La cassa</div><h2>Finanze</h2></div><div class="per">Periodo dal ' + gg((S.periodo || {}).da) + '<br>' + ((S.periodo || {}).giorni_rimasti ?? '—') + ' giorni allo stipendio</div></div>'
+      + '<div class="fz-grid"><div class="wide">' + hero(S) + '</div>' + consigli(S) + patrimonio(S) + fisseVar(S) + budget(S) + '<div class="wide">' + movimenti(S) + '</div></div>'
+      + (S.appUrl ? '<div class="fz-foot"><a href="' + esc(S.appUrl) + '" target="_blank" rel="noopener">Apri la dashboard completa ›</a></div>' : '')
+      + '</section>';
+  }
+
+  // Classificazione rapida: la card sparisce subito, poi la sezione si ridisegna con il riepilogo restituito dal ponte.
+  function bind(el, api) {
+    const go = (card, cat) => {
+      if (!cat || !api || !api.classifica) return;
+      card.classList.add('via');
+      Promise.resolve(api.classifica(card.dataset.id, cat))
+        .then((S) => { if (S) el.innerHTML = render(S); else card.remove(); })
+        .catch(() => { card.classList.remove('via'); alert('Non salvato, riprova.'); });
+    };
+    el.addEventListener('click', (e) => { const b = e.target.closest('.fz-btns button[data-cat]'); if (b) go(b.closest('.fz-pend'), b.dataset.cat); });
+    el.addEventListener('change', (e) => { const s = e.target.closest('.fz-btns select'); if (s && s.value) go(s.closest('.fz-pend'), s.value); });
+  }
+
+  return { render: render, bind: bind, CSS: CSS };
+})();
+if (typeof module !== 'undefined') module.exports = FINANZE;
+
+</script>
 <script>
 window.addEventListener('error',function(e){var d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:90px;z-index:99;background:#c8102e;color:#fff;padding:10px 12px;border-radius:12px;font:13px monospace;white-space:pre-wrap';document.body.appendChild(d)}d.textContent+= 'Errore: '+(e.message||e.error)+' (riga '+e.lineno+')\n'});
 (function(){
@@ -898,10 +1109,17 @@ function render(){if(D.impostazioni){IMP_LOC=D.impostazioni;store.set('cervello_
 /* ---------- azioni ---------- */
 function toast(t){const el=$('toast');el.innerHTML=ic('check')+esc(t);el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2000)}
 const upd=d=>{D=d;render()};
-const TAB=['oggi','acc','gym','tg','set'];
+const TAB=['oggi','acc','gym','tg','fin','set'];
 function go(p){if(!TAB.includes(p))p='oggi';store.set('tab',p);const doIt=()=>{document.body.dataset.p=p;theme();document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));
-  document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===p));scrollTo({top:0});dispatchEvent(new Event('resize'));if(p==='set')caricaStato()};
+  document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===p));scrollTo({top:0});dispatchEvent(new Event('resize'));if(p==='set')caricaStato();if(p==='fin')caricaFinanze()};
   document.startViewTransition&&!LITE?document.startViewTransition(doIt):doIt()}
+
+/* ---------- sezione Finanze: Cervello non calcola, legge dal ponte ---------- */
+let finBind=false;
+function caricaFinanze(){const el=$('finEl');if(!el)return;
+  if(!finBind){finBind=true;FINANZE.bind(el,{classifica:(id,cat)=>call('soldiClassifica',id,cat).then(r=>r&&r.soldi)})}
+  if(!el.firstChild)el.innerHTML=FINANZE.render(null).replace('non raggiungibili in questo momento','in caricamento…');
+  call('soldiFresco').then(s=>{el.innerHTML=FINANZE.render(s&&!s.errore&&s.periodo?s:null)}).catch(()=>{el.innerHTML=FINANZE.render(null)})}
 const FORMS={
   Impegni:{t:'Nuovo impegno',f:[['titolo','Cosa'],['data','Data','date'],['ora','Ora','time'],['categoria','Categoria',['Accademia','Studio','Personale','Sport','Business','Quadro Kydoimos']],['fine','Fine (facoltativa)','time'],['note','Note']]},
   Reminder:{t:'Nuovo reminder',f:[['testo','Ricordami di'],['data','Giorno','date'],['ora','Ora','time'],['ripeti','Ripeti',['no','giornaliero','settimanale']]]},
