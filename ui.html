@@ -705,7 +705,7 @@ body[data-p=tg] .fab.cerca,body[data-p=set] .fab.cerca{display:grid;bottom:calc(
       <div class="c s12"><div class="ch"><h2>🎨 Aspetto</h2></div><div id="setAspetto"></div></div>
       <div class="c s12"><div class="ch"><h2>🔔 Notifiche</h2></div><div id="setNotifiche"></div></div>
       <div class="c s12"><div class="ch"><h2>🎯 Obiettivi</h2></div><div id="setObiettivi"></div></div>
-      <div class="c s12" data-fold="stato"><div class="ch"><h2>🔌 Dati e collegamenti</h2></div><div id="setStato"></div></div>
+      <div class="c s12" data-fold="stato"><div class="ch"><h2>🔌 Dati e collegamenti</h2></div><div id="setStato"></div><div id="setMuse"></div></div>
       <div class="c s12"><div class="ch"><h2>ℹ️ Info</h2></div><div id="setInfo"></div></div>
     </div>
   </section>
@@ -786,7 +786,7 @@ function fx(cv){
 
 
 /* ---------- impostazioni: aspetto (vengono dal foglio, qui ne tengo una copia per l'avvio) ---------- */
-const IMP_BASE={tema:store.get('tema')||'auto',testo:'normale',hero:'si',ora_briefing:'06:45',ora_sera:'21:00',n_impegni:'si',n_svolto:'si',n_reminder:'si',n_trading:'si',n_quadro:'si',ob_passi:'10000',ob_sonno:'7',ob_allen:'5',ob_studio:'120',pomo_studio:'25',pomo_pausa:'5'};
+const IMP_BASE={tema:store.get('tema')||'auto',testo:'normale',hero:'si',ora_briefing:'06:45',ora_sera:'21:00',n_impegni:'si',n_svolto:'si',n_reminder:'si',n_trading:'si',n_quadro:'si',n_muse:'si',muse_scrive:'si',muse_blocca:'no',ob_passi:'10000',ob_sonno:'7',ob_allen:'5',ob_studio:'120',pomo_studio:'25',pomo_pausa:'5'};
 let IMP_LOC={};try{IMP_LOC=JSON.parse(store.get('cervello_imp')||'{}')||{}}catch(e){}
 const imp=()=>Object.assign({},IMP_BASE,IMP_LOC,(D&&D.impostazioni)||{});
 const DESK=matchMedia('(min-width:1024px)');
@@ -1245,7 +1245,8 @@ function renderImpostazioni(){const a=document.activeElement;if(a&&a.matches&&a.
   const campo=(k,nome,tipo,extra,sotto)=>`<div class="opt"><span>${nome}${sotto?`<small>${sotto}</small>`:''}</span><input type="${tipo}" data-imp="${k}" value="${esc(I[k])}" aria-label="${nome}" ${extra||''}></div>`;
   $('setAspetto').innerHTML=seg('tema','Tema',[['light','Chiaro'],['dark','Scuro'],['auto','Automatico']])+seg('testo','Dimensione testo',[['normale','Normale'],['grande','Grande']])+sw('hero','Foto in alto');
   $('setNotifiche').innerHTML=campo('ora_briefing','Briefing del mattino','time','','circa, ±15 minuti')+campo('ora_sera','Riassunto serale','time','','circa, ±15 minuti')
-    +sw('n_impegni','Promemoria impegni','e turni, 30 minuti prima')+sw('n_svolto','“Hai svolto?”')+sw('n_reminder','Reminder e saldi drop')+sw('n_trading','Pagella trading')+sw('n_quadro','Quadro cambiato','e quadro di domani');
+    +sw('n_impegni','Promemoria impegni','e turni, 30 minuti prima')+sw('n_svolto','“Hai svolto?”')+sw('n_reminder','Reminder e saldi drop')+sw('n_trading','Pagella trading')+sw('n_quadro','Quadro cambiato','e quadro di domani')+sw('n_muse','Modifiche di Muse','quando scrive in Cervello');
+  $('setMuse').innerHTML='<div class="lbl">Muse (WhatsApp)</div>'+sw('muse_scrive','Muse può scrivere','spento: solo lettura')+sw('muse_blocca','Blocca Muse','rifiuta subito ogni richiesta')+'<p><a class="mini" href="muse.html" target="_blank" rel="noopener">Come collegare Muse</a></p>';
   $('setObiettivi').innerHTML=campo('ob_passi','Passi al giorno','number','inputmode="numeric" min="1000" max="100000" step="500"')+campo('ob_sonno','Ore di sonno','number','inputmode="decimal" min="4" max="12" step="0.5"')+campo('ob_allen','Allenamenti a settimana','number','inputmode="numeric" min="1" max="21"')+campo('ob_studio','Minuti di studio al giorno','number','inputmode="numeric" min="10" max="720" step="10"');
   $('setInfo').innerHTML=`<div class="opt"><span>Versione motore</span><b>${esc((D&&D.versione)||'—')}</b></div><button type="button" class="btn" data-forza style="width:100%;margin-top:10px">Forza aggiornamento</button>`;
   if(!$('setStato').innerHTML)$('setStato').innerHTML=empty('Controllo in corso…')}

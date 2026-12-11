@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Cervello – collega Muse</title>
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--ink:#14181f;--mut:#5b6472;--acc:#0b3a8c;--line:#e2e5ec;--code:#f0f2f6}
+@media (prefers-color-scheme:dark){:root{--bg:#0d111a;--card:#151b27;--ink:#eef1f6;--mut:#9aa4b5;--acc:#7ea6ff;--line:#273043;--code:#0f141f}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:24px 16px 60px}
+main{max-width:760px;margin:0 auto}
+h1{font-size:28px;margin-bottom:6px}h2{font-size:20px;margin-bottom:10px}
+p{margin-bottom:10px}.mut{color:var(--mut)}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+ol,ul{margin-left:22px}li{margin-bottom:8px}
+a{color:var(--acc)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:14px;font:13px/1.5 ui-monospace,Menlo,monospace;max-height:380px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+button{min-height:48px;width:100%;margin-top:10px;border:0;border-radius:12px;background:var(--acc);color:var(--card);font:600 17px inherit;cursor:pointer}
+code{background:var(--code);padding:1px 6px;border-radius:6px;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>Collega Muse a Cervello</h1>
+<p class="mut">Muse (l'agente su WhatsApp) potrà leggere la tua giornata e aggiungere reminder, spesa, periodi e allenamenti. Non può cancellare niente, toccare i soldi o cambiare impostazioni.</p>
+
+<section>
+<h2>Cosa fare</h2>
+<ol>
+<li><b>La chiave.</b> In Apps Script → Impostazioni progetto → Proprietà script deve esserci <code>MUSE_KEY</code>: una stringa lunga e casuale, diversa da tutte le altre. Se l'hai già messa, passa al punto 2.</li>
+<li><b>Apri Muse su WhatsApp</b> e incolla tutto il blocco "Da incollare in Muse" qui sotto.</li>
+<li><b>Dai la chiave solo nel Secure Credentials Store</b> quando Muse te la chiede. Mai scriverla in chat.</li>
+<li><b>Prova:</b> scrivi "cosa ho domani?". In Cervello → Impostazioni → Dati e collegamenti, la voce Muse mostra l'ora dell'ultima chiamata.</li>
+</ol>
+</section>
+
+<section>
+<h2>Da incollare in Muse</h2>
+<pre id="blocco">Crea un connettore personalizzato chiamato Cervello usando questa API. La chiave va nel campo k del corpo JSON: te la do io nel Secure Credentials Store, non scriverla in chat.
+
+Chiave (solo nel Secure Credentials Store): INCOLLA QUI LA TUA MUSE_KEY
+
+openapi: 3.0.3
+info:
+  title: Cervello
+  version: "1.0"
+  description: >
+    Assistente personale: agenda, scadenze, reminder, lista della spesa, piano degli studi,
+    allenamenti, salute e soldi (sola lettura). Un solo endpoint: l'operazione si sceglie con il campo "azione".
+    IMPORTANTE: il server risponde alla POST con un redirect 302: seguilo con una GET per leggere il JSON.
+    Rispondi all'utente in italiano usando il campo dati.testo. Se ok è false, riferisci il messaggio "e";
+    se elenca più opzioni, chiedi all'utente quale intende. Limite: 60 chiamate l'ora.
+    Non ripetere una scrittura se non sai se è andata a buon fine: prima rileggi.
+servers:
+  - url: https://script.google.com/macros/s/AKfycbwvPNaTZ6P-V83P4-_UaMsSNh8fTQx5VsG5LMuWYbEHWN1AMWAJ5MfjGtv3lZWmsVjknA
+paths:
+  /exec:
+    post:
+      operationId: cervello
+      summary: Esegue un'azione su Cervello
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fn, k, azione]
+              properties:
+                fn: { type: string, enum: [muse], description: "Sempre muse" }
+                k: { type: string, description: "MUSE_KEY, presa dal Secure Credentials Store" }
+                azione:
+                  type: string
+                  enum: [agenda, prossimi, scadenze, reminder, spesa, pds, workout, salute, soldi,
+                         aggiungi_reminder, completa_reminder, aggiungi_spesa, spunta_spesa, pds_aggiungi, allenamento_fatto]
+                  description: |
+                    LETTURA
+                    agenda {giorno}: impegni, turni, quadro e calendario di un giorno. giorno = "oggi" (default), "domani" o "AAAA-MM-GG".
+                    prossimi {giorni}: agenda dei prossimi giorni (default 7, max 30).
+                    scadenze {}: esami con giorni mancanti, pagamenti, conto alla rovescia (Licenza, Yerevan), scadenze di servizio.
+                    reminder {}: reminder aperti, con id.
+                    spesa {}: articoli ancora da prendere.
+                    pds {}: Piano degli Studi, periodi svolti e totali per attività.
+                    workout {giorni}: allenamenti recenti (default 7).
+                    salute {giorni}: passi, sonno, battito (default 7).
+                    soldi {}: saldo, speso dall'ultimo stipendio, movimenti da classificare, ultimi movimenti.
+                    SCRITTURA
+                    aggiungi_reminder {testo, quando?}: quando = "domani 08:00", "AAAA-MM-GG HH:mm", "21:00"; se manca è oggi.
+                    completa_reminder {id} oppure {testo}.
+                    aggiungi_spesa {articoli: ["latte","uova"]}.
+                    spunta_spesa {articolo}.
+                    pds_aggiungi {attivita, periodi}: aggiunge periodi svolti (intero 1-20), es. "SIMAP più 2".
+                    allenamento_fatto {tipo, data?, distanza?, tempo?}: tipo = palestra, corsa, nuoto, basket...; data = "oggi" (default), "ieri" o "AAAA-MM-GG"; distanza in km (o "800 m"); tempo "mm:ss" o minuti.
+                args:
+                  type: object
+                  description: Parametri dell'azione scelta; {} se non ne ha.
+                  properties:
+                    giorno: { type: string }
+                    giorni: { type: integer }
+                    testo: { type: string }
+                    quando: { type: string }
+                    id: { type: string }
+                    articoli: { type: array, items: { type: string } }
+                    articolo: { type: string }
+                    attivita: { type: string }
+                    periodi: { type: integer }
+                    tipo: { type: string }
+                    data: { type: string }
+                    distanza: { type: string }
+                    tempo: { type: string }
+            examples:
+              agenda: { value: { fn: muse, k: "INCOLLA QUI LA TUA MUSE_KEY", azione: agenda, args: { giorno: domani } } }
+              spesa: { value: { fn: muse, k: "INCOLLA QUI LA TUA MUSE_KEY", azione: aggiungi_spesa, args: { articoli: [latte, uova] } } }
+              pds: { value: { fn: muse, k: "INCOLLA QUI LA TUA MUSE_KEY", azione: pds_aggiungi, args: { attivita: SIMAP, periodi: 2 } } }
+              palestra: { value: { fn: muse, k: "INCOLLA QUI LA TUA MUSE_KEY", azione: allenamento_fatto, args: { tipo: palestra } } }
+      responses:
+        "200":
+          description: Sempre HTTP 200; l'esito è nel campo ok.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  dati:
+                    type: object
+                    properties:
+                      testo: { type: string, description: "Risposta già pronta in italiano" }
+                    additionalProperties: true
+                  e: { type: string, description: "Messaggio di errore in italiano" }
+              examples:
+                agenda: { value: { ok: true, dati: { testo: "Agenda di domani (sab 12/12):\n07:30 Guardia", data: "2026-12-12", voci: [ { ora: "07:30", titolo: "Guardia", fonte: turno } ] } } }
+                spesa: { value: { ok: true, dati: { testo: "Aggiunto alla spesa: latte, uova.", aggiunti: [latte, uova], gia_presenti: [] } } }
+                pds: { value: { ok: true, dati: { testo: "SIMAP: +2, ora 8 su 14.", attivita: SIMAP, svolti: 8, totale: 14 } } }
+                soldi: { value: { ok: true, dati: { testo: "Saldo: 1000,00 €\nSpeso dall'ultimo stipendio: 200,00 €", saldo: 1000, speso: 200, speso_dal: "2026-11-23", da_classificare: 0, ultimi_movimenti: [ { data: "2026-12-10", importo: -12.5, esercente: Bar, categoria: Svago } ] } } }
+                ambiguo: { value: { ok: false, e: "\"addestramento\" è ambiguo per Piano degli Studi. Quale intendi? Addestramento formale · Addestramento marinaresco" } }</pre>
+<button type="button" id="copia">Copia tutto</button>
+</section>
+
+<section>
+<h2>Cose da chiedere su WhatsApp</h2>
+<ul>
+<li>"cosa ho domani?"</li>
+<li>"aggiungi latte e uova alla spesa"</li>
+<li>"SIMAP più 2"</li>
+<li>"quanto ho speso questo mese?" (conta dall'ultimo stipendio)</li>
+<li>"fatto palestra"</li>
+</ul>
+</section>
+
+<section>
+<h2>Privacy e sicurezza</h2>
+<p>Quello che chiedi passa da Meta: agenda, salute e anche saldo e ultimi movimenti. <b>Nelle impostazioni di Muse disattiva l'uso dei tuoi dati per addestrare i modelli.</b></p>
+<p>In Cervello → Impostazioni → Dati e collegamenti puoi mettere Muse in sola lettura o bloccarlo del tutto. Per cambiare chiave, modifica <code>MUSE_KEY</code> nelle Proprietà script: quella vecchia smette subito di funzionare.</p>
+</section>
+</main>
+<script>
+document.getElementById('copia').onclick=function(){
+  var b=this,t=document.getElementById('blocco');
+  navigator.clipboard.writeText(t.textContent).then(function(){b.textContent='Copiato ✓'},function(){
+    var r=document.createRange();r.selectNodeContents(t);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selezionato: copia a mano'});
+};
+</script>
+</body>
+</html>
