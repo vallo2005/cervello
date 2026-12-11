@@ -374,9 +374,9 @@ body[data-p=tg] .fab,body[data-p=set] .fab{display:none}
 .c[data-fold]>.ch{cursor:pointer}
 .piega{width:44px;height:44px;flex:none;border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer;transition:transform .2s var(--ease)}
 .c:not(.chiusa)>.ch>.piega{transform:rotate(180deg)}
-.c.chiusa{padding-top:12px;padding-bottom:12px}
+@media (max-width:1023px){.c.chiusa{padding-top:12px;padding-bottom:12px}
 .c.chiusa>:not(.ch){display:none!important}
-.c.chiusa>.ch{margin:0}.c.chiusa>.ch>.ib,.c.chiusa>.ch>a.btn{display:none}
+.c.chiusa>.ch{margin:0}.c.chiusa>.ch>.ib,.c.chiusa>.ch>a.btn{display:none}}
 
 /* ============ SPESA · TELEGRAM · IMPOSTAZIONI ============ */
 .row.preso .t b{text-decoration:line-through;opacity:.5}
@@ -404,6 +404,99 @@ body.nohero .hero{min-height:0;background:var(--rail)}
 body.nohero .hero .ph,body.nohero .hero .ov,body.nohero .hero canvas,body.nohero .hero .logo{display:none}
 body.nohero .hero .top,body.nohero .hero .bot{position:static;padding:16px 18px 0}
 body.nohero .hero .bot{padding:10px 18px 18px}
+.solo-desk,.sm-bar,#askLog,.conti{display:none}
+.conti{gap:20px;flex-wrap:wrap;margin-bottom:12px}
+.conti b{display:block;font-size:30px;letter-spacing:-.03em;line-height:1.1}.conti span{color:var(--mut);font-size:15px}
+
+/* ============ DESKTOP: tutto in uno schermo, riquadri con scroll interno ============ */
+@media (min-width:1024px){
+  main{padding:0;max-width:1880px}
+  .page{position:relative}
+  .page.on{display:flex;flex-direction:column;gap:12px;padding:12px 16px 16px;min-height:100dvh}
+  .hero{height:92px;min-height:0;flex:none;flex-direction:row-reverse;align-items:center;justify-content:flex-end;gap:16px;border-radius:20px;margin:0}
+  .hero .top{padding:0 150px 0 0;margin-left:auto;align-items:center;order:-1;gap:14px}
+  .hero .top .logo{width:48px}
+  .hero .bot{padding:0 0 0 22px;display:flex;align-items:center;gap:18px;min-width:0}
+  .hero h1{font-size:30px;white-space:nowrap}
+  .hero .motto{display:none}
+  .hero .tags{margin:0;flex-wrap:wrap;max-height:76px;overflow:hidden;gap:6px}
+  .hero .tag{font-size:15px}
+  .titolo{height:92px;flex:none;display:flex;align-items:center;margin:0;padding:0 22px;border-radius:20px;background:var(--rail);color:#fff;font-size:30px}
+
+  .tabbar{position:absolute;top:116px;bottom:auto;left:16px;right:16px;height:52px;padding:4px;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);justify-content:flex-start;gap:4px}
+  .tabbar button{flex:0 0 auto;max-width:none;min-height:42px;flex-direction:row;gap:8px;padding:0 18px;font-size:16px}
+  .tabbar button i{font-size:19px}
+  .fab{top:118px;bottom:auto;right:22px;width:48px;height:48px;z-index:31}
+  .sync{bottom:16px!important}
+
+  .bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:64px 0 0;flex:1 1 0;min-height:0}
+  #p-tg .bento,#p-set .bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .col{display:flex;flex-direction:column;gap:16px;min-height:0;min-width:0}
+  .col>.c{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin;padding:14px 16px;transform:none}
+  .c .piega{display:none}
+  .c[data-fold]>.ch{cursor:default}
+  .ch{margin-bottom:8px;min-height:36px}
+  .ib{width:36px;height:36px}
+  .row{padding:9px 0;min-height:48px}
+  .row .t span,.pay .t span,.soldi .prop .t span,.ex .t span{font-size:15px!important}
+  .ch small,.stats small,.stats span,.rec span,.bkpi div span,.grafici b,.app small,.soldi .why,.exb .hint,.opt>span small,.tgstato small,.lbl,.sm-l span,.soldi .foot small{font-size:15px!important}
+  .wd small,.vol small{font-size:15px;text-transform:none;letter-spacing:0}
+  .stats{grid-template-columns:1fr 1fr}.grafici{grid-template-columns:1fr}
+  .solo-desk{display:flex;margin-bottom:6px}
+
+  /* altezze nei riquadri: quelli "auto" prendono solo lo spazio che serve */
+  .col>[data-d=week],.col>[data-d=wgym],.col>[data-d=apps],.col>[data-d=appsAcc],.col>[data-d=aspetto],.col>[data-d=info],.col>[data-d=obiettivi],.col>[data-d=notifiche]{flex:0 0 auto}
+  .col>[data-d=conf]{flex:0 1 auto;max-height:32%;min-height:90px}
+  .col>[data-d=pagare]{flex:0 1 auto;max-height:26%;min-height:90px}
+  .col>[data-d=pagare].nulla{display:none}
+  .col>[data-d=agenda]{flex-grow:3}.col>[data-d=prossimi]{flex-grow:2}
+  .col>[data-d=soldi]{flex-grow:7}.col>[data-d=ask]{flex-grow:4;min-height:160px}
+  .col>[data-d=oggi]{flex-grow:3}.col>[data-d=diario]{flex-grow:2}
+  .col>[data-d=cardio]{flex-grow:2}.col>[data-d=salute]{flex-grow:3}
+  .col>[data-d=esami]{flex-grow:1.3}
+  .col>[data-d=notifiche]{flex:1 1 0}
+  .col>[data-d=aspetto],.col>[data-d=obiettivi],.col>[data-d=info]{flex:0 1 auto;min-height:90px}
+  .opt{min-height:48px;padding:3px 0}.seg{margin:4px 0 8px}
+  .ex .n small{font-size:15px}
+  [data-d=week]>.ch,[data-d=apps]>.ch{display:none}
+  .col>[data-d=week]{padding:6px}
+  [data-d=week] .week{gap:4px}[data-d=week] .wd{padding:2px 0 8px;border-radius:10px}[data-d=week] .wd small{white-space:nowrap;overflow:hidden;line-height:1.2}[data-d=week] .wd b{font-size:17px;margin:0;line-height:1.2}
+  [data-d=conf] .ch{margin-bottom:0}[data-d=conf] .row{padding:5px 0}
+  .conti{display:flex;gap:6px 16px;margin-bottom:8px;flex-wrap:nowrap}.conti b{font-size:clamp(20px,1.8vw,30px);white-space:nowrap}
+  .soldi .pay{padding:9px 12px}
+  .col>[data-d=apps]{padding:8px}
+  [data-d=apps] .apps{display:flex;gap:6px}[data-d=apps] .app{flex:1;justify-content:center;padding:4px 8px}[data-d=apps] .app small{display:none}[data-d=apps] .app .ic{width:28px;height:28px}
+
+  /* reminder e spesa: campo in cima fermo, scorre solo la lista */
+  .col>[data-d=rem],.col>[data-d=spesa],.col>[data-d=ask]{display:flex;flex-direction:column;overflow:hidden}
+  [data-d=rem]>*,[data-d=spesa]>*,[data-d=ask]>*{flex:none}
+  #rem,#spesa,#askLog{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin}
+  #askLog{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  #askLog:empty{display:none}
+  #askLog:not(:empty)~.chips,[data-d=ask] .chips:has(~#askLog:not(:empty)){display:none}
+  [data-d=ask] .chips{flex:0 1 auto;min-height:0;overflow:auto}
+  .askrow input{min-height:44px}
+
+  /* smarcometri compatti affiancati */
+  #smarcoBox{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px;flex:none}
+  #smarcoBox:empty{display:none!important}
+  #smarcoBox .smarco{padding:10px 14px}
+  #smarcoBox .ch{display:none}
+  #smarcoBox .sm-top{margin:0 0 8px;gap:10px;align-items:center}
+  #smarcoBox .sm-n{font-size:52px}
+  #smarcoBox .sm-l b{font-size:15px}
+  #smarcoBox .sm-l span,#smarcoBox .sm-grid,#smarcoBox .sm-info{display:none}
+  .sm-bar{display:block;height:8px;border-radius:8px;background:rgba(255,255,255,.25);overflow:hidden}
+  .sm-bar i{display:block;height:100%;background:#fff;border-radius:8px}
+}
+/* finestra abbastanza alta: la pagina non scorre. Più bassa: scorre come ripiego */
+@media (min-width:1024px) and (min-height:640px){
+  .page.on{height:100dvh;min-height:0}
+  body.grande .page.on{height:calc(100dvh / 1.12)}
+}
+@media (min-width:1024px) and (max-height:639px){
+  .bento{flex:none;height:600px}
+}
 </style>
 </head>
 <body data-p="oggi">
@@ -426,8 +519,8 @@ body.nohero .hero .bot{padding:10px 18px 18px}
     <div class="bento">
       <div class="c s12" id="confCard" style="display:none"><div class="ch"><h2><svg class="i"><use href="#i-clip"/></svg>Da confermare</h2><small id="confN"></small></div><div id="conf"></div></div>
       <div class="c"><div class="ch"><h2><svg class="i"><use href="#i-clock"/></svg>Agenda di oggi</h2><button class="ib" data-form="Impegni" aria-label="Nuovo impegno"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="agenda"><div class="sk"></div><div class="sk"></div></div></div>
-      <div class="c"><div class="ch"><h2><svg class="i"><use href="#i-bell"/></svg>Reminder</h2><button class="ib" data-form="Reminder" aria-label="Nuovo reminder"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="rem"><div class="sk"></div></div></div>
-      <div class="c s12"><div class="ch"><h2>🛒 Spesa</h2><small id="spesaN"></small></div><form class="askrow" id="spesaF"><input id="spesaIn" placeholder="Cosa manca?" autocomplete="off" enterkeyhint="done" aria-label="Aggiungi alla spesa"><button class="btn" type="submit" aria-label="Aggiungi"><svg class="i"><use href="#i-plus"/></svg></button></form><div id="spesa"></div></div>
+      <div class="c"><div class="ch"><h2><svg class="i"><use href="#i-bell"/></svg>Reminder</h2><button class="ib" data-form="Reminder" aria-label="Nuovo reminder"><svg class="i"><use href="#i-plus"/></svg></button></div><form class="askrow solo-desk" id="remF"><input id="remIn" placeholder="+ reminder per oggi" autocomplete="off" enterkeyhint="done" aria-label="Nuovo reminder per oggi"><button class="btn" type="submit" aria-label="Aggiungi reminder"><svg class="i"><use href="#i-plus"/></svg></button></form><div id="rem"><div class="sk"></div></div></div>
+      <div class="c s12"><div class="ch"><h2>🛒 Spesa</h2><small id="spesaN"></small></div><form class="askrow" id="spesaF"><input id="spesaIn" placeholder="+ spesa: cosa manca?" autocomplete="off" enterkeyhint="done" aria-label="Aggiungi alla spesa"><button class="btn" type="submit" aria-label="Aggiungi"><svg class="i"><use href="#i-plus"/></svg></button></form><div id="spesa"></div></div>
       <div id="smarcoBox" style="display:contents"></div>
       <div data-fold="prossimi" class="c"><div class="ch"><h2><svg class="i"><use href="#i-trend"/></svg>Prossimi giorni</h2></div><div id="impegni"><div class="sk"></div></div></div>
       <div data-fold="week" class="c"><div class="ch"><h2><svg class="i"><use href="#i-cal"/></svg><span id="meseTxt">Settimana</span></h2><small id="settTxt"></small></div><div class="week" id="weekOggi"></div></div>
@@ -435,7 +528,7 @@ body.nohero .hero .bot{padding:10px 18px 18px}
       <div data-fold="soldi" class="c s12 soldi" id="soldiCard"><div class="ch"><h2><svg class="i"><use href="#i-landmark"/></svg>Soldi</h2><small id="soldiTot"></small></div><div id="soldi"><div class="sk"></div></div></div>
       <div data-fold="ask" class="c s12" id="askCard"><div class="ch"><h2><svg class="i"><use href="#i-chat"/></svg>Chiedi a Cervello</h2><small>soldi e scadenze</small></div>
         <form class="askrow" id="askF"><input id="askIn" placeholder="Es. quando arriva lo stipendio?" autocomplete="off" enterkeyhint="send" aria-label="Domanda per Cervello"><button class="btn" type="submit" aria-label="Chiedi"><svg class="i"><use href="#i-send"/></svg></button></form>
-        <div class="chips" id="askChips"></div></div>
+        <div class="chips" id="askChips"></div><div id="askLog" aria-live="polite"></div></div>
       <div data-fold="apps" class="c"><div class="ch"><h2><svg class="i"><use href="#i-landmark"/></svg>Le tue app</h2></div><div class="apps" id="apps"></div></div>
     </div>
   </section>
@@ -581,6 +674,7 @@ function fx(cv){
 const IMP_BASE={tema:store.get('tema')||'auto',testo:'normale',hero:'si',ora_briefing:'06:45',ora_sera:'21:00',n_impegni:'si',n_svolto:'si',n_reminder:'si',n_trading:'si',n_quadro:'si',ob_passi:'10000',ob_sonno:'7',ob_allen:'5'};
 let IMP_LOC={};try{IMP_LOC=JSON.parse(store.get('cervello_imp')||'{}')||{}}catch(e){}
 const imp=()=>Object.assign({},IMP_BASE,IMP_LOC,(D&&D.impostazioni)||{});
+const DESK=matchMedia('(min-width:1024px)');
 const SCURO=matchMedia('(prefers-color-scheme: dark)');
 function theme(){const I=imp(),b=document.body;
   b.classList.toggle('dark',I.tema==='dark'||(I.tema==='auto'&&SCURO.matches));
@@ -622,7 +716,8 @@ function render(){if(D.impostazioni){IMP_LOC=D.impostazioni;store.set('cervello_
 
   $('pagare').innerHTML=D.pagamenti.length?D.pagamenti.map(p=>`<div class="pay"><div class="amt">${p.importo?esc(p.importo)+'€':'—'}</div><div class="t"><b>${esc(p.titolo)}</b><span style="color:var(--ink2);font-size:13px">${esc(p.quando||'')} · non risulta pagato</span></div></div>`).join('')
     :`<div class="pay ok"><div class="amt">${ic('ccheck','lg')}</div><div class="t"><b>Tutto pagato</b><span style="color:var(--ink2);font-size:13px">Affitto e scadenze sono in regola.</span></div></div>`;
-  $('rem').innerHTML=D.reminder.length?D.reminder.slice(0,6).map(r=>`<div class="row"><span class="tm">${dmy(r.data)}</span><div class="t"><b>${esc(r.testo)}</b><span>${esc(r.ora||'')}${r.ripeti&&r.ripeti!=='no'?' · '+esc(r.ripeti):''}</span></div><button class="btn ghost" data-done="Reminder:${r.id}">Fatto</button></div>`).join(''):empty('Nessun reminder. Aggiungine uno con +.');
+  $('pagare').closest('.c').classList.toggle('nulla',!D.pagamenti.length);
+  $('rem').innerHTML=D.reminder.length?D.reminder.slice(0,DESK.matches?40:6).map(r=>`<div class="row"><span class="tm">${dmy(r.data)}</span><div class="t"><b>${esc(r.testo)}</b><span>${esc(r.ora||'')}${r.ripeti&&r.ripeti!=='no'?' · '+esc(r.ripeti):''}</span></div><button class="btn ghost" data-done="Reminder:${r.id}">Fatto</button></div>`).join(''):empty('Nessun reminder. Aggiungine uno con +.');
   const qp=[];(D.quadroProssimi||[]).forEach(g=>g.voci.filter(v=>v.indexOf('★')>=0).forEach(v=>{const m=v.match(/^(\d{1,2}:\d{2})\s*(.*)$/);qp.push({data:g.data,ora:m?m[1]:'',titolo:(m?m[2]:v).replace(' ★',''),categoria:'Quadro Kydoimos',b:1})}));
   const fut=D.impegni.filter(i=>i.data>today).concat(qp).concat(D.turni.filter(t=>t.data>today).map(t=>({data:t.data,ora:t.ora,titolo:t.tipo,categoria:t.note,b:1}))).sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora)).slice(0,8);
   $('impegni').innerHTML=fut.length?fut.map(i=>`<div class="row"><span class="tm">${dmy(i.data)}</span><span class="dot ${i.b?'b':''}"></span><div class="t"><b>${esc(i.titolo)}</b><span>${esc(i.ora||'')} ${esc(i.categoria||'')}</span></div>${i.id?`<button class="x" data-del="Impegni:${i.id}" aria-label="Elimina">${ic('x')}</button>`:''}</div>`).join(''):empty('Niente nei prossimi giorni.');
@@ -636,7 +731,7 @@ function render(){if(D.impostazioni){IMP_LOC=D.impostazioni;store.set('cervello_
     if(rest<-3)return'';
     let g='';for(let k=1;k<=tot;k++){const d=new Date(d0.getTime()+k*day);g+=`<div class="sm-d ${k===tot?'end':k<done?'x':k===done?'t':''}" title="${d.toLocaleDateString('it-IT')}">${k===tot?S.fine:d.getDate()}</div>`}
     const head=`<div class="ch"><h2>${ic(S.icona||'gift')}<span>Smarcometro · ${esc(S.nome)}</span></h2><small>${d1.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})}${S.ora?' · '+S.ora:''}</small></div>`;
-    const body=rest>0?`<div class="sm-top"><div class="sm-n">${rest}</div><div class="sm-l"><b>${rest===1?'giorno':'giorni'} · ${esc(S.nome)}</b><span>${done} smarcati su ${tot} · ${Math.round(done/tot*100)}%</span></div></div><div class="sm-grid">${g}</div>`
+    const body=rest>0?`<div class="sm-top"><div class="sm-n">${rest}</div><div class="sm-l"><b>${rest===1?'giorno':'giorni'} · ${esc(S.nome)}</b><span>${done} smarcati su ${tot} · ${Math.round(done/tot*100)}%</span></div></div><div class="sm-bar"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div><div class="sm-grid">${g}</div>`
       :`<div class="sm-top"><div class="sm-n">${S.fine}</div><div class="sm-l"><b>${rest===0?'È oggi!':'Ci sei!'}</b><span>${esc(S.nome)}</span></div></div>`;
     return`<div class="c s6 smarco ${esc(S.stile||'')}">${head}${body}${S.info?`<div class="sm-info">${esc(S.info)}</div>`:''}</div>`}).join('');
   {const nx=(D.smarco||[]).map(S=>({S,r:Math.round((new Date(S.data+'T12:00')-new Date(today+'T12:00'))/864e5)})).filter(x=>x.r>0).sort((a,b)=>a.r-b.r)[0];   // in hero solo il più vicino
@@ -919,7 +1014,9 @@ function renderSoldi(){const el=$('soldi');if(!el)return;const S=D.soldi;
   if(!S||S.mi_devono==null){$('soldiTot').textContent='';el.innerHTML=empty(S&&S.errore?'Finanze non raggiungibile: '+esc(S.errore):'I dati di Finanze arrivano al prossimo aggiornamento.');return}
   const dc=S.da_classificare||{totale:0,primi:[]},ap=S.aperte||[],pr=S.proposte||[];
   $('soldiTot').textContent=S.errore?'dato non aggiornato':(dc.totale?dc.totale+' da classificare':'');
-  let h=`<div class="pay"><div class="amt">${euro(S.mi_devono)}</div><div class="t"><b>Mi devono ancora</b><span style="color:var(--ink2);font-size:13px">${ap.length?ap.length+(ap.length===1?' spesa divisa':' spese divise')+' · entrano nel conto quando arrivano':'nessuno ti deve soldi'}</span></div></div>`;
+  const kpi=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
+  let h='<div class="conti">'+(S.saldo!=null?kpi(euro(S.saldo),'saldo'):'')+(S.speso!=null?kpi(euro(S.speso),'speso'+(S.speso_dal?' dal '+dmy(S.speso_dal):' nel mese')):'')+kpi(dc.totale,'da classificare')+'</div>';
+  h+=`<div class="pay"><div class="amt">${euro(S.mi_devono)}</div><div class="t"><b>Mi devono ancora</b><span style="color:var(--ink2);font-size:13px">${ap.length?ap.length+(ap.length===1?' spesa divisa':' spese divise')+' · entrano nel conto quando arrivano':'nessuno ti deve soldi'}</span></div></div>`;
   h+=ap.map(s=>`<div class="row"><span class="tm">${dmy(s.data)}</span><div class="t"><b>${esc(s.esercente)}</b><span>tua quota ${euro(s.quota)}${s.persone?' · in '+s.persone:''}${s.ricevuto?' · ricevuti '+euro(s.ricevuto):''} · da ${s.giorni} gg</span></div><span class="amt-s">${euro(s.residuo)}</span><button class="btn ghost" type="button" data-pagoio="${esc(s.id)}">Lo pago io</button></div>`).join('');
   if(pr.length)h+=`<div class="lbl">Rimborsi da confermare</div>`+pr.map(p=>{const r=p.rimborso,sp=p.spese||[];
     return `<div class="prop"><div class="t"><b>${euro(r.importo)} da ${esc(String(r.da||'').replace(/^From\s+/i,''))}</b><span>${dmy(r.data)} · ${sp.length===1?'è per '+esc(sp[0].esercente)+' del '+dmy(sp[0].data)+'?':'è per una di queste spese?'}</span></div><div class="chips">`
@@ -937,10 +1034,13 @@ function classifica(id,cat){if(!id||!cat)return;if(navigator.vibrate)navigator.v
 document.addEventListener('change',e=>{const s=e.target.closest('select[data-clsmore]');if(s&&s.value)classifica(s.dataset.clsmore,s.value)});
 function md(t){const L=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n');let h='',ul=false;
   L.forEach(r=>{const m=r.match(/^\s*[-•*]\s+(.*)/);if(m){if(!ul){h+='<ul>';ul=true}h+='<li>'+m[1]+'</li>'}else{if(ul){h+='</ul>';ul=false}if(r.trim())h+='<p>'+r+'</p>'}});return h+(ul?'</ul>':'')}
-function renderAsk(){const fatte=[...new Set(storia().filter(m=>m.r==='u').map(m=>m.t).reverse())].slice(0,3);
+function renderLog(){const el=$('askLog');if(!el)return;const S=storia().slice(-8);
+  el.innerHTML=S.map(m=>`<div class="bub ${m.r}">${m.r==='a'?md(m.t):esc(m.t)}</div>`).join('')+(chatAttesa?'<div class="bub a wait">Sto pensando…</div>':'')
+    +(S.length?'<button class="mini" type="button" data-chatclear>Cancella le domande</button>':'');el.scrollTop=el.scrollHeight}
+function renderAsk(){renderLog();const fatte=[...new Set(storia().filter(m=>m.r==='u').map(m=>m.t).reverse())].slice(0,3);
   const lista=fatte.concat(SUGG.filter(s=>fatte.indexOf(s)<0)).slice(0,5);
   $('askChips').innerHTML=lista.map(q=>`<button type="button" data-ask="${esc(q)}">${esc(q)}</button>`).join('')+(storia().length?`<button type="button" data-chat>${ic('chat')} conversazione</button>`:'')}
-let chatAttesa=false;
+var chatAttesa=false;
 function apriChat(){const S=storia();
   $('sheet').innerHTML=`<h3>Chiedi a Cervello</h3><div class="chat" id="chatLog">${S.length?S.map(m=>`<div class="bub ${m.r}">${m.r==='a'?md(m.t):esc(m.t)}</div>`).join(''):'<div class="empty">Chiedimi di stipendio, spese, pagamenti e scadenze.</div>'}${chatAttesa?'<div class="bub a wait">Sto guardando i tuoi dati…</div>':''}</div>
    <form class="askrow" id="chatF"><input id="chatIn" placeholder="Scrivi una domanda" autocomplete="off" enterkeyhint="send" aria-label="Domanda"><button class="btn" type="submit" aria-label="Invia">${ic('send')}</button></form>
@@ -948,7 +1048,7 @@ function apriChat(){const S=storia();
   $('chatF').onsubmit=e=>{e.preventDefault();chiedi($('chatIn').value)};
   if(!$('dlg').open)$('dlg').showModal();const lg=$('chatLog');lg.scrollTop=lg.scrollHeight}
 function chiedi(q){q=String(q||'').trim();if(!q||chatAttesa)return;const prima=storia();const S=prima.concat([{r:'u',t:q,q:Date.now()}]);store.set(STORIA,JSON.stringify(S.slice(-30)));
-  chatAttesa=true;apriChat();renderAsk();
+  chatAttesa=true;if(!DESK.matches)apriChat();renderAsk();
   chiamaQ('chiediAgente',[q,prima.slice(-4).map(m=>({r:m.r,t:m.t}))],false).then(r=>{const nota=r&&r.fonte==='fisse'?'\n\n('+(r.motivo==='chiave'?'Risposta automatica: manca la chiave GEMINI_API_KEY':r.motivo==='chiave_errata'?'Risposta automatica: la chiave GEMINI_API_KEY non è valida':r.motivo==='limite'?'Risposta automatica: limite gratuito di Gemini finito per ora':'Risposta automatica: Gemini non risponde adesso')+')':'';const t=((r&&r.testo)||'Nessuna risposta.')+nota;
       const S2=storia();S2.push({r:'a',t:t+(r&&r.troncata?' …':''),q:Date.now()});store.set(STORIA,JSON.stringify(S2.slice(-30)))},
     e=>{const S2=storia();S2.push({r:'a',t:'Non sono riuscito a rispondere ('+String(e&&e.message||e).slice(0,80)+'). Riprova.',q:Date.now(),err:1});store.set(STORIA,JSON.stringify(S2.slice(-30)))})
@@ -981,7 +1081,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
   if(d.pagoio){if(!confirm('Il resto non te lo ridanno? Diventa una tua spesa.'))return;modifica('soldi:pago:'+d.pagoio,{k:'soldiPago',fn:'soldiPagoIo',args:[d.pagoio]});toast('Lo paghi tu');return}
   if(d.ask){chiedi(d.ask);return}
   if('chat' in d){apriChat();return}
-  if('chatclear' in d){if(confirm('Cancellare le domande salvate?')){store.set(STORIA,'[]');apriChat();renderAsk()}return}
+  if('chatclear' in d){if(confirm('Cancellare le domande salvate?')){store.set(STORIA,'[]');if($('dlg').open)apriChat();renderAsk()}return}
   if(d.edit){const[sh,id]=d.edit.split(':');const o=(D[LISTA[sh]]||[]).find(r=>String(r.id)===String(id));if(o)form(sh,o);return}
   if(d.go)go(d.go);else if('quick' in d)quick();
   else if(d.set){const[k,v]=d.set.split(':');salvaImp(k,v)}else if(d.form)form(d.form);
@@ -1041,11 +1141,30 @@ function caricaStato(){chiamaQ('statoCollegamenti',[],false).then(L=>{
     $('setStato').innerHTML=(L||[]).map(x=>`<div class="opt"><span>${x.ok?'✅':'❌'} ${esc(x.nome)}<small>${esc([x.nota,x.quando].filter(Boolean).join(' · '))}</small></span></div>`).join('')+'<button type="button" class="mini" data-stato>Ricontrolla</button>'},
   ()=>{$('setStato').innerHTML=empty('Stato non disponibile: controlla la connessione.')+'<button type="button" class="mini" data-stato>Riprova</button>'})}
 
+/* ---------- desktop: le stesse card divise in colonne ---------- */
+const COLONNE={oggi:[['conf','agenda','prossimi','week'],['smarco','rem','spesa'],['soldi','pagare','ask','apps']],
+  acc:[['pds'],['esami','turni','quadro'],['serv','cal','appsAcc']],
+  gym:[['oggi','diario'],['wgym','cardio','vol','rec'],['salute','piano']],
+  tg:[['tgT'],['tgD']],set:[['aspetto','obiettivi','info'],['notifiche','stato']]};
+const DENTRO={week:'weekOggi',conf:'confCard',agenda:'agenda',prossimi:'impegni',rem:'rem',spesa:'spesa',soldi:'soldi',pagare:'pagare',ask:'askF',apps:'apps',
+  pds:'pds',esami:'esami',turni:'turni',quadro:'quadro',serv:'servizio',cal:'cal',appsAcc:'appsAcc',oggi:'allen',diario:'diario',wgym:'weekGym',cardio:'cardio',vol:'vol',rec:'rec',salute:'salute',piano:'piano',
+  tgT:'tgTrading',tgD:'tgDrop',aspetto:'setAspetto',obiettivi:'setObiettivi',info:'setInfo',notifiche:'setNotifiche',stato:'setStato'};
+const CARD={smarco:$('smarcoBox')};Object.keys(DENTRO).forEach(k=>{CARD[k]=$(DENTRO[k]).closest('.c')});
+Object.keys(CARD).forEach(k=>{if(k!=='smarco')CARD[k].dataset.d=k});
+const ORDINE=Object.keys(COLONNE).map(p=>{const b=document.querySelector('#p-'+p+' .bento');return{p,b,figli:[...b.children]}});
+function disponi(){ORDINE.forEach(({p,b,figli})=>{
+  if(DESK.matches){const cols=COLONNE[p].map(nomi=>{const c=document.createElement('div');c.className='col';nomi.forEach(n=>c.appendChild(CARD[n]));return c});b.replaceChildren(...cols)}
+  else b.replaceChildren(...figli)})}
+disponi();
+DESK.addEventListener&&DESK.addEventListener('change',()=>{disponi();if(D)render();dispatchEvent(new Event('resize'))});
+$('remF').onsubmit=e=>{e.preventDefault();const v=$('remIn').value.trim();if(!v||!D)return;$('remIn').value='';
+  const o={id:nuovoId('n'),testo:v,data:D.oggi,ora:'',ripeti:'no'};modifica('salva:Reminder:'+o.id,{k:'salva',fn:'salvaV2',args:['Reminder',o]});toast('Salvato')};
+
 /* ---------- card richiudibili ---------- */
 document.querySelectorAll('.c[data-fold]').forEach(c=>{const k='fold_'+c.dataset.fold,h=c.querySelector('.ch'),b=document.createElement('button');
   b.type='button';b.className='piega';b.textContent='⌄';b.setAttribute('aria-label','Apri o chiudi');h.appendChild(b);
   const metti=aperta=>{c.classList.toggle('chiusa',!aperta);b.setAttribute('aria-expanded',aperta)};metti(store.get(k)==='1');
-  h.addEventListener('click',e=>{if(e.target.closest('a,.ib,.btn'))return;const apri=c.classList.contains('chiusa');metti(apri);store.set(k,apri?'1':'0')})});
+  h.addEventListener('click',e=>{if(DESK.matches||e.target.closest('a,.ib,.btn'))return;const apri=c.classList.contains('chiusa');metti(apri);store.set(k,apri?'1':'0')})});
 
 /* ---------- "L'HAI SVOLTA?" ---------- */
 function rispondi(id,r,fonte){if(navigator.vibrate)navigator.vibrate(15);
