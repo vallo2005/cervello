@@ -29,112 +29,29 @@ code{background:var(--code);padding:1px 6px;border-radius:6px;font-size:15px}
 <section>
 <h2>Cosa fare</h2>
 <ol>
-<li><b>La chiave.</b> In Apps Script → Impostazioni progetto → Proprietà script deve esserci <code>MUSE_KEY</code>: una stringa lunga e casuale, diversa da tutte le altre. Se l'hai già messa, passa al punto 2.</li>
 <li><b>Apri Muse su WhatsApp</b> e incolla tutto il blocco "Da incollare in Muse" qui sotto.</li>
-<li><b>Dai la chiave solo nel Secure Credentials Store</b> quando Muse te la chiede. Mai scriverla in chat.</li>
+<li><b>Nella schermata di collegamento "Cervello"</b> incolla la tua <code>MUSE_KEY</code> nel campo <b>API key</b>. Solo lì, mai scritta in chat.</li>
 <li><b>Prova:</b> scrivi "cosa ho domani?". In Cervello → Impostazioni → Dati e collegamenti, la voce Muse mostra l'ora dell'ultima chiamata.</li>
 </ol>
+<p class="mut">La chiave è quella che hai messo in Apps Script → Impostazioni progetto → Proprietà script, alla voce <code>MUSE_KEY</code>.</p>
+</section>
+
+<section>
+<h2>Indirizzo per Muse</h2>
+<pre>https://cervello-muse.valeriopi05.workers.dev</pre>
+<p class="mut">Descrizione dell'API: <a href="https://cervello-muse.valeriopi05.workers.dev/openapi.json" target="_blank" rel="noopener">https://cervello-muse.valeriopi05.workers.dev/openapi.json</a></p>
 </section>
 
 <section>
 <h2>Da incollare in Muse</h2>
-<pre id="blocco">Crea un connettore personalizzato chiamato Cervello usando questa API. La chiave va nel campo k del corpo JSON: te la do io nel Secure Credentials Store, non scriverla in chat.
+<pre id="blocco">Crea un connettore personalizzato chiamato Cervello usando questa API.
+Indirizzo base: https://cervello-muse.valeriopi05.workers.dev
+Descrizione OpenAPI: https://cervello-muse.valeriopi05.workers.dev/openapi.json
+Autenticazione: API key come "Authorization: Bearer &lt;chiave&gt;". La chiave la inserisco io nel campo API key della schermata di collegamento: non chiedermela e non scriverla in chat.
+Prova di collegamento: GET https://cervello-muse.valeriopi05.workers.dev/health
+Rispondimi in italiano usando il campo dati.testo. Se ok è false, riferiscimi il messaggio "e"; se elenca più opzioni, chiedimi quale intendo.
 
-Chiave (solo nel Secure Credentials Store): INCOLLA QUI LA TUA MUSE_KEY
-
-openapi: 3.0.3
-info:
-  title: Cervello
-  version: "1.0"
-  description: >
-    Assistente personale: agenda, scadenze, reminder, lista della spesa, piano degli studi,
-    allenamenti, salute e soldi (sola lettura). Un solo endpoint: l'operazione si sceglie con il campo "azione".
-    IMPORTANTE: il server risponde alla POST con un redirect 302: seguilo con una GET per leggere il JSON.
-    Rispondi all'utente in italiano usando il campo dati.testo. Se ok è false, riferisci il messaggio "e";
-    se elenca più opzioni, chiedi all'utente quale intende. Limite: 60 chiamate l'ora.
-    Non ripetere una scrittura se non sai se è andata a buon fine: prima rileggi.
-servers:
-  - url: https://script.google.com/macros/s/AKfycbwvPNaTZ6P-V83P4-_UaMsSNh8fTQx5VsG5LMuWYbEHWN1AMWAJ5MfjGtv3lZWmsVjknA
-paths:
-  /exec:
-    post:
-      operationId: cervello
-      summary: Esegue un'azione su Cervello
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [fn, k, azione]
-              properties:
-                fn: { type: string, enum: [muse], description: "Sempre muse" }
-                k: { type: string, description: "MUSE_KEY, presa dal Secure Credentials Store" }
-                azione:
-                  type: string
-                  enum: [agenda, prossimi, scadenze, reminder, spesa, pds, workout, salute, soldi,
-                         aggiungi_reminder, completa_reminder, aggiungi_spesa, spunta_spesa, pds_aggiungi, allenamento_fatto]
-                  description: |
-                    LETTURA
-                    agenda {giorno}: impegni, turni, quadro e calendario di un giorno. giorno = "oggi" (default), "domani" o "AAAA-MM-GG".
-                    prossimi {giorni}: agenda dei prossimi giorni (default 7, max 30).
-                    scadenze {}: esami con giorni mancanti, pagamenti, conto alla rovescia (Licenza, Yerevan), scadenze di servizio.
-                    reminder {}: reminder aperti, con id.
-                    spesa {}: articoli ancora da prendere.
-                    pds {}: Piano degli Studi, periodi svolti e totali per attività.
-                    workout {giorni}: allenamenti recenti (default 7).
-                    salute {giorni}: passi, sonno, battito (default 7).
-                    soldi {}: saldo, speso dall'ultimo stipendio, movimenti da classificare, ultimi movimenti.
-                    SCRITTURA
-                    aggiungi_reminder {testo, quando?}: quando = "domani 08:00", "AAAA-MM-GG HH:mm", "21:00"; se manca è oggi.
-                    completa_reminder {id} oppure {testo}.
-                    aggiungi_spesa {articoli: ["latte","uova"]}.
-                    spunta_spesa {articolo}.
-                    pds_aggiungi {attivita, periodi}: aggiunge periodi svolti (intero 1-20), es. "SIMAP più 2".
-                    allenamento_fatto {tipo, data?, distanza?, tempo?}: tipo = palestra, corsa, nuoto, basket...; data = "oggi" (default), "ieri" o "AAAA-MM-GG"; distanza in km (o "800 m"); tempo "mm:ss" o minuti.
-                args:
-                  type: object
-                  description: Parametri dell'azione scelta; {} se non ne ha.
-                  properties:
-                    giorno: { type: string }
-                    giorni: { type: integer }
-                    testo: { type: string }
-                    quando: { type: string }
-                    id: { type: string }
-                    articoli: { type: array, items: { type: string } }
-                    articolo: { type: string }
-                    attivita: { type: string }
-                    periodi: { type: integer }
-                    tipo: { type: string }
-                    data: { type: string }
-                    distanza: { type: string }
-                    tempo: { type: string }
-            examples:
-              agenda: { value: { fn: muse, k: "INCOLLA QUI LA TUA MUSE_KEY", azione: agenda, args: { giorno: domani } } }
-              spesa: { value: { fn: muse, k: "INCOLLA QUI LA TUA MUSE_KEY", azione: aggiungi_spesa, args: { articoli: [latte, uova] } } }
-              pds: { value: { fn: muse, k: "INCOLLA QUI LA TUA MUSE_KEY", azione: pds_aggiungi, args: { attivita: SIMAP, periodi: 2 } } }
-              palestra: { value: { fn: muse, k: "INCOLLA QUI LA TUA MUSE_KEY", azione: allenamento_fatto, args: { tipo: palestra } } }
-      responses:
-        "200":
-          description: Sempre HTTP 200; l'esito è nel campo ok.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  ok: { type: boolean }
-                  dati:
-                    type: object
-                    properties:
-                      testo: { type: string, description: "Risposta già pronta in italiano" }
-                    additionalProperties: true
-                  e: { type: string, description: "Messaggio di errore in italiano" }
-              examples:
-                agenda: { value: { ok: true, dati: { testo: "Agenda di domani (sab 12/12):\n07:30 Guardia", data: "2026-12-12", voci: [ { ora: "07:30", titolo: "Guardia", fonte: turno } ] } } }
-                spesa: { value: { ok: true, dati: { testo: "Aggiunto alla spesa: latte, uova.", aggiunti: [latte, uova], gia_presenti: [] } } }
-                pds: { value: { ok: true, dati: { testo: "SIMAP: +2, ora 8 su 14.", attivita: SIMAP, svolti: 8, totale: 14 } } }
-                soldi: { value: { ok: true, dati: { testo: "Saldo: 1000,00 €\nSpeso dall'ultimo stipendio: 200,00 €", saldo: 1000, speso: 200, speso_dal: "2026-11-23", da_classificare: 0, ultimi_movimenti: [ { data: "2026-12-10", importo: -12.5, esercente: Bar, categoria: Svago } ] } } }
-                ambiguo: { value: { ok: false, e: "\"addestramento\" è ambiguo per Piano degli Studi. Quale intendi? Addestramento formale · Addestramento marinaresco" } }</pre>
+{"openapi":"3.0.3","info":{"title":"Cervello","version":"1.1","description":"Assistente personale: agenda, scadenze, reminder, spesa, studio, allenamenti, salute e soldi (sola lettura). Rispondi in italiano usando dati.testo. Se ok è false riferisci \"e\"; se elenca più opzioni chiedi quale. Non ripetere una scrittura se non sai se è riuscita: prima rileggi."},"servers":[{"url":"https://cervello-muse.valeriopi05.workers.dev"}],"components":{"securitySchemes":{"bearerAuth":{"type":"http","scheme":"bearer"}}},"security":[{"bearerAuth":[]}],"paths":{"/health":{"get":{"operationId":"health","summary":"Controlla che la chiave sia valida","responses":{"200":{"description":"{\"ok\":true,\"service\":\"Cervello\"}"},"401":{"description":"Chiave non valida"}}}},"/agenda":{"post":{"operationId":"agenda","summary":"Impegni, turni, quadro e calendario di un giorno.","requestBody":{"required":false,"content":{"application/json":{"schema":{"type":"object","properties":{"giorno":{"type":"string","description":"oggi (default), domani o AAAA-MM-GG"}}}}}},"responses":{"200":{"description":"Esito. In dati.testo c'è la risposta già pronta in italiano.","content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean"},"dati":{"type":"object","properties":{"testo":{"type":"string"}},"additionalProperties":true},"e":{"type":"string","description":"Errore in italiano"}}}}}},"400":{"description":"Richiesta non valida o ambigua: leggi \"e\""},"401":{"description":"Chiave non valida"},"429":{"description":"Limite di 60 chiamate l'ora"}}}},"/prossimi":{"post":{"operationId":"prossimi","summary":"Agenda dei prossimi giorni.","requestBody":{"required":false,"content":{"application/json":{"schema":{"type":"object","properties":{"giorni":{"type":"integer","description":"default 7, massimo 30"}}}}}},"responses":{"200":{"description":"Esito. In dati.testo c'è la risposta già pronta in italiano.","content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean"},"dati":{"type":"object","properties":{"testo":{"type":"string"}},"additionalProperties":true},"e":{"type":"string","description":"Errore in italiano"}}}}}},"400":{"description":"Richiesta non valida o ambigua: leggi \"e\""},"401":{"description":"Chiave non valida"},"429":{"description":"Limite di 60 chiamate l'ora"}}}},"/scadenze":{"post":{"operationId":"scadenze","summary":"Esami con giorni mancanti, pagamenti, conto alla rovescia (Licenza, Yerevan), scadenze di servizio.","requestBody":{"required":false,"content":{"application/json":{"schema":{"type":"object","properties":{}}}}},"responses":{"200":{"description":"Esito. In dati.testo c'è la risposta già pronta in italiano.","content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean"},"dati":{"type":"object","properties":{"testo":{"type":"string"}},"additionalProperties":true},"e":{"type":"string","description":"Errore in italiano"}}}}}},"400":{"description":"Richiesta non valida o ambigua: leggi \"e\""},"401":{"description":"Chiave non valida"},"429":{"description":"Limite di 60 chiamate l'ora"}}}},"/reminder":{"post":{"operationId":"reminder","summary":"Reminder aperti, con id.","requestBody":{"required":false,"content":{"application/json":{"schema":{"type":"object","properties":{}}}}},"responses":{"200":{"description":"Esito. In dati.testo c'è la risposta già pronta in italiano.","content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean"},"dati":{"type":"object","properties":{"testo":{"type":"string"}},"additionalProperties":true},"e":{"type":"string","description":"Errore in italiano"}}}}}},"400":{"description":"Richiesta non valida o ambigua: leggi \"e\""},"401":{"description":"Chiave non valida"},"429":{"description":"Limite di 60 chiamate l'ora"}}}},"/spesa":{"post":{"operationId":"spesa","summary":"Articoli della spesa ancora da prendere.","requestBody":{"required":false,"content":{"application/json":{"schema":{"type":"object","properties":{}}}}},"responses":{"200":{"description":"Esito. In dati.testo c'è la risposta già pronta in italiano.","content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean"},"dati":{"type":"object","properties":{"testo":{"type":"string"}},"additionalProperties":true},"e":{"type":"string","description":"Errore in italiano"}}}}}},"400":{"description":"Richiesta non valida o ambigua: leggi \"e\""},"401":{"description":"Chiave non valida"},"429":{"description":"Limite di 60 chiamate l'ora"}}}},"/pds":{"post":{"operationId":"pds","summary":"Piano degli Studi: periodi svolti e totali per attività.","requestBody":{"required":false,"content":{"application/json":{"schema":{"type":"object","properties":{}}}}},"responses":{"200":{"description":"Esito. In dati.testo c'è la risposta già pronta in italiano.","content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean"},"dati":{"type":"object","properties":{"testo":{"type":"string"}},"additionalProperties":true},"e":{"type":"string","description":"Errore in italiano"}}}}}},"400":{"description":"Richiesta non valida o ambigua: leggi \"e\""},"401":{"description":"Chiave non valida"},"429":{"description":"Limite di 60 chiamate l'ora"}}}},"/workout":{"post":{"operationId":"workout","summary":"Allenamenti recenti.","requestBody":{"required":false,"content":{"application/json":{"schema":{"type":"object","properties":{"giorni":{"type":"integer"}}}}}},"responses":{"200":{"description":"Esito. In dati.testo c'è la risposta già pronta in italiano.","content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean"},"dati":{"type":"object","properties":{"testo":{"type":"string"}},"additionalProperties":true},"e":{"type":"string","description":"Errore in italiano"}}}}}},"400":{"description":"Richiesta non valida o ambigua: leggi \"e\""},"401":{"description":"Chiave non valida"},"429":{"description":"Limite di 60 chiamate l'ora"}}}},"/salute":{"post":{"operationId":"salute","summary":"Passi, sonno e battito.","requestBody":{"required":false,"content":{"application/json":{"schema":{"type":"object","properties":{"giorni":{"type":"integer"}}}}}},"responses":{"200":{"description":"Esito. In dati.testo c'è la risposta già pronta in italiano.","content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean"},"dati":{"type":"object","properties":{"testo":{"type":"string"}},"additionalProperties":true},"e":{"type":"string","description":"Errore in italiano"}}}}}},"400":{"description":"Richiesta non valida o ambigua: leggi \"e\""},"401":{"description":"Chiave non valida"},"429":{"description":"Limite di 60 chiamate l'ora"}}}},"/soldi":{"post":{"operationId":"soldi","summary":"Sola lettura: saldo, speso dall'ultimo stipendio, movimenti da classificare, ultimi movimenti.","requestBody":{"required":false,"content":{"application/json":{"schema":{"type":"object","properties":{}}}}},"responses":{"200":{"description":"Esito. In dati.testo c'è la risposta già pronta in italiano.","content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean"},"dati":{"type":"object","properties":{"testo":{"type":"string"}},"additionalProperties":true},"e":{"type":"string","description":"Errore in italiano"}}}}}},"400":{"description":"Richiesta non valida o ambigua: leggi \"e\""},"401":{"description":"Chiave non valida"},"429":{"description":"Limite di 60 chiamate l'ora"}}}},"/aggiungi_reminder":{"post":{"operationId":"aggiungi_reminder","summary":"Aggiunge un reminder.","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"testo":{"type":"string"},"quando":{"type":"string","description":"es. \"domani 08:00\", \"AAAA-MM-GG HH:mm\", \"21:00\"; se manca è oggi"}},"required":["testo"]}}}},"responses":{"200":{"description":"Esito. In dati.testo c'è la risposta già pronta in italiano.","content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean"},"dati":{"type":"object","properties":{"testo":{"type":"string"}},"additionalProperties":true},"e":{"type":"string","description":"Errore in italiano"}}}}}},"400":{"description":"Richiesta non valida o ambigua: leggi \"e\""},"401":{"description":"Chiave non valida"},"429":{"description":"Limite di 60 chiamate l'ora"}}}},"/completa_reminder":{"post":{"operationId":"completa_reminder","summary":"Segna fatto un reminder, per id oppure per testo.","requestBody":{"required":false,"content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"string"},"testo":{"type":"string"}}}}}},"responses":{"200":{"description":"Esito. In dati.testo c'è la risposta già pronta in italiano.","content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean"},"dati":{"type":"object","properties":{"testo":{"type":"string"}},"additionalProperties":true},"e":{"type":"string","description":"Errore in italiano"}}}}}},"400":{"description":"Richiesta non valida o ambigua: leggi \"e\""},"401":{"description":"Chiave non valida"},"429":{"description":"Limite di 60 chiamate l'ora"}}}},"/aggiungi_spesa":{"post":{"operationId":"aggiungi_spesa","summary":"Aggiunge articoli alla lista della spesa.","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"articoli":{"type":"array","items":{"type":"string"}}},"required":["articoli"]}}}},"responses":{"200":{"description":"Esito. In dati.testo c'è la risposta già pronta in italiano.","content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean"},"dati":{"type":"object","properties":{"testo":{"type":"string"}},"additionalProperties":true},"e":{"type":"string","description":"Errore in italiano"}}}}}},"400":{"description":"Richiesta non valida o ambigua: leggi \"e\""},"401":{"description":"Chiave non valida"},"429":{"description":"Limite di 60 chiamate l'ora"}}}},"/spunta_spesa":{"post":{"operationId":"spunta_spesa","summary":"Segna preso un articolo della spesa.","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"articolo":{"type":"string"}},"required":["articolo"]}}}},"responses":{"200":{"description":"Esito. In dati.testo c'è la risposta già pronta in italiano.","content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean"},"dati":{"type":"object","properties":{"testo":{"type":"string"}},"additionalProperties":true},"e":{"type":"string","description":"Errore in italiano"}}}}}},"400":{"description":"Richiesta non valida o ambigua: leggi \"e\""},"401":{"description":"Chiave non valida"},"429":{"description":"Limite di 60 chiamate l'ora"}}}},"/pds_aggiungi":{"post":{"operationId":"pds_aggiungi","summary":"Aggiunge periodi svolti nel Piano degli Studi, es. \"SIMAP più 2\".","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"attivita":{"type":"string"},"periodi":{"type":"integer","minimum":1,"maximum":20}},"required":["attivita","periodi"]}}}},"responses":{"200":{"description":"Esito. In dati.testo c'è la risposta già pronta in italiano.","content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean"},"dati":{"type":"object","properties":{"testo":{"type":"string"}},"additionalProperties":true},"e":{"type":"string","description":"Errore in italiano"}}}}}},"400":{"description":"Richiesta non valida o ambigua: leggi \"e\""},"401":{"description":"Chiave non valida"},"429":{"description":"Limite di 60 chiamate l'ora"}}}},"/allenamento_fatto":{"post":{"operationId":"allenamento_fatto","summary":"Segna un allenamento fatto.","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"tipo":{"type":"string","description":"palestra, corsa, nuoto, basket..."},"data":{"type":"string","description":"oggi (default), ieri o AAAA-MM-GG"},"distanza":{"type":"string","description":"km, oppure \"800 m\""},"tempo":{"type":"string","description":"mm:ss oppure minuti"}},"required":["tipo"]}}}},"responses":{"200":{"description":"Esito. In dati.testo c'è la risposta già pronta in italiano.","content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean"},"dati":{"type":"object","properties":{"testo":{"type":"string"}},"additionalProperties":true},"e":{"type":"string","description":"Errore in italiano"}}}}}},"400":{"description":"Richiesta non valida o ambigua: leggi \"e\""},"401":{"description":"Chiave non valida"},"429":{"description":"Limite di 60 chiamate l'ora"}}}}}}</pre>
 <button type="button" id="copia">Copia tutto</button>
 </section>
 
