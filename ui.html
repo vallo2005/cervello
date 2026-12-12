@@ -1282,7 +1282,8 @@ function azioniOggi(){const oggi=D.oggi,hm=oraOra(),g=String(gsett(oggi)),A=D.az
     if(a.id==='quadro'){if(String(a.giorni).includes(g)&&hm>=(hhmm(a.ora)||'19:00')&&!(D.quadroDomani||[]).length)
       out.push({id:a.id,ico:'📋',titolo:'Il quadro di domani è uscito? Aggiornalo',sotto:'poi scrivi a Claude «leggi quadro»',link,apri:'Apri Quadro'});return}
     if(a.id==='mensa'){const I=imp();if(I.mensa_pausa==='si'||!String(a.giorni||'1234567').includes(g)||hm<(hhmm(a.ora)||'17:00'))return;
-      const n=Number(I.mensa_anticipo)||4,p=new Date(piuGiorni(oggi,n)+'T12:00');
+      const n=Number(I.mensa_anticipo)||4,pasto=piuGiorni(oggi,n),p=new Date(pasto+'T12:00');
+      if((D.calendario||[]).some(c=>/licenza/i.test(c.evento)&&c.dal&&String(c.dal)<=pasto&&(!c.al||pasto<=String(c.al))))return;
       out.push({id:a.id,ico:'🍽️',titolo:`Vota la mensa per ${GG[p.getDay()].toLowerCase()} ${p.getDate()}/${p.getMonth()+1}`,sotto:`almeno ${n} giorni prima`,link,apri:'Apri',tardi:hm>='21:00'});return}
     if(da||!String(a.giorni).includes(g))return;
     const o=hhmm(a.ora);
