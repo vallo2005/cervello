@@ -1059,7 +1059,7 @@ function fx(cv){
 
 
 /* ---------- impostazioni: aspetto (vengono dal foglio, qui ne tengo una copia per l'avvio) ---------- */
-const IMP_BASE={tema:store.get('tema')||'auto',testo:'normale',hero:'si',ora_briefing:'06:45',ora_sera:'21:00',n_impegni:'si',n_svolto:'si',n_reminder:'si',n_trading:'si',n_quadro:'si',n_muse:'si',muse_scrive:'si',muse_blocca:'no',ob_passi:'10000',n_azioni:'si',mensa_anticipo:'4',mensa_pausa:'no',mail_filtri:'marina.difesa.it, difesa.it, accademia, kydoimos',ob_sonno:'7',ob_allen:'5',ob_studio:'120',pomo_studio:'25',pomo_pausa:'5'};
+const IMP_BASE={tema:store.get('tema')||'auto',testo:'normale',hero:'si',ora_briefing:'06:45',ora_sera:'21:00',n_impegni:'si',n_svolto:'si',n_reminder:'si',n_trading:'si',n_quadro:'si',n_muse:'si',muse_scrive:'si',muse_blocca:'no',ob_passi:'10000',n_azioni:'si',mensa_anticipo:'4',mensa_pausa:'no',mail_filtri:'marina.difesa.it, difesa.it, unipi.it, accademia, kydoimos',mail_ignora:'yazio',ob_sonno:'7',ob_allen:'5',ob_studio:'120',pomo_studio:'25',pomo_pausa:'5'};
 let IMP_LOC={};try{IMP_LOC=JSON.parse(store.get('cervello_imp')||'{}')||{}}catch(e){}
 const imp=()=>Object.assign({},IMP_BASE,IMP_LOC,(D&&D.impostazioni)||{});
 const DESK=matchMedia('(min-width:1024px)');
@@ -1278,7 +1278,7 @@ function renderSett(){let h='';const sc=scadOrd();
 /* azioni di oggi: mail importanti, voci fisse (mensa, quadro) e quelle create in Impostazioni */
 function azioniOggi(){const oggi=D.oggi,hm=oraOra(),g=String(gsett(oggi)),A=D.azioni||[],fatta=id=>A.some(a=>a.id===id&&a.fatto_il===oggi),out=[];
   (D.mail||[]).filter(m=>!fatta('mail_'+m.id)).slice(0,3).forEach(m=>out.push({id:'mail_'+m.id,mail:1,ico:'📧',titolo:m.da,sotto:m.oggetto,link:'https://mail.google.com/mail/u/0/#inbox/'+encodeURIComponent(m.id),apri:'Apri'}));
-  A.filter(a=>a.tipo!=='mail'&&a.fatto_il!==oggi).forEach(a=>{const da=!String(a.giorni),link=/^https?:\/\//i.test(a.link)?a.link:'';
+  A.filter(a=>a.tipo!=='mail'&&a.tipo!=='avviso'&&a.fatto_il!==oggi).forEach(a=>{const da=!String(a.giorni),link=/^https?:\/\//i.test(a.link)?a.link:'';
     if(a.id==='quadro'){if(String(a.giorni).includes(g)&&hm>=(hhmm(a.ora)||'19:00')&&!(D.quadroDomani||[]).length)
       out.push({id:a.id,ico:'📋',titolo:'Il quadro di domani è uscito? Aggiornalo',sotto:'poi scrivi a Claude «leggi quadro»',link,apri:'Apri Quadro'});return}
     if(a.id==='mensa'){const I=imp();if(I.mensa_pausa==='si'||!String(a.giorni||'1234567').includes(g)||hm<(hhmm(a.ora)||'17:00'))return;
@@ -1304,14 +1304,15 @@ function renderEvid(){const sel=listaEvid(),ids=listeOrd().map(l=>l.id);
   if(document.activeElement!==$('evidSel'))$('evidSel').innerHTML=listeOrd().map(l=>`<option value="${esc(l.id)}" ${l.id===sel?'selected':''}>${esc(l.nome)}</option>`).join('');
   $('evid').innerHTML=(L.length?L.slice(0,8).map(x=>`<div class="row"><button type="button" class="chk" ${x.b} aria-label="Fatto: ${esc(x.t)}">${ic('check')}</button><div class="t"><b>${esc(x.t)}</b></div></div>`).join(''):empty('Niente in questa lista.'))+(L.length>8?`<button type="button" class="mini" data-go="fare">Altre ${L.length-8} →</button>`:'')}
 const GIORNI_BREVI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
-function renderAzioniImp(){const A=(D.azioni||[]).filter(a=>a.tipo!=='mail'),el=$('setAzioni');if(el.contains(document.activeElement)&&document.activeElement.matches('input'))return;
+function renderAzioniImp(){const A=(D.azioni||[]).filter(a=>a.tipo!=='mail'&&a.tipo!=='avviso'),el=$('setAzioni');if(el.contains(document.activeElement)&&document.activeElement.matches('input'))return;
   const I=imp(),g=a=>String(a.giorni).length===7?'ogni giorno':[...String(a.giorni)].map(n=>GIORNI_BREVI[n-1]).filter(Boolean).join(' ')||'giorni da impostare';
   el.innerHTML=A.map(a=>`<div class="opt"><span>${esc(a.nome)}<small>${esc(g(a))}${hhmm(a.ora)?' · '+(a.tipo==='fissa'?'dalle ':'entro le ')+hhmm(a.ora):''} · push ${a.push==='si'?'sì':'no'}</small></span><button type="button" class="btn ghost" data-edit="Azioni:${esc(a.id)}">Modifica</button></div>`).join('')
     +'<button type="button" class="mini" data-form="Azioni">+ Nuova azione ricorrente</button>'
     +`<div class="opt"><span>Mensa: giorni di anticipo<small>il pasto che si vota oggi</small></span><input type="number" data-imp="mensa_anticipo" value="${esc(I.mensa_anticipo||'4')}" min="1" max="14" step="1" inputmode="numeric" aria-label="Giorni di anticipo della mensa"></div>`
     +`<div class="opt"><span>Pausa mensa<small>niente riga né notifiche; si accende da sola in licenza</small></span><button type="button" class="sw" role="switch" aria-checked="${I.mensa_pausa==='si'}" aria-label="Pausa mensa" data-set="mensa_pausa:${I.mensa_pausa==='si'?'no':'si'}"></button></div>`
     +`<div class="opt"><span>Notifiche delle azioni<small>un’ora prima della scadenza, se non è fatta</small></span><button type="button" class="sw" role="switch" aria-checked="${I.n_azioni!=='no'}" aria-label="Notifiche delle azioni" data-set="n_azioni:${I.n_azioni!=='no'?'no':'si'}"></button></div>`
-    +`<div class="lbl">Mail importanti: mittenti o parole (separati da virgola)</div><input class="largo" type="text" data-imp="mail_filtri" value="${esc(I.mail_filtri||'')}" aria-label="Mittenti delle mail importanti">`}
+    +`<div class="lbl">Mail importanti: mittenti o parole (separati da virgola)</div><input class="largo" type="text" data-imp="mail_filtri" value="${esc(I.mail_filtri||'')}" aria-label="Mittenti delle mail importanti">`
+    +`<div class="lbl">Mittenti da ignorare (nome, indirizzo o dominio, separati da virgola)</div><input class="largo" type="text" data-imp="mail_ignora" value="${esc(I.mail_ignora||'')}" aria-label="Mittenti da ignorare">`}
 
 /* ---------- render ---------- */
 function weekStrip(el,cells){el.innerHTML=cells.map(c=>`<div class="wd ${c.cls||''} ${c.rt?'rt':''}" title="${esc(c.tt||c.rt||'')}"><small>${c.rt?esc(c.rt.split(' ')[0])+' ':''}${c.g}</small><b>${c.n}</b><i>${(c.dots||[]).map(d=>`<span class="${d}"></span>`).join('')}</i></div>`).join('')}
@@ -1327,6 +1328,8 @@ function render(){if(D.impostazioni){IMP_LOC=D.impostazioni;store.set('cervello_
   const hm=oraOra(),nx=ag.find(a=>a.o&&a.o>hm),ex=D.esami.find(e=>e.giorni>=0);
   {const S=D.soldi||{},k=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
    $('soldiHome').innerHTML=S.saldo==null&&S.speso==null?empty(S.errore?'Finanze non raggiungibile.':'I dati di Finanze arrivano al prossimo aggiornamento.'):`<button type="button" class="soldih" data-go="fin">${k(S.saldo==null?'—':euro(S.saldo),'saldo')}${k(S.speso==null?'—':euro(S.speso),S.speso_dal?'speso dal '+dmy(S.speso_dal):'speso nel mese')}<i>💶 →</i></button>`}
+   const AV=(D.avvisiSoldi||[]).filter(x=>!(D.azioni||[]).some(a=>a.id==='avv_'+x.id)).slice(0,2);
+   $('soldiHome').insertAdjacentHTML('afterbegin',AV.map(x=>`<div class="az"><span class="ico">⚠️</span><div class="t"><b>${esc(x.oggetto)}</b></div><a class="btn ghost" href="https://mail.google.com/mail/u/0/#inbox/${encodeURIComponent(x.id)}" target="_blank" rel="noopener">Apri</a><button type="button" class="chk" data-avviso="${esc(x.id)}" aria-label="Visto: ${esc(x.oggetto)}">${ic('check')}</button></div>`).join(''));
   renderSoldi();
   const rtOggi=(D.routine||{})[now.getDay()||7];
   $('tagsOggi').innerHTML=(rtOggi?`<span class="tag">${esc(rtOggi)}</span>`:'')+(nx?`<span class="tag solid">${ic('clock')} ${esc(nx.o)} · ${esc(nx.t)}</span>`:'')+(D.pagamenti.length?`<span class="tag warn">${ic('wallet')} ${D.pagamenti.length} da pagare</span>`:'')+(ex?`<span class="tag">${ic('grad')} ${esc(ex.materia)} tra ${ex.giorni} gg</span>`:'');
@@ -1734,6 +1737,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
     modifica('salva:Spesa:'+o.id,{k:'salva',fn:'salvaV2',args:['Spesa',{id:o.id,cosa:o.cosa,preso:o.preso==='si'?'':'si'}]})}
   else if(d.spesadel)togli('Spesa',d.spesadel);
   else if(d.fattoggi)fattoOggi(d.fattoggi);
+  else if(d.avviso)salvaRigaQ('Azioni',{id:'avv_'+d.avviso,tipo:'avviso',fatto_il:D.oggi});
   else if(d.giorno){GIORNO=d.giorno===D.oggi?null:d.giorno;renderAgenda();renderSett()}
   else if('oggi' in d){GIORNO=null;renderAgenda();renderSett()}
   else if(d.lista){store.set('lista',d.lista);renderPromemoria()}
