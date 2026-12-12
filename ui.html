@@ -1059,7 +1059,7 @@ function fx(cv){
 
 
 /* ---------- impostazioni: aspetto (vengono dal foglio, qui ne tengo una copia per l'avvio) ---------- */
-const IMP_BASE={tema:store.get('tema')||'auto',testo:'normale',hero:'si',ora_briefing:'06:45',ora_sera:'21:00',n_impegni:'si',n_svolto:'si',n_reminder:'si',n_trading:'si',n_quadro:'si',n_muse:'si',muse_scrive:'si',muse_blocca:'no',ob_passi:'10000',n_azioni:'si',mail_filtri:'marina.difesa.it, difesa.it, accademia, kydoimos',ob_sonno:'7',ob_allen:'5',ob_studio:'120',pomo_studio:'25',pomo_pausa:'5'};
+const IMP_BASE={tema:store.get('tema')||'auto',testo:'normale',hero:'si',ora_briefing:'06:45',ora_sera:'21:00',n_impegni:'si',n_svolto:'si',n_reminder:'si',n_trading:'si',n_quadro:'si',n_muse:'si',muse_scrive:'si',muse_blocca:'no',ob_passi:'10000',n_azioni:'si',mensa_anticipo:'4',mensa_pausa:'no',mail_filtri:'marina.difesa.it, difesa.it, accademia, kydoimos',ob_sonno:'7',ob_allen:'5',ob_studio:'120',pomo_studio:'25',pomo_pausa:'5'};
 let IMP_LOC={};try{IMP_LOC=JSON.parse(store.get('cervello_imp')||'{}')||{}}catch(e){}
 const imp=()=>Object.assign({},IMP_BASE,IMP_LOC,(D&&D.impostazioni)||{});
 const DESK=matchMedia('(min-width:1024px)');
@@ -1281,12 +1281,15 @@ function azioniOggi(){const oggi=D.oggi,hm=oraOra(),g=String(gsett(oggi)),A=D.az
   A.filter(a=>a.tipo!=='mail'&&a.fatto_il!==oggi).forEach(a=>{const da=!String(a.giorni),link=/^https?:\/\//i.test(a.link)?a.link:'';
     if(a.id==='quadro'){if(String(a.giorni).includes(g)&&hm>=(hhmm(a.ora)||'19:00')&&!(D.quadroDomani||[]).length)
       out.push({id:a.id,ico:'📋',titolo:'Il quadro di domani è uscito? Aggiornalo',sotto:'poi scrivi a Claude «leggi quadro»',link,apri:'Apri Quadro'});return}
-    if(da&&a.id!=='mensa')return;if(!da&&!String(a.giorni).includes(g))return;
+    if(a.id==='mensa'){const I=imp();if(I.mensa_pausa==='si'||!String(a.giorni||'1234567').includes(g)||hm<(hhmm(a.ora)||'17:00'))return;
+      const n=Number(I.mensa_anticipo)||4,p=new Date(piuGiorni(oggi,n)+'T12:00');
+      out.push({id:a.id,ico:'🍽️',titolo:`Vota la mensa per ${GG[p.getDay()].toLowerCase()} ${p.getDate()}/${p.getMonth()+1}`,sotto:`almeno ${n} giorni prima`,link,apri:'Apri',tardi:hm>='21:00'});return}
+    if(da||!String(a.giorni).includes(g))return;
     const o=hhmm(a.ora);
-    out.push({id:a.id,ico:a.id==='mensa'?'🍽️':'📌',titolo:a.nome,sotto:da?'giorni e orario da impostare':o?(hm>o?'era entro le ':'entro le ')+o:'da fare oggi',link,apri:'Apri',imposta:da,tardi:o&&hm>o})});
+    out.push({id:a.id,ico:'📌',titolo:a.nome,sotto:o?(hm>o?'era entro le ':'entro le ')+o:'da fare oggi',link,apri:'Apri',tardi:o&&hm>o})});
   return out}
 function renderNond(){if(!D)return;const L=azioniOggi();$('nondN').textContent=L.length;$('nondN').hidden=!L.length;
-  $('nond').innerHTML=L.length?L.map(a=>`<div class="az ${a.tardi?'tardi':''}"><span class="ico">${a.ico}</span><div class="t"><b>${esc(a.titolo)}</b><span>${esc(a.sotto)}${a.imposta?' · <button type="button" class="lnk" data-go="set">Imposta</button>':''}</span></div>${a.link?`<a class="btn ghost" href="${esc(a.link)}" target="_blank" rel="noopener">${a.apri}</a>`:''}<button type="button" class="chk" data-fattoggi="${esc(a.id)}" aria-label="Fatto oggi: ${esc(a.titolo)}" title="Fatto oggi">${ic('check')}</button></div>`).join(''):empty('Tutto fatto ✅')}
+  $('nond').innerHTML=L.length?L.map(a=>`<div class="az ${a.tardi?'tardi':''}"><span class="ico">${a.ico}</span><div class="t"><b>${esc(a.titolo)}</b><span>${esc(a.sotto)}</span></div>${a.link?`<a class="btn ghost" href="${esc(a.link)}" target="_blank" rel="noopener">${a.apri}</a>`:''}<button type="button" class="chk" data-fattoggi="${esc(a.id)}" aria-label="Fatto oggi: ${esc(a.titolo)}" title="Fatto oggi">${ic('check')}</button></div>`).join(''):empty('Tutto fatto ✅')}
 function fattoOggi(id){salvaRigaQ('Azioni',id.startsWith('mail_')?{id,tipo:'mail',fatto_il:D.oggi}:{id,fatto_il:D.oggi});toast('Fatto per oggi')}
 function listaUtile(){const P=(D.promemoria||[]).filter(x=>x.fatto!=='si'),n=id=>id==='spesa'?(D.spesa||[]).filter(x=>x.preso!=='si').length:P.filter(x=>x.lista===id).length;
   const lic=(D.smarco||[]).find(x=>/licenza/i.test(x.nome)),mancano=lic?giorniDa(lic.data):99,R=D.routine||{};
@@ -1302,8 +1305,10 @@ function renderEvid(){const sel=listaEvid(),ids=listeOrd().map(l=>l.id);
 const GIORNI_BREVI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
 function renderAzioniImp(){const A=(D.azioni||[]).filter(a=>a.tipo!=='mail'),el=$('setAzioni');if(el.contains(document.activeElement)&&document.activeElement.matches('input'))return;
   const I=imp(),g=a=>String(a.giorni).length===7?'ogni giorno':[...String(a.giorni)].map(n=>GIORNI_BREVI[n-1]).filter(Boolean).join(' ')||'giorni da impostare';
-  el.innerHTML=A.map(a=>`<div class="opt"><span>${esc(a.nome)}<small>${esc(g(a))}${hhmm(a.ora)?' · '+(a.id==='quadro'?'dalle ':'entro le ')+hhmm(a.ora):''} · push ${a.push==='si'?'sì':'no'}</small></span><button type="button" class="btn ghost" data-edit="Azioni:${esc(a.id)}">Modifica</button></div>`).join('')
+  el.innerHTML=A.map(a=>`<div class="opt"><span>${esc(a.nome)}<small>${esc(g(a))}${hhmm(a.ora)?' · '+(a.tipo==='fissa'?'dalle ':'entro le ')+hhmm(a.ora):''} · push ${a.push==='si'?'sì':'no'}</small></span><button type="button" class="btn ghost" data-edit="Azioni:${esc(a.id)}">Modifica</button></div>`).join('')
     +'<button type="button" class="mini" data-form="Azioni">+ Nuova azione ricorrente</button>'
+    +`<div class="opt"><span>Mensa: giorni di anticipo<small>il pasto che si vota oggi</small></span><input type="number" data-imp="mensa_anticipo" value="${esc(I.mensa_anticipo||'4')}" min="1" max="14" step="1" inputmode="numeric" aria-label="Giorni di anticipo della mensa"></div>`
+    +`<div class="opt"><span>Pausa mensa<small>niente riga né notifiche; si accende da sola in licenza</small></span><button type="button" class="sw" role="switch" aria-checked="${I.mensa_pausa==='si'}" aria-label="Pausa mensa" data-set="mensa_pausa:${I.mensa_pausa==='si'?'no':'si'}"></button></div>`
     +`<div class="opt"><span>Notifiche delle azioni<small>un’ora prima della scadenza, se non è fatta</small></span><button type="button" class="sw" role="switch" aria-checked="${I.n_azioni!=='no'}" aria-label="Notifiche delle azioni" data-set="n_azioni:${I.n_azioni!=='no'?'no':'si'}"></button></div>`
     +`<div class="lbl">Mail importanti: mittenti o parole (separati da virgola)</div><input class="largo" type="text" data-imp="mail_filtri" value="${esc(I.mail_filtri||'')}" aria-label="Mittenti delle mail importanti">`}
 
@@ -1424,7 +1429,7 @@ const FORMS={
   Servizio:{t:'BO, rapporto o statino',f:[['titolo','Cosa'],['tipo','Tipo',['BO','Rapporto','Statino','Altro']],['scadenza','Scadenza','date'],['note','Note']]},
   Calendario:{t:'Evento dell’anno',f:[['evento','Evento'],['dal','Dal','date'],['al','Al','date'],['note','Note']]},
   PdS:{t:'Attività del PdS',f:[['attivita','Attività'],['categoria','Categoria','cat'],['periodi_tot','Periodi previsti','number'],['svolti','Periodi svolti','number']]},
-  Azioni:{t:'Nuova azione ricorrente',f:[['nome','Cosa (es. pagare la retta)'],['link','Link (facoltativo)'],['giorni','Giorni','giorni'],['ora','Entro le (facoltativo)','time'],['push',"Notifica un’ora prima",[['si','Sì'],['no','No']]]]},
+  Azioni:{t:'Nuova azione ricorrente',f:[['nome','Cosa (es. pagare la retta)'],['link','Link (facoltativo)'],['giorni','Giorni','giorni'],['ora','Orario (scadenza; per mensa e Quadro: da quando compare)','time'],['push',"Notifica un’ora prima",[['si','Sì'],['no','No']]]]},
   AllenPiano:{t:'Allenamento fisso',f:[['giorno','Giorno',[['1','Lunedì'],['2','Martedì'],['3','Mercoledì'],['4','Giovedì'],['5','Venerdì'],['6','Sabato'],['7','Domenica']]],['attivita','Attività (Palestra, Corsa 5 km…)'],['ora','Ora','time']]}
 };
 const LISTA={Studio:'studio',Giustifiche:'giustifiche',Spesa:'spesa',Impegni:'impegni',Reminder:'reminder',Promemoria:'promemoria',Scadenze:'scadenze',Liste:'liste',Azioni:'azioni',Esami:'esami',Turni:'turni',Servizio:'servizio',Calendario:'calendario',AllenPiano:'allenPiano',PdS:'pds',Pagamenti:'pagamentiFissi'};
