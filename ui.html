@@ -1059,7 +1059,7 @@ function fx(cv){
 
 
 /* ---------- impostazioni: aspetto (vengono dal foglio, qui ne tengo una copia per l'avvio) ---------- */
-const IMP_BASE={tema:store.get('tema')||'auto',testo:'normale',hero:'si',ora_briefing:'06:45',ora_sera:'21:00',n_impegni:'si',n_svolto:'si',n_reminder:'si',n_trading:'si',n_quadro:'si',n_muse:'si',muse_scrive:'si',muse_blocca:'no',ob_passi:'10000',n_azioni:'si',mensa_anticipo:'4',mensa_pausa:'no',mail_filtri:'marina.difesa.it, difesa.it, unipi.it, accademia, kydoimos',mail_ignora:'yazio',ob_sonno:'7',ob_allen:'5',ob_studio:'120',pomo_studio:'25',pomo_pausa:'5'};
+const IMP_BASE={tema:store.get('tema')||'auto',testo:'normale',hero:'si',ora_briefing:'06:45',ora_sera:'21:00',n_impegni:'si',n_svolto:'si',n_reminder:'si',n_trading:'si',n_quadro:'si',n_muse:'si',muse_scrive:'si',muse_blocca:'no',ob_passi:'10000',n_azioni:'si',n_franchigia:'si',fr_push_min:'45',fr_chiusura_ore:'12',mensa_anticipo:'4',mensa_pausa:'no',mail_filtri:'marina.difesa.it, difesa.it, unipi.it, accademia, kydoimos',mail_ignora:'yazio',ob_sonno:'7',ob_allen:'5',ob_studio:'120',pomo_studio:'25',pomo_pausa:'5'};
 let IMP_LOC={};try{IMP_LOC=JSON.parse(store.get('cervello_imp')||'{}')||{}}catch(e){}
 const imp=()=>Object.assign({},IMP_BASE,IMP_LOC,(D&&D.impostazioni)||{});
 const DESK=matchMedia('(min-width:1024px)');
@@ -1248,12 +1248,25 @@ function vociDel(data){const v=[];
 function fineDi(v){if(v.fine&&v.fine>v.o)return v.fine;const m=(D.mappaQuadro||[]).find(x=>norma(x.attivita)===norma(v.t)),min=Math.min(23*60+59,Number(v.o.slice(0,2))*60+Number(v.o.slice(3))+(Number(m&&m.durata_min)||60));
   return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0')}
 const oraOra=()=>new Date().toTimeString().slice(0,5);
+/* franchigia: giorni veri dal Quadro (D.franchigie); la routine fissa solo se non c'è ancora nessun dato */
+function etichetta(d){const F=D.franchigie||[];
+  if(!F.length){const r=String((D.routine||{})[gsett(d)]||'');return{l:r,c:r.replace(/^[^\p{L}]+/u,''),s:false}}
+  const f=F.find(x=>x.data===d);if(!f||f.scelta==='NN')return{l:'',c:'',s:false};
+  if(f.scelta==='WE')return{l:'🏖️ Weekend',c:'Weekend',s:false};
+  if(!f.scelta)return f.aperta==='si'?{l:'🚪 Scegli franchigia',c:'Scegli',s:true}:{l:'',c:'',s:false};
+  return{l:'🚪 Franchigia '+f.scelta,c:'Fr. '+f.scelta,s:false}}
+function franchigiaInCorso(){const t=Date.now();
+  for(const f of D.franchigie||[]){if(!f.scelta||f.scelta==='NN'||!f.uscita||!f.rientro_data||!f.rientro_ora)continue;
+    const a=new Date(f.data+'T'+f.uscita).getTime(),b=new Date(f.rientro_data+'T'+f.rientro_ora).getTime();if(t>=a&&t<b)return{f,min:Math.ceil((b-t)/60000)}}return null}
+const tra_=m=>m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+'m';
 function renderProssima(){if(!D)return;const n=new Date(),hm=oraOra();
   $('dataTxt').textContent=n.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
   const V=vociDel(iso(n)),T=V.filter(x=>x.o),corso=T.filter(x=>x.o<=hm&&hm<fineDi(x)).pop(),p=T.find(x=>x.o>hm),senza=V.find(x=>!x.o);
   const nome=x=>x.t.split(' @ ')[0],luogo=x=>x.t.split(' @ ')[1],min=o=>Number(o.slice(0,2))*60+Number(o.slice(3));
   const box=(a,b,c)=>$('prossima').innerHTML=(a?`<small>${a}</small>`:'')+`<b>${esc(b)}</b>`+(c?`<span>${esc(c)}</span>`:'');
-  if(corso)box('In corso',nome(corso),(corso.fine?'fino alle '+corso.fine:'dalle '+corso.o)+(luogo(corso)?' · '+luogo(corso):'')+(p?' · poi '+p.o+' '+nome(p):''));
+  const fr=franchigiaInCorso();
+  if(fr)box('Franchigia','Rientro tra '+tra_(fr.min),'alle '+fr.f.rientro_ora+(fr.f.rientro_data!==iso(n)?' · '+giornoTxt(fr.f.rientro_data):'')+' · scelta '+fr.f.scelta);
+  else if(corso)box('In corso',nome(corso),(corso.fine?'fino alle '+corso.fine:'dalle '+corso.o)+(luogo(corso)?' · '+luogo(corso):'')+(p?' · poi '+p.o+' '+nome(p):''));
   else if(p){const m=min(p.o)-min(hm);box('Prossima',nome(p),'tra '+(m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+'m')+' · '+p.o+(luogo(p)?' · '+luogo(p):''))}
   else if(senza)box('Oggi',nome(senza),'senza orario');
   else{const dom=vociDel(piuGiorni(iso(n),1))[0];box('',T.length?'Finito per oggi ✅':'Giornata libera 🎉',dom?'domani '+(dom.o?dom.o+' · ':'· ')+nome(dom):'')}}
@@ -1272,12 +1285,15 @@ function renderAgenda(){if(GIORNO&&(GIORNO<=D.oggi||GIORNO>piuGiorni(D.oggi,6)))
 function renderSett(){let h='';const sc=scadOrd();
   for(let k=0;k<7;k++){const d=piuGiorni(D.oggi,k),V=vociDel(d),tipi=['tu','qu','ev'].filter(t=>V.some(v=>v.k===t));
     if(sc.some(s=>s.data===d))tipi.push('sc');if(allenDel(d).length)tipi.push('al');
-    const x=new Date(d+'T12:00'),rt=String((D.routine||{})[gsett(d)]||'').replace(/^[^\p{L}]+/u,'');
+    const x=new Date(d+'T12:00'),rt=etichetta(d).c;
     h+=`<button type="button" class="sg ${k?'':'oggi'}" data-giorno="${d}" aria-pressed="${d===(GIORNO||D.oggi)}" aria-label="${x.toLocaleDateString('it-IT',{weekday:'long',day:'numeric'})}${rt?', '+rt:''}"><small>${GG[x.getDay()]}</small><b>${x.getDate()}</b><i>${tipi.map(t=>`<span class="k-${t}"></span>`).join('')}</i><em>${esc(rt)}</em></button>`}
   $('sett').innerHTML=h}
 /* azioni di oggi: mail importanti, voci fisse (mensa, quadro) e quelle create in Impostazioni */
+const LINK_QUADRO='https://49-12-20-182.sslip.io/kydoimos/';
 function azioniOggi(){const oggi=D.oggi,hm=oraOra(),g=String(gsett(oggi)),A=D.azioni||[],fatta=id=>A.some(a=>a.id===id&&a.fatto_il===oggi),out=[];
   (D.mail||[]).filter(m=>!fatta('mail_'+m.id)).slice(0,3).forEach(m=>out.push({id:'mail_'+m.id,mail:1,ico:'📧',titolo:m.da,sotto:m.oggetto,link:'https://mail.google.com/mail/u/0/#inbox/'+encodeURIComponent(m.id),apri:'Apri'}));
+  const adesso=new Date(),ora16=iso(adesso)+' '+hm;
+  (D.franchigie||[]).filter(f=>f.aperta==='si'&&!f.scelta&&!fatta('fr_'+f.data)&&(!f.chiude||f.chiude>=ora16)).forEach(f=>out.push({id:'fr_'+f.data,ico:'🚪',titolo:'Scegli la franchigia di '+giornoTxt(f.data),sotto:f.chiude?'entro '+giornoTxt(f.chiude.slice(0,10))+' '+f.chiude.slice(11,16):'scelta aperta',link:LINK_QUADRO,apri:'Apri Quadro',tardi:!!f.chiude&&f.chiude.slice(0,10)===oggi}));
   A.filter(a=>a.tipo!=='mail'&&a.tipo!=='avviso'&&a.fatto_il!==oggi).forEach(a=>{const da=!String(a.giorni),link=/^https?:\/\//i.test(a.link)?a.link:'';
     if(a.id==='quadro'){if(String(a.giorni).includes(g)&&hm>=(hhmm(a.ora)||'19:00')&&!(D.quadroDomani||[]).length)
       out.push({id:a.id,ico:'📋',titolo:'Il quadro di domani è uscito? Aggiornalo',sotto:'poi scrivi a Claude «leggi quadro»',link,apri:'Apri Quadro'});return}
@@ -1291,10 +1307,10 @@ function azioniOggi(){const oggi=D.oggi,hm=oraOra(),g=String(gsett(oggi)),A=D.az
   return out}
 function renderNond(){if(!D)return;const L=azioniOggi();$('nondN').textContent=L.length;$('nondN').hidden=!L.length;
   $('nond').innerHTML=L.length?L.map(a=>`<div class="az ${a.tardi?'tardi':''}"><span class="ico">${a.ico}</span><div class="t"><b>${esc(a.titolo)}</b><span>${esc(a.sotto)}</span></div>${a.link?`<a class="btn ghost" href="${esc(a.link)}" target="_blank" rel="noopener">${a.apri}</a>`:''}<button type="button" class="chk" data-fattoggi="${esc(a.id)}" aria-label="Fatto oggi: ${esc(a.titolo)}" title="Fatto oggi">${ic('check')}</button></div>`).join(''):empty('Tutto fatto ✅')}
-function fattoOggi(id){salvaRigaQ('Azioni',id.startsWith('mail_')?{id,tipo:'mail',fatto_il:D.oggi}:{id,fatto_il:D.oggi});toast('Fatto per oggi')}
+function fattoOggi(id){salvaRigaQ('Azioni',id.startsWith('mail_')?{id,tipo:'mail',fatto_il:D.oggi}:id.startsWith('fr_')?{id,tipo:'avviso',fatto_il:D.oggi}:{id,fatto_il:D.oggi});toast('Fatto per oggi')}
 function listaUtile(){const P=(D.promemoria||[]).filter(x=>x.fatto!=='si'),n=id=>id==='spesa'?(D.spesa||[]).filter(x=>x.preso!=='si').length:P.filter(x=>x.lista===id).length;
-  const lic=(D.smarco||[]).find(x=>/licenza/i.test(x.nome)),mancano=lic?giorniDa(lic.data):99,R=D.routine||{};
-  const esco=!R[gsett(D.oggi)]&&!!R[gsett(piuGiorni(D.oggi,1))];
+  const lic=(D.smarco||[]).find(x=>/licenza/i.test(x.nome)),mancano=lic?giorniDa(lic.data):99;
+  const dom=etichetta(piuGiorni(D.oggi,1)),esco=!etichetta(D.oggi).l&&!!dom.l&&!dom.s;
   if((mancano>=0&&mancano<=3||esco)&&n('casa'))return'casa';
   if(n('spesa'))return'spesa';
   const top=listeOrd().map(l=>[l.id,n(l.id)]).sort((a,b)=>b[1]-a[1])[0];return top&&top[1]?top[0]:'altro'}
@@ -1331,14 +1347,14 @@ function render(){if(D.impostazioni){IMP_LOC=D.impostazioni;store.set('cervello_
    const AV=(D.avvisiSoldi||[]).filter(x=>!(D.azioni||[]).some(a=>a.id==='avv_'+x.id)).slice(0,2);
    $('soldiHome').insertAdjacentHTML('afterbegin',AV.map(x=>`<div class="az"><span class="ico">⚠️</span><div class="t"><b>${esc(x.oggetto)}</b></div><a class="btn ghost" href="https://mail.google.com/mail/u/0/#inbox/${encodeURIComponent(x.id)}" target="_blank" rel="noopener">Apri</a><button type="button" class="chk" data-avviso="${esc(x.id)}" aria-label="Visto: ${esc(x.oggetto)}">${ic('check')}</button></div>`).join(''));
   renderSoldi();
-  const rtOggi=(D.routine||{})[now.getDay()||7];
+  const rtOggi=etichetta(today).l;
   $('tagsOggi').innerHTML=(rtOggi?`<span class="tag">${esc(rtOggi)}</span>`:'')+(nx?`<span class="tag solid">${ic('clock')} ${esc(nx.o)} · ${esc(nx.t)}</span>`:'')+(D.pagamenti.length?`<span class="tag warn">${ic('wallet')} ${D.pagamenti.length} da pagare</span>`:'')+(ex?`<span class="tag">${ic('grad')} ${esc(ex.materia)} tra ${ex.giorni} gg</span>`:'');
 
   // settimana corrente (lun-dom) con puntini per impegni/turni/esami
   const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
   const cells=[];for(let k=0;k<7;k++){const d=new Date(mon);d.setDate(mon.getDate()+k);const s=iso(d);
     const dots=[];if(D.impegni.some(i=>i.data===s)||(s===today&&D.agendaGoogle.length))dots.push('');if(D.turni.some(t=>t.data===s)||(D.quadroProssimi||[]).some(g=>g.data===s&&g.voci.some(v=>v.indexOf('★')>=0)))dots.push('b');if(D.esami.some(e=>e.inizio===s))dots.push('');
-    cells.push({g:GG[d.getDay()],n:d.getDate(),cls:s===today?'today':'',dots:dots.slice(0,3),rt:(D.routine||{})[d.getDay()||7]})}
+    cells.push({g:GG[d.getDay()],n:d.getDate(),cls:s===today?'today':'',dots:dots.slice(0,3),rt:etichetta(s).l})}
   weekStrip($('weekOggi'),cells);
   $('meseTxt').textContent=now.toLocaleDateString('it-IT',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
   $('settTxt').textContent=D.turni[0]?'guardia '+dmy(D.turni[0].data):'';
@@ -1780,7 +1796,7 @@ function renderImpostazioni(){const a=document.activeElement;if(a&&a.matches&&a.
   const campo=(k,nome,tipo,extra,sotto)=>`<div class="opt"><span>${nome}${sotto?`<small>${sotto}</small>`:''}</span><input type="${tipo}" data-imp="${k}" value="${esc(I[k])}" aria-label="${nome}" ${extra||''}></div>`;
   $('setAspetto').innerHTML=seg('tema','Tema',[['light','Chiaro'],['dark','Scuro'],['auto','Automatico']])+seg('testo','Dimensione testo',[['normale','Normale'],['grande','Grande']])+sw('hero','Foto in alto');
   $('setNotifiche').innerHTML=campo('ora_briefing','Briefing del mattino','time','','circa, ±15 minuti')+campo('ora_sera','Riassunto serale','time','','circa, ±15 minuti')
-    +sw('n_impegni','Promemoria impegni','e turni, 30 minuti prima')+sw('n_svolto','“Hai svolto?”')+sw('n_reminder','Scadenze in anticipo e saldi drop')+sw('n_trading','Pagella trading')+sw('n_quadro','Quadro cambiato','e quadro di domani')+sw('n_muse','Modifiche di Muse','quando scrive in Cervello');
+    +sw('n_impegni','Promemoria impegni','e turni, 30 minuti prima')+sw('n_svolto','“Hai svolto?”')+sw('n_reminder','Scadenze in anticipo e saldi drop')+sw('n_trading','Pagella trading')+sw('n_quadro','Quadro cambiato','e quadro di domani')+sw('n_franchigia','Franchigia','rientro e scelta in scadenza')+campo('fr_push_min','Avviso prima del rientro (minuti)','number','inputmode="numeric" min="5" max="240" step="5"')+campo('fr_chiusura_ore','Avviso prima della chiusura (ore)','number','inputmode="numeric" min="1" max="72" step="1"')+sw('n_muse','Modifiche di Muse','quando scrive in Cervello');
   $('setMuse').innerHTML='<div class="lbl">Muse (WhatsApp)</div>'+sw('muse_scrive','Muse può scrivere','spento: solo lettura')+sw('muse_blocca','Blocca Muse','rifiuta subito ogni richiesta')+'<p><a class="mini" href="muse.html" target="_blank" rel="noopener">Come collegare Muse</a></p>';
   $('setObiettivi').innerHTML=campo('ob_passi','Passi al giorno','number','inputmode="numeric" min="1000" max="100000" step="500"')+campo('ob_sonno','Ore di sonno','number','inputmode="decimal" min="4" max="12" step="0.5"')+campo('ob_allen','Allenamenti a settimana','number','inputmode="numeric" min="1" max="21"')+campo('ob_studio','Minuti di studio al giorno','number','inputmode="numeric" min="10" max="720" step="10"');
   $('setInfo').innerHTML=`<div class="opt"><span>Versione motore</span><b>${esc((D&&D.versione)||'—')}</b></div><button type="button" class="btn" data-forza style="width:100%;margin-top:10px">Forza aggiornamento</button>`;
@@ -2001,8 +2017,8 @@ function leggiQuadroLink(){if(location.hash.indexOf('#quadro=')!==0)return;let p
   if(!p){mostra('Sync non riuscito','<p>Il collegamento è incompleto. Rilancia il preferito dal Quadro.</p>');return}
   mostra('Sync Cervello','<p>Aggiorno gli impegni…</p>');
   chiamaQ('syncQuadro',[p],false).then(r=>{const n=(a,uno,tanti)=>a.length+' '+(a.length===1?uno:tanti);
-      const tot=r.aggiunte.length+r.tolte.length+r.cambiate.length+r.guardie.length;
-      mostra('Sync completato',tot?`<p><b>${n(r.aggiunte,'aggiunta','aggiunte')}, ${n(r.tolte,'tolta','tolte')}, ${n(r.cambiate,'cambiata','cambiate')}${r.guardie.length?', '+n(r.guardie,'guardia','guardie'):''}</b></p><p>${esc(r.riepilogo)}</p>`:`<p>Nessun cambiamento (${r.giorni} giorni controllati).</p>`);
+      const tot=r.aggiunte.length+r.tolte.length+r.cambiate.length+r.guardie.length+(r.franchigie||[]).length;
+      mostra('Sync completato',tot?`<p><b>${n(r.aggiunte,'aggiunta','aggiunte')}, ${n(r.tolte,'tolta','tolte')}, ${n(r.cambiate,'cambiata','cambiate')}${r.guardie.length?', '+n(r.guardie,'guardia','guardie'):''}${(r.franchigie||[]).length?', '+n(r.franchigie,'franchigia','franchigie'):''}</b></p><p>${esc(r.riepilogo)}</p>`:`<p>Nessun cambiamento (${r.giorni} giorni controllati).</p>`);
       aggiorna(300)},
     e=>mostra('Sync non riuscito',`<p>${esc(String(e&&e.message||e))}</p><p>Rilancia il preferito dal Quadro.</p>`))}
 addEventListener('hashchange',leggiQuadroLink);
@@ -2021,7 +2037,7 @@ function mock(){const t=iso(new Date()),g=[];for(let k=6;k>=0;k--){const d=new D
   quadroOggi:['08:30 Lezioni @ Aule ★','15:00 SIMAP @ Simulatore ★'],quadroDomani:[],pagamenti:[{titolo:'Affitto',importo:220,quando:'dal 1 del mese'}],
   esami:[{id:'e1',materia:'Geopolitica',tipo:'appello',inizio:'2027-01-11',fine:'2027-01-13',giorni:39},{id:'e2',materia:'Chimica',tipo:'appello',inizio:'2027-01-18',fine:'2027-01-21',giorni:46},{id:'e3',materia:'Storia del pensiero strategico',tipo:'appello',inizio:'2027-01-25',giorni:53}],
   pds:[{id:'p1',categoria:'Istruzioni pratiche',attivita:'SIMAP',periodi_tot:14,svolti:6},{id:'p2',categoria:'Varie',attivita:'Addestramento formale',periodi_tot:25,svolti:11},{id:'p3',categoria:'Ginnico-sportive',attivita:'EF Terra + Pentathlon',periodi_tot:20,svolti:8}],
-  servizio:[{id:'s',titolo:'BO settimanale',tipo:'BO',scadenza:'2026-12-05'}],calendario:[],
+  servizio:[{id:'s',titolo:'BO settimanale',tipo:'BO',scadenza:'2026-12-05'}],calendario:[],franchigie:[],
   allenOggi:[{attivita:'Palestra',ora:'17:30',fatto:false},{attivita:'Corsa 5 km',ora:'06:30',fatto:true}],allenPiano:[{id:'1',giorno:'1',attivita:'Palestra',ora:'17:30'},{id:'2',giorno:'4',attivita:'Basket',ora:'21:00'}],
   allenSett:{previsti:9,fatti:6,giorni:g},frasi:{oggi:'Taranto, la città dei due mari.',accademia:'Ex fragore fulgor.',workout:'La disciplina batte la motivazione.'},link:{BAULICA:'#',KYDOIMOS:'#',FINANZE:'#'}}}
 
