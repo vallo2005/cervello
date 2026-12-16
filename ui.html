@@ -458,7 +458,11 @@ input.largo{width:100%;min-height:44px;padding:8px 12px;border-radius:12px;borde
 .conti b{display:block;font-size:30px;letter-spacing:-.03em;line-height:1.1}.conti span{color:var(--mut);font-size:15px}
 
 /* ============ DESKTOP: tutto in uno schermo, riquadri con scroll interno ============ */
+html{scroll-padding-top:12px}
 @media (min-width:1024px){
+  html{scroll-padding-top:176px}
+  .page>*{scroll-margin-top:176px}
+  #pushbtn{position:absolute!important;top:124px!important;bottom:auto!important;left:auto!important;right:140px;z-index:32!important;height:36px;padding:0 14px!important;box-shadow:none!important;border:1px solid var(--line)!important;background:var(--a1s)!important;color:var(--a1)!important}
   main{padding:0;max-width:1880px}
   .page{position:relative}
   .page.on{display:flex;flex-direction:column;gap:12px;padding:12px 16px 16px;min-height:100dvh}
@@ -758,7 +762,9 @@ body[data-p=tg] .fab.cerca,body[data-p=set] .fab.cerca{display:grid;bottom:calc(
   </section>
 
   <!-- ================= IMPOSTAZIONI ================= -->
-  <section class="page" id="p-fin"><div class="bento">
+  <section class="page" id="p-fin">
+    <h1 class="titolo">Finanze</h1>
+    <div class="bento">
       <div class="c s12 soldi" id="soldiCard"><div class="ch"><h2><svg class="i"><use href="#i-landmark"/></svg>Soldi</h2><small id="soldiTot"></small></div><div id="soldi"></div></div>
       <div class="c s12"><div class="ch"><h2><svg class="i"><use href="#i-wallet"/></svg>Da pagare</h2><button class="ib" data-form="Pagamenti" aria-label="Aggiungi spesa fissa"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="pagare"></div></div>
     </div><div id="finEl"></div></section>
@@ -798,9 +804,14 @@ body[data-p=tg] .fab.cerca,body[data-p=set] .fab.cerca{display:grid;bottom:calc(
 var FINANZE = (function () {
   const CSS = `
   .fz { --verde:#12261C; --verde2:#1B3528; --banco:#2E5A43; --menta:#8FC79A; --crema:#F3EAD3; --crema2:#E4D7B5; --ottone:#D4A83A;
-    --rosso:#E0664A; --inchiostro:#0C1A13; --muto:#A9B9A6;
-    position:relative; isolation:isolate; background:var(--verde); color:var(--crema); border-radius:22px; padding:22px 18px 26px;
+    --rosso:#E0664A; --inchiostro:#0C1A13; --muto:#A9B9A6; --fz-l:243,234,211; --fz-bg:var(--verde); --fz-tx:var(--crema); --fz-sol:var(--crema2);
+    position:relative; isolation:isolate; background:var(--fz-bg); color:var(--fz-tx); border-radius:22px; padding:22px 18px 26px;
     font:400 15px/1.5 var(--font); font-variant-numeric:tabular-nums; overflow:hidden; }
+  /* tema chiaro (segue Impostazioni): stesso verde-oro, carta chiara */
+  body:not(.dark) .fz { --fz-bg:#E4EBDA; --verde2:#F6F8EE; --fz-tx:#12261C; --fz-l:12,26,19; --fz-sol:#A89560;
+    --menta:#2E6B45; --ottone:#8A6A12; --rosso:#B53D22; --muto:#566753; }
+  body:not(.dark) .fz-card { box-shadow:0 1px 0 rgba(12,26,19,.06); }
+  body:not(.dark) .fz-tips b { color:#12261C; }
   .fz::before { content:''; position:absolute; inset:0; z-index:-1; opacity:.16; pointer-events:none;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
   .fz::after { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
@@ -812,7 +823,7 @@ var FINANZE = (function () {
   .fz-head .per { color:var(--muto); font-size:13px; text-align:right; }
   .fz-grid { display:grid; gap:16px; }
   @media (min-width:900px) { .fz-grid { grid-template-columns:1.1fr 1fr; } .fz-grid .wide { grid-column:1/-1; } }
-  .fz-card { background:var(--verde2); border:1px solid rgba(243,234,211,.08); border-radius:18px; padding:18px 16px; }
+  .fz-card { background:var(--verde2); border:1px solid rgba(var(--fz-l),.08); border-radius:18px; padding:18px 16px; }
   .fz-card h3 { font-size:20px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
   .fz-card h3 small { font:500 12px var(--font); color:var(--muto); }
 
@@ -827,13 +838,14 @@ var FINANZE = (function () {
   .fz-bill .big.neg { color:#A8321C; }
   .fz-bill .sub { color:#3C5546; font-size:14px; }
   .fz-bill .sub b { color:var(--inchiostro); }
-  .fz-band { position:absolute; right:19%; top:0; bottom:0; width:34px; background:linear-gradient(90deg,#B98D2A,#E2BE5E,#B98D2A); opacity:.85; mix-blend-mode:multiply; }
   .fz-track { height:8px; border-radius:4px; background:rgba(12,26,19,.12); margin:14px 0 6px; position:relative; }
   .fz-track i { position:absolute; inset:0 auto 0 0; border-radius:4px; background:var(--banco); }
   .fz-track span { position:absolute; top:-5px; width:3px; height:18px; background:var(--ottone); border-radius:2px; margin-left:-1px; }
   .fz-fixed { list-style:none; margin:10px 0 0; padding:0; font-size:13px; color:#3C5546; display:flex; flex-wrap:wrap; gap:6px; }
   .fz-fixed li { border:1px dashed rgba(46,90,67,.5); border-radius:999px; padding:2px 9px; }
-  .fz-fixed li.ok { text-decoration:line-through; opacity:.6; }
+  .fz-fixed li.ok { border-style:solid; border-color:rgba(46,90,67,.55); background:rgba(46,90,67,.10); color:#2E5A43; }
+  .fz-fixed li.ok small { font-weight:600; opacity:.9; }
+  .fz-fixed-t { font-size:12px; color:#3C5546; margin:12px 0 0; }
 
   /* Patrimonio: pile di mazzette */
   .fz-stacks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; align-items:end; height:150px; margin:6px 0 10px; }
@@ -842,15 +854,15 @@ var FINANZE = (function () {
     background:repeating-linear-gradient(0deg, var(--menta) 0 7px, #6FA67B 7px 9px); box-shadow:inset 0 0 0 1px rgba(0,0,0,.15); position:relative; }
   .fz-stack .pile::after { content:''; position:absolute; left:0; right:0; top:42%; height:10px; background:var(--ottone); opacity:.9; }
   .fz-stack.inv .pile { background:repeating-linear-gradient(0deg, #7EB6D9 0 7px, #5E93B6 7px 9px); }
-  .fz-stack.net .pile { background:repeating-linear-gradient(0deg, var(--crema) 0 7px, var(--crema2) 7px 9px); }
+  .fz-stack.net .pile { background:repeating-linear-gradient(0deg, var(--fz-sol) 0 7px, rgba(var(--fz-l),.35) 7px 9px); }
   .fz-stack .v { font:700 17px var(--serif); margin-bottom:6px; white-space:nowrap; }
   .fz-legend { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; text-align:center; font-size:12px; color:var(--muto); }
-  .fz-kv { display:grid; grid-template-columns:1fr auto; gap:6px 12px; margin:14px 0 0; font-size:14px; border-top:1px dashed rgba(243,234,211,.18); padding-top:12px; }
+  .fz-kv { display:grid; grid-template-columns:1fr auto; gap:6px 12px; margin:14px 0 0; font-size:14px; border-top:1px dashed rgba(var(--fz-l),.18); padding-top:12px; }
   .fz-kv dt { color:var(--muto); } .fz-kv dd { margin:0; text-align:right; font-weight:600; }
 
   /* Il ragioniere: timbri */
   .fz-tips { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
-  .fz-tips li { display:grid; grid-template-columns:auto 1fr; gap:12px; align-items:start; background:rgba(243,234,211,.05); border-radius:12px; padding:11px 12px; }
+  .fz-tips li { display:grid; grid-template-columns:auto 1fr; gap:12px; align-items:start; background:rgba(var(--fz-l),.05); border-radius:12px; padding:11px 12px; }
   .fz-stamp { font:800 10px/1 var(--font); letter-spacing:.14em; text-transform:uppercase; padding:6px 7px; border:2px solid currentColor;
     border-radius:4px; transform:rotate(-4deg); white-space:nowrap; margin-top:2px; }
   .fz-stamp.alto { color:var(--rosso); } .fz-stamp.attenzione { color:var(--ottone); } .fz-stamp.ok { color:var(--menta); }
@@ -858,14 +870,14 @@ var FINANZE = (function () {
 
   /* Fisse e variabili */
   .fz-sum { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:14px; }
-  .fz-sum div { border-radius:12px; padding:10px; background:rgba(243,234,211,.05); }
+  .fz-sum div { border-radius:12px; padding:10px; background:rgba(var(--fz-l),.05); }
   .fz-sum small { display:block; color:var(--muto); font-size:12px; }
   .fz-sum b { font:700 20px var(--serif); }
-  .fz-per { padding:9px 0; border-top:1px dashed rgba(243,234,211,.14); }
+  .fz-per { padding:9px 0; border-top:1px dashed rgba(var(--fz-l),.14); }
   .fz-per .top { display:flex; justify-content:space-between; font-size:14px; }
   .fz-per .top em { font-style:normal; color:var(--ottone); font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-left:6px; }
-  .fz-bar { display:flex; height:12px; border-radius:6px; background:rgba(243,234,211,.08); margin:7px 0 4px; position:relative; }
-  .fz-bar i { height:100%; } .fz-bar i.f { background:var(--crema2); border-radius:6px 0 0 6px; } .fz-bar i.v { background:var(--rosso); border-radius:0 6px 6px 0; }
+  .fz-bar { display:flex; height:12px; border-radius:6px; background:rgba(var(--fz-l),.08); margin:7px 0 4px; position:relative; }
+  .fz-bar i { height:100%; } .fz-bar i.f { background:var(--fz-sol); border-radius:6px 0 0 6px; } .fz-bar i.v { background:var(--rosso); border-radius:0 6px 6px 0; }
   .fz-bar span { position:absolute; top:-4px; bottom:-4px; width:3px; background:var(--menta); border-radius:2px; margin-left:-1px; }
   .fz-per .n { font-size:12px; color:var(--muto); }
   .fz-leg { display:flex; gap:14px; font-size:12px; color:var(--muto); margin:0 0 6px; }
@@ -874,14 +886,14 @@ var FINANZE = (function () {
   /* Budget */
   .fz-bud { display:grid; gap:10px; }
   .fz-bud .row { display:grid; grid-template-columns:1fr auto; gap:2px 10px; font-size:14px; }
-  .fz-bud .row .bar { grid-column:1/-1; height:7px; border-radius:4px; background:rgba(243,234,211,.08); position:relative; }
+  .fz-bud .row .bar { grid-column:1/-1; height:7px; border-radius:4px; background:rgba(var(--fz-l),.08); position:relative; }
   .fz-bud .row .bar i { position:absolute; inset:0 auto 0 0; border-radius:4px; background:var(--menta); max-width:100%; }
   .fz-bud .row.sforato .bar i { background:var(--rosso); } .fz-bud .row.veloce .bar i { background:var(--ottone); }
-  .fz-bud .row .bar span { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--crema); opacity:.6; }
+  .fz-bud .row .bar span { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--fz-tx); opacity:.6; }
 
   /* Movimenti e classificazione */
   .fz-tx { list-style:none; margin:0; padding:0; }
-  .fz-tx li { display:grid; grid-template-columns:52px 1fr auto; gap:10px; padding:8px 0; border-top:1px dashed rgba(243,234,211,.12); font-size:14px; align-items:baseline; }
+  .fz-tx li { display:grid; grid-template-columns:52px 1fr auto; gap:10px; padding:8px 0; border-top:1px dashed rgba(var(--fz-l),.12); font-size:14px; align-items:baseline; }
   .fz-tx .d { color:var(--muto); font-size:12px; } .fz-tx .w { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   .fz-tx .w small { display:block; color:var(--muto); font-size:12px; } .fz-tx .a { font-weight:700; } .fz-tx .a.pos { color:var(--menta); }
   .fz-pend { background:var(--crema); color:var(--inchiostro); border-radius:14px; padding:12px; margin:0 0 10px; }
@@ -902,15 +914,26 @@ var FINANZE = (function () {
   const gg = (iso) => { if (!iso) return '—'; const p = iso.split('-').map(Number); return p[2] + ' ' + MESI[p[1] - 1]; };
   const segno = (n) => (n > 0 ? '+' : '') + eur(n);
 
+  const RISP = /salvadanaio|pac\b|trading|invest|risparm|accanton|fond/i;
+  // UNICA fonte dei giorni allo stipendio: data di fine periodo (aaaa-mm-gg) meno oggi, fuso Europe/Rome
+  function giorniStip(S) {
+    const a = S && S.periodo && S.periodo.a; if (!a) return null;
+    const oggi = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' });
+    const t = (x) => { const p = String(x).slice(0, 10).split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); };
+    return Math.max(0, Math.round((t(a) - t(oggi)) / 864e5));
+  }
+  const gStr = (n) => n + (n === 1 ? ' giorno' : ' giorni');
   function hero(S) {
     const sp = S.spendibile; if (!sp) return '';
+    const gs = giorniStip(S), gd = gs == null ? sp.giorni : gs, alg = gd ? sp.spendibile / gd : sp.spendibile;
+    const liq = S.patrimonio && S.patrimonio.liquidita;
     const per = S.periodo || {}, pct = Math.min(100, per.pct_passato || 0);
-    return '<div class="fz-bill"><span class="fz-band" aria-hidden="true"></span><div class="lab">Puoi spendere ancora</div>'
+    return '<div class="fz-bill"><div class="lab">Puoi spendere ancora</div>'
       + '<div class="big ' + (sp.spendibile < 0 ? 'neg' : '') + '">' + eur(sp.spendibile) + '</div>'
-      + '<div class="sub">circa <b>' + eur(sp.al_giorno) + ' al giorno</b> per ' + sp.giorni + ' giorni · sul conto ' + eur(sp.conto) + (sp.da_pagare ? ', fisse da pagare ' + eur(sp.da_pagare) : '') + '</div>'
+      + '<div class="sub">circa <b>' + eur(alg) + ' al giorno</b> per ' + gStr(gd) + ' · sul conto principale Intesa ' + eur(sp.conto) + (sp.da_pagare ? ', fisse ancora da pagare ' + eur(sp.da_pagare) : '') + (liq != null ? ' (liquidità totale su tutti i conti: ' + eur(liq) + ')' : '') + '</div>'
       + '<div class="fz-track" aria-hidden="true"><i style="width:' + pct + '%"></i><span style="left:' + pct + '%"></span></div>'
       + '<div class="sub" style="display:flex;justify-content:space-between;font-size:12px"><span>' + gg(per.da) + '</span><span>stipendio ' + gg(per.a) + '</span></div>'
-      + (sp.voci && sp.voci.length ? '<ul class="fz-fixed">' + sp.voci.map((v) => '<li class="' + (v.pagata ? 'ok' : '') + '">' + esc(v.nome) + ' ' + eur(v.importo) + '</li>').join('') + '</ul>' : '')
+      + (sp.voci && sp.voci.length ? '<p class="fz-fixed-t">Spese fisse del periodo</p><ul class="fz-fixed">' + sp.voci.map((v) => '<li class="' + (v.pagata ? 'ok' : '') + '">' + (v.pagata ? '✓ ' : '') + esc(v.nome) + ' ' + eur(v.importo) + (v.pagata ? ' <small>· ' + (RISP.test(v.nome) ? 'già messi da parte' : 'già pagato') + '</small>' : ' <small>· da pagare</small>') + '</li>').join('') + '</ul>' : '')
       + '</div>';
   }
 
@@ -941,7 +964,7 @@ var FINANZE = (function () {
     const w = (n) => Math.max(0, n) / scala * 100;
     return '<div class="fz-card"><h3>Fisse e variabili <small>da stipendio a stipendio</small></h3>'
       + (M.periodi ? '<div class="fz-sum"><div><small>Fisse, media</small><b>' + eur(M.fisse) + '</b></div><div><small>Variabili, media</small><b>' + eur(M.variabili) + '</b></div><div><small>Avanzo, media</small><b style="color:' + (M.avanzo >= 0 ? 'var(--menta)' : 'var(--rosso)') + '">' + segno(M.avanzo) + '</b></div></div>' : '')
-      + '<div class="fz-leg"><span><i style="background:var(--crema2)"></i>Fisse</span><span><i style="background:var(--rosso)"></i>Variabili</span><span><i style="background:var(--menta);width:3px"></i>Stipendio</span></div>'
+      + '<div class="fz-leg"><span><i style="background:var(--fz-sol)"></i>Fisse</span><span><i style="background:var(--rosso)"></i>Variabili</span><span><i style="background:var(--menta);width:3px"></i>Stipendio</span></div>'
       + per.map((p) => '<div class="fz-per"><div class="top"><span>' + gg(p.da) + ' – ' + (p.in_corso ? 'oggi<em>in corso</em>' : gg(p.a)) + (p.parziale ? '<em style="color:var(--muto)">parziale</em>' : '') + '</span><b style="color:' + (p.avanzo >= 0 ? 'var(--menta)' : 'var(--rosso)') + '">' + segno(p.avanzo) + '</b></div>'
         + '<div class="fz-bar" aria-hidden="true"><i class="f" style="width:' + w(p.fisse.totale) + '%"></i><i class="v" style="width:' + w(p.variabili.totale) + '%"></i>' + (p.stipendio ? '<span style="left:' + w(p.stipendio) + '%"></span>' : '') + '</div>'
         + '<div class="n">Fisse ' + eur(p.fisse.totale) + ' · Variabili ' + eur(p.variabili.totale) + ' · Stipendio ' + eur(p.stipendio) + '</div></div>').join('')
@@ -975,7 +998,7 @@ var FINANZE = (function () {
   function render(S) {
     if (!S) return '<style>' + CSS + '</style><section class="fz"><p class="fz-empty">Finanze non raggiungibili in questo momento.</p></section>';
     return '<style>' + CSS + '</style><section class="fz" aria-label="Finanze">'
-      + '<div class="fz-head"><div><div class="kick">La cassa</div><h2>Finanze</h2></div><div class="per">Periodo dal ' + gg((S.periodo || {}).da) + '<br>' + ((S.periodo || {}).giorni_rimasti ?? '—') + ' giorni allo stipendio</div></div>'
+      + '<div class="fz-head"><div><div class="kick">La cassa</div><h2>' + ((S.periodo || {}).a ? 'Fino al ' + gg(S.periodo.a) : 'Finanze') + '</h2></div><div class="per">Periodo dal ' + gg((S.periodo || {}).da) + '<br>' + (giorniStip(S) ?? (S.periodo || {}).giorni_rimasti ?? '—') + ' giorni allo stipendio</div></div>'
       + '<div class="fz-grid"><div class="wide">' + hero(S) + '</div>' + consigli(S) + patrimonio(S) + fisseVar(S) + budget(S) + '<div class="wide">' + movimenti(S) + '</div></div>'
       + (S.appUrl ? '<div class="fz-foot"><a href="' + esc(S.appUrl) + '" target="_blank" rel="noopener">Apri la dashboard completa ›</a></div>' : '')
       + '</section>';
@@ -1527,7 +1550,7 @@ function modifica(key,op){op.t=Date.now()+Math.random();PEND[key]=op;salvaPend()
   if(D){OVER[op.k]&&OVER[op.k](D,op.args);salvaLocale();render()}
   stato('wait');clearTimeout(flushT);flushT=setTimeout(flush,350)}
 // chiamata al server senza messaggi d'errore a schermo (li gestisce la coda); keepalive = parte anche se chiudi l'app
-function chiamaQ(fn,args,keep){return new Promise((ok,ko)=>{
+function chiamaQ(fn,args,keep){return new Promise((ok0,ko0)=>{let fin=0;const tm=setTimeout(()=>{if(!fin){fin=1;ko0(new Error('timeout: il server non risponde'))}},25000);const ok=r=>{if(!fin){fin=1;clearTimeout(tm);ok0(r)}},ko=e=>{if(!fin){fin=1;clearTimeout(tm);ko0(e)}};
   if(typeof window.chiama==='function'){window.chiama(fn,args,{keepalive:keep!==false}).then(ok,ko);return}
   if(!LIVE){try{ok(MOCK[fn]?MOCK[fn](...args):{rev:REV+1})}catch(e){ko(e)}return}
   google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...args)})}
