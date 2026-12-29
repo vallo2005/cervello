@@ -251,6 +251,14 @@ body,.c,.app,.wd{transition:background-color .35s var(--ease),color .35s var(--e
 .soldi .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 .soldi a.mini{color:var(--ink2)}
 .mini{background:none;border:0;color:var(--mut);font:500 13px var(--font);cursor:pointer;padding:6px 0;text-decoration:underline}
+/* scheda */
+.schedaBtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;font:inherit;cursor:pointer;touch-action:manipulation}
+.schedaBtn b{display:block;font-size:19px}.schedaBtn small{opacity:.8;font-size:15px}
+.schedaBtn i{font-style:normal;font-weight:700;background:#fff;color:#111a14;border-radius:999px;padding:11px 20px;flex:none}
+#schedaBox{position:fixed;inset:0;z-index:9000;background:#0F0F11;color:#f3f4f6;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#schedaBox header{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 4px 16px;border-bottom:1px solid #2d3036}
+#schedaBox header button{min-height:44px;padding:0 14px;border:0;background:none;color:#fb8a3c;font:600 16px inherit;font-family:inherit;cursor:pointer}
+#schedaBox iframe{flex:1;width:100%;border:0}
 /* diario allenamento */
 .sheet.big{max-height:88dvh;overflow:auto}
 .sheet textarea{width:100%;padding:12px 14px;border-radius:13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:15px var(--font);min-height:64px;resize:vertical}
@@ -745,6 +753,7 @@ body[data-p=tg] .fab.cerca,body[data-p=set] .fab.cerca{display:grid;bottom:calc(
       </div>
     </header>
     <div class="bento">
+      <button type="button" class="c s12 dark schedaBtn" id="schedaBtn"><span><b>La tua scheda</b><small id="schedaTxt">Serie, carichi e progressi</small></span><i>Apri</i></button>
       <div class="c s12 dark"><div class="ch"><h2><svg class="i"><use href="#i-dumbbell"/></svg>Oggi</h2><small id="allenData"></small></div><div id="allen"></div><div id="previste"></div><div class="nuovi"><button type="button" data-nuovo="palestra">🏋️ Palestra</button><button type="button" data-nuovo="basket">🏀 Basket</button><button type="button" data-nuovo="corsa">🏃 Corsa</button><button type="button" data-nuovo="nuoto">🏊 Nuoto</button><button type="button" data-nuovaseduta>+ Altro</button></div></div>
       <div class="c"><div class="ch"><h2><svg class="i"><use href="#i-flame"/></svg>Ultimi 7 giorni</h2><small id="gymPct"></small></div><div class="week" id="weekGym"></div></div>
       <div class="c s12"><div class="ch"><h2>⭕ Anelli · 7 giorni</h2><small id="streak7"></small></div><div id="anelli7"></div></div>
@@ -1471,6 +1480,7 @@ function render(){if(D.impostazioni){IMP_LOC=D.impostazioni;store.set('cervello_
   weekStrip($('weekGym'),(s.giorni||[]).map(g=>{const d=new Date(g.data+'T12:00');return{g:GG[d.getDay()],n:d.getDate(),tt:g.fatti+'/'+g.previsti,
     cls:g.previsti&&g.fatti>=g.previsti?'done':g.fatti?'part':(g.data===today?'today':''),dots:[]}}));
   $('gymPct').textContent=s.fatti+' di '+s.previsti+' sessioni · '+gp+'%';
+  renderScheda();
   $('allenData').textContent=GIORNI[new Date(today+'T12:00').getDay()||7];
   const sedOggi=a=>sedute().find(x=>x.data===today&&x.attivita===a.attivita)||sedute().find(x=>x.data===today&&tipoAllen(x.attivita)===tipoAllen(a.attivita));
   $('allen').innerHTML=D.allenOggi.length?D.allenOggi.map(a=>{const sd=sedOggi(a);return`<div class="row"><button class="chk ${a.fatto?'on':''}" data-gym="${esc(a.attivita)}" aria-pressed="${a.fatto}" aria-label="Segna ${esc(a.attivita)} come fatto" style="width:44px;height:44px;border-radius:12px">${ic('check')}</button><div class="t gtap" data-diario="${esc(a.attivita)}" role="button" tabindex="0" aria-label="Apri il diario di ${esc(a.attivita)}"><b style="font-size:16px">${esc(a.attivita)}</b><span>${esc(a.ora||'')}${a.ora?' · ':''}${a.fatto?'fatto ✓ · ':''}<u>${sd?esc(riassSed(sd)):'apri il diario'}</u></span></div>${ic('chev')}</div>`}).join(''):empty('Giorno di riposo, o piano fisso ancora vuoto.');
@@ -1622,6 +1632,17 @@ function carica(fn){ultimoCarico=Date.now();return call(fn).then(accetta).catch(
 function togli(sh,id){delete PEND['salva:'+sh+':'+id];modifica('del:'+sh+':'+id,{k:'del',fn:'eliminaV2',args:[sh,id]});toast('Eliminato')}
 function pdsPiu(id,n){const p=(D.pds||[]).find(x=>String(x.id)===String(id));if(!p)return;const v=Math.max(0,Number(p.svolti)+n);if(v===Number(p.svolti))return;
   if(navigator.vibrate)navigator.vibrate(10);modifica('pds:'+id,{k:'pds',fn:'pdsImposta',args:[id,v]})}
+
+/* ---------- SCHEDA (scheda.html dentro Cervello) ----------
+   Le sedute in programma sono impegni con id "vm-…"; quelle fatte finiscono nel diario. */
+function renderScheda(){const t=D.oggi,v=(D.impegni||[]).filter(i=>/^vm-/.test(i.id)&&i.data>=t).sort((a,b)=>a.data<b.data?-1:1)[0],n=v&&String(v.titolo).replace(/^.*?:\s*/,'');
+  const fatta=sedute().some(s=>/^vm-/.test(s.id)&&s.data===t);
+  $('schedaTxt').textContent=fatta?'Seduta di oggi completata':v?(v.data===t?'Oggi':new Date(v.data+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric'}))+': '+n+(v.ora?' alle '+v.ora:''):'Serie, carichi e progressi'}
+function apriScheda(){if(typeof window.chiama!=='function'||$('schedaBox'))return;const b=document.createElement('div');b.id='schedaBox';b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label','La tua scheda');
+  b.innerHTML='<header><b>Scheda</b><button type="button">Chiudi</button></header><iframe src="scheda.html" title="La tua scheda" allow="clipboard-write"></iframe>';
+  const chiudi=()=>{b.remove();document.documentElement.style.overflow='';removeEventListener('keydown',esc_);$('schedaBtn').focus();carica('getDashboard')},esc_=e=>{if(e.key==='Escape')chiudi()};
+  b.querySelector('button').onclick=chiudi;addEventListener('keydown',esc_);document.documentElement.style.overflow='hidden';document.body.appendChild(b);b.querySelector('button').focus()}
+$('schedaBtn').onclick=apriScheda;
 
 /* ---------- DIARIO ALLENAMENTO ---------- */
 const sedute=()=>(D&&D.allenDiario&&D.allenDiario.sedute)||[];
