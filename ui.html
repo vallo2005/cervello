@@ -461,7 +461,7 @@ input.largo{width:100%;min-height:44px;padding:8px 12px;border-radius:12px;borde
 @media (max-width:820px){.tabbar button{font-size:10px;letter-spacing:-.02em;white-space:nowrap}.tabbar{gap:0;padding-left:2px;padding-right:2px}}
 @media (min-width:1024px){
   #p-fin .bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:none;margin:64px 0 4px}
-  #p-fin .bento>.c{grid-column:auto}
+  #p-fin .bento>.c{grid-column:auto}#p-fin .bento>#vintedBtn{grid-column:1/-1}
   #p-fin.page.on{height:auto}
   #p-oggi .bento .row{padding:6px 0}
   #p-fare .chips#listeChips{flex:none}
@@ -781,6 +781,7 @@ body[data-p=tg] .fab.cerca,body[data-p=set] .fab.cerca{display:grid;bottom:calc(
     <div class="bento">
       <div class="c s12 soldi" id="soldiCard"><div class="ch"><h2><svg class="i"><use href="#i-landmark"/></svg>Soldi</h2><small id="soldiTot"></small></div><div id="soldi"></div></div>
       <div class="c s12"><div class="ch"><h2><svg class="i"><use href="#i-wallet"/></svg>Da pagare</h2><button class="ib" data-form="Pagamenti" aria-label="Aggiungi spesa fissa"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="pagare"></div></div>
+      <button type="button" class="c s12 dark schedaBtn" id="vintedBtn"><span><b>Vinted</b><small id="vintedTxt">Vendite, prezzi e cosa migliorare</small></span><i>Apri</i></button>
     </div><div id="finEl"></div></section>
   <section class="page" id="p-set">
     <h1 class="titolo">Impostazioni</h1>
@@ -1644,6 +1645,16 @@ function apriScheda(){if(typeof window.chiama!=='function'||$('schedaBox'))retur
   b.querySelector('button').onclick=chiudi;addEventListener('keydown',esc_);document.documentElement.style.overflow='hidden';document.body.appendChild(b);b.querySelector('button').focus()}
 $('schedaBtn').onclick=apriScheda;
 
+/* ---------- VINTED (vinted.html dentro Cervello, solo lettura) ---------- */
+function renderVinted(){let V=null;try{V=JSON.parse(store.get('cervello_vinted'))}catch(e){}if(!V||!V.articoli)return;
+  const v=V.articoli.filter(a=>a.stato==='venduto'),f=V.articoli.filter(a=>a.stato!=='venduto'&&a.urgenza!==''&&Number(a.urgenza)<=5).length,s=v.reduce((t,a)=>t+(Number(a.prezzo_vendita)||0),0);
+  $('vintedTxt').textContent=v.length+' venduti · '+s.toLocaleString('it-IT')+' €'+(f?' · '+f+' da sistemare':'')}
+function apriVinted(){if(typeof window.chiama!=='function'||$('schedaBox'))return;const b=document.createElement('div');b.id='schedaBox';b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label','Vinted');
+  b.innerHTML='<header><b>Vinted</b><button type="button">Chiudi</button></header><iframe src="vinted.html" title="Analisi Vinted"></iframe>';
+  const chiudi=()=>{b.remove();document.documentElement.style.overflow='';removeEventListener('keydown',esc_);$('vintedBtn').focus();renderVinted()},esc_=e=>{if(e.key==='Escape')chiudi()};
+  b.querySelector('button').onclick=chiudi;addEventListener('keydown',esc_);document.documentElement.style.overflow='hidden';document.body.appendChild(b);b.querySelector('button').focus()}
+$('vintedBtn').onclick=apriVinted;renderVinted();
+
 /* ---------- DIARIO ALLENAMENTO ---------- */
 const sedute=()=>(D&&D.allenDiario&&D.allenDiario.sedute)||[];
 const kgf=n=>Number(n||0).toLocaleString('it-IT',{maximumFractionDigits:1});
@@ -1973,7 +1984,7 @@ $('pomoMat').onchange=()=>store.set('pomo_mat',$('pomoMat').value);
 setInterval(()=>{try{tickPomo()}catch(e){console.error(e)}},1000);
 
 /* ---------- BARRA COMANDI ---------- */
-const PAGINE={dafare:'fare',fare:'fare',scadenze:'fare',promemoria:'fare',finanze:'fin',soldi:'fin',home:'oggi',oggi:'oggi',accademia:'acc',studio:'acc',workout:'gym',allenamento:'gym',palestra:'gym',telegram:'tg',impostazioni:'set'};
+const PAGINE={dafare:'fare',fare:'fare',scadenze:'fare',promemoria:'fare',finanze:'fin',soldi:'fin',home:'oggi',oggi:'oggi',accademia:'acc',studio:'acc',workout:'gym',allenamento:'gym',palestra:'gym',telegram:'tg',impostazioni:'set',vinted:'fin'};
 const NOMI_PAG={oggi:'Home',fare:'Da fare',fin:'Finanze',acc:'Accademia',gym:'Workout',tg:'Telegram',set:'Impostazioni'};
 const apriSpesa=()=>{if($('dlg').open)$('dlg').close();store.set('lista','spesa');renderPromemoria();go('fare')};
 function quandoDa(testo){let t=' '+testo+' ',data=D.oggi,ora='',m,esplicita=false;

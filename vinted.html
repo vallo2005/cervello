@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vinted</title>
+<style>
+:root{--bg:#0f0f11;--card:#18191d;--line:#2d3036;--ink:#f3f4f6;--mut:#a3a8b3;--acc:#3fb6bf;--ok:#4cc38a;--warn:#f0b13c;--bad:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:860px;margin:0 auto;display:grid;gap:20px}
+h2{font-size:19px;margin:0 0 8px}
+p{margin:0}.mut{color:var(--mut);font-size:14px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mut);font-size:14px}
+.art{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.art .su{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.art .su b{font-size:16px;overflow-wrap:anywhere}.art .pz{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.dg{font-size:14px;font-weight:600;color:var(--mut);margin-top:2px}.dg.ok{color:var(--ok)}.dg.warn{color:var(--warn)}.dg.bad{color:var(--bad)}
+.az{margin-top:4px}.nm{color:var(--mut);font-size:14px;margin-top:6px;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:600 15px inherit;font-family:inherit;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#06201f}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.vuoto{border:1px dashed var(--line);border-radius:14px;padding:16px;color:var(--mut)}
+a.btn{display:inline-flex;align-items:center;min-height:44px;color:var(--acc);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <p class="mut" id="stato" role="status">Carico i dati…</p>
+  <section class="kpi" id="kpi" aria-label="Numeri"></section>
+  <section><h2>Articoli</h2><div class="chips" id="chips"></div><div id="lista"></div></section>
+  <section id="conf" hidden><h2>Altri venditori</h2><div id="profili"></div></section>
+  <p><a class="btn" href="https://claude.ai/artifact/WgV7L69yjZp6sxZvRzWgC1" target="_blank" rel="noopener">Apri la dashboard completa</a></p>
+</main>
+<script>
+/* Pagina Vinted dentro Cervello. I dati NON stanno qui (il repo è pubblico): arrivano dalla cartella Drive CERVELLO
+   con getAssets/getAsset, protetti dalla chiave. File: vinted_AAAAMMGGHHMM.svg, vale il più recente. Solo lettura. */
+const KEY='cervello_vinted',$=id=>document.getElementById(id);
+if(!parent.chiama||parent===window)location.replace('./');
+const n=v=>v===''||v==null||isNaN(Number(v))?null:Number(v),eur=v=>v.toLocaleString('it-IT',{maximumFractionDigits:2})+' €',num=v=>v.toLocaleString('it-IT');
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let D=null,vista='';
+const online=()=>D.articoli.filter(a=>a.stato!=='venduto'),daFare=()=>online().filter(a=>n(a.urgenza)!==null&&n(a.urgenza)<=5),venduti=()=>D.articoli.filter(a=>a.stato==='venduto');
+const somma=(l,k)=>l.some(a=>n(a[k])!==null)?l.reduce((t,a)=>t+(n(a[k])||0),0):null;
+function disegna(){
+  const o=online(),v=venduti(),vis=somma(o,'visite'),pre=somma(o,'preferiti');
+  if(!vista)vista=daFare().length?'fare':'online';
+  $('stato').textContent='Aggiornato al '+D.aggiornato.split('-').reverse().join('/')+(vis===null?'. Mancano le visualizzazioni: manda a Claude il video dell\'armadio.':'');
+  $('kpi').replaceChildren(...[[num(v.length),'Venduti'],[eur(somma(v,'prezzo_vendita')||0),'Incasso'],[num(o.length),'In vendita, in archivio'],[vis===null?'—':num(vis),'Visualizzazioni'],[pre===null?'—':num(pre),'Preferiti']].map(([b,s])=>{const d=el('div');d.append(el('b','',b),el('span','',s));return d}));
+  $('chips').replaceChildren(...[['fare','Da fare',daFare().length],['online','In vendita',o.length],['venduti','Venduti',v.length]].map(([k,t,q])=>{const b=el('button','',t+' '+q);b.type='button';b.setAttribute('aria-pressed',vista===k);b.onclick=()=>{vista=k;disegna();$('chips').querySelector('[aria-pressed=true]').focus()};return b}));
+  const L=vista==='fare'?daFare():vista==='venduti'?v:o;
+  $('lista').replaceChildren(...(L.length?L.map(a=>{const u=n(a.urgenza),d=el('article','art'),s=el('div','su'),pz=vista==='venduti'?n(a.prezzo_vendita):n(a.prezzo);
+    s.append(el('b','',a.nome),el('span','pz',pz===null?'':eur(pz)));d.append(s);
+    if(vista!=='venduti'){d.append(el('p','dg '+(u===3?'bad':u<=2?'ok':u<=5?'warn':''),a.diagnosi),el('p','az',a.azione));
+      const m=[n(a.visite)!==null&&num(n(a.visite))+' visualizzazioni',n(a.preferiti)!==null&&num(n(a.preferiti))+' preferiti',n(a.offerte)&&num(n(a.offerte))+' offerte',n(a.minimo)!==null&&'minimo '+eur(n(a.minimo)),a.mercato&&'simili '+a.mercato].filter(Boolean);
+      if(m.length)d.append(el('p','nm',m.join(' · ')))}
+    return d}):[el('p','vuoto',vista==='fare'?(vis===null?'Ancora nessuna diagnosi: servono le visualizzazioni.':'Niente di urgente: lascia lavorare gli annunci.'):'Ancora niente qui.')]));
+  const P=D.profili||[];$('conf').hidden=!P.length;
+  $('profili').replaceChildren(...P.map(p=>{const d=el('article','art');d.append(el('b','',p.nome),el('p','mut',[p.tipo,p.recensioni&&p.recensioni+' recensioni',p.prezzo_medio&&'prezzo medio '+p.prezzo_medio+' €'].filter(Boolean).join(' · ')),el('p','az',p.da_copiare||p.fa_bene||''));return d}));
+}
+async function carica(){
+  try{const c=JSON.parse(localStorage.getItem(KEY));if(c&&c.articoli){D=c;disegna()}}catch(e){}
+  try{
+    const A=await parent.chiama('getAssets',[]),k=Object.keys(A).filter(x=>/^vinted_\d{12}$/.test(x)).sort().pop();
+    if(!k)throw new Error('Non trovo i dati Vinted su Drive.');
+    const u=await parent.chiama('getAsset',[A[k].id]),svg=new TextDecoder().decode(Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0)));
+    D=JSON.parse(new DOMParser().parseFromString(svg,'image/svg+xml').querySelector('metadata').textContent);
+    try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}disegna();
+  }catch(e){$('stato').textContent=(D?'Mostro gli ultimi dati salvati. ':'')+'Dati non raggiungibili: '+(e.message||e)}
+}
+carica();
+</script>
+</body>
+</html>
