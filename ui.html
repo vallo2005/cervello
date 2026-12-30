@@ -668,6 +668,18 @@ body[data-p=tg] .fab.cerca,body[data-p=set] .fab.cerca{display:grid;bottom:calc(
   #pomoTempo{font-size:34px}.pset{margin-top:4px}.pset input{min-height:34px}
   [data-d=timer]>.ch{margin-bottom:4px;min-height:30px}#pomoMat{min-height:36px;padding:4px 10px}.pbtn .btn{min-height:36px}
 }
+/* scheda incorporata nella pagina Workout */
+.c.bare,.col>.c.bare{background:none;border:0;box-shadow:none;padding:0;overflow:visible}
+.c.bare>.ch{padding:0 4px;flex-wrap:wrap;row-gap:2px}.c.bare>.ch h2{white-space:nowrap;flex:1 1 auto}.c.bare>.ch small{order:3;flex:1 1 100%}
+.schedaApri{min-height:38px;padding:0 14px;font-size:14px}
+#schedaFrame{display:block;width:100%;height:640px;border:0;background:transparent}
+.stats.mini>*{padding:9px 10px}.stats.mini strong{font-size:19px}
+@media (min-width:1024px){
+  #p-gym .bento{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr)}
+  .col>.c.bare{display:flex;flex-direction:column}
+  #schedaFrame{flex:1 1 auto;height:auto;min-height:0;border-radius:var(--r-lg)}
+  .stats.mini{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body data-p="oggi">
@@ -753,16 +765,12 @@ body[data-p=tg] .fab.cerca,body[data-p=set] .fab.cerca{display:grid;bottom:calc(
       </div>
     </header>
     <div class="bento">
-      <button type="button" class="c s12 dark schedaBtn" id="schedaBtn"><span><b>La tua scheda</b><small id="schedaTxt">Serie, carichi e progressi</small></span><i>Apri</i></button>
+      <div class="c s12 bare" id="schedaIn"><div class="ch"><h2><svg class="i"><use href="#i-dumbbell"/></svg>La tua scheda</h2><small id="schedaTxt">Serie, carichi e progressi</small><button type="button" class="btn ghost schedaApri" id="schedaBtn">Apri completa</button></div><iframe id="schedaFrame" title="La tua scheda: seduta di oggi, piano, progressi, cibo e recupero" loading="lazy" hidden></iframe></div>
       <div class="c s12 dark"><div class="ch"><h2><svg class="i"><use href="#i-dumbbell"/></svg>Oggi</h2><small id="allenData"></small></div><div id="allen"></div><div id="previste"></div><div class="nuovi"><button type="button" data-nuovo="palestra">🏋️ Palestra</button><button type="button" data-nuovo="basket">🏀 Basket</button><button type="button" data-nuovo="corsa">🏃 Corsa</button><button type="button" data-nuovo="nuoto">🏊 Nuoto</button><button type="button" data-nuovaseduta>+ Altro</button></div></div>
-      <div class="c"><div class="ch"><h2><svg class="i"><use href="#i-flame"/></svg>Ultimi 7 giorni</h2><small id="gymPct"></small></div><div class="week" id="weekGym"></div></div>
-      <div class="c s12"><div class="ch"><h2>⭕ Anelli · 7 giorni</h2><small id="streak7"></small></div><div id="anelli7"></div></div>
+      <div class="c"><div class="ch"><h2><svg class="i"><use href="#i-flame"/></svg>Ultimi 7 giorni</h2><small id="gymPct"></small></div><div class="week" id="weekGym"></div><div class="ch" style="margin-top:14px"><h2>⭕ Anelli</h2><small id="streak7"></small></div><div id="anelli7"></div></div>
+      <div class="c"><div class="ch"><h2><svg class="i"><use href="#i-chart"/></svg>Corsa e nuoto</h2><small>settimana · mese · passo</small></div><div id="cardio"></div></div>
       <div class="c"><div class="ch"><h2><svg class="i"><use href="#i-flame"/></svg>Salute</h2><small id="saluteQuando"></small></div><div id="salute"></div></div>
       <div data-fold="diario" class="c"><div class="ch"><h2><svg class="i"><use href="#i-clip"/></svg>Diario sedute</h2><button class="ib" data-nuovaseduta aria-label="Nuova seduta"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="diario"></div></div>
-      <div data-fold="cardio" class="c"><div class="ch"><h2><svg class="i"><use href="#i-chart"/></svg>Corsa e nuoto</h2><small>settimana · mese · miglior passo</small></div><div id="cardio"></div></div>
-      <div data-fold="vol" class="c"><div class="ch"><h2><svg class="i"><use href="#i-chart"/></svg>Volume settimanale</h2><small id="volTxt"></small></div><div id="vol"></div></div>
-      <div data-fold="rec" class="c"><div class="ch"><h2><svg class="i"><use href="#i-medal"/></svg>Record personali</h2><small>miglior carico · 1RM stimato</small></div><div id="rec"></div></div>
-      <div data-fold="piano" class="c"><div class="ch"><h2><svg class="i"><use href="#i-repeat"/></svg>Piano fisso</h2><button class="ib" data-form="AllenPiano" aria-label="Aggiungi allenamento fisso"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="piano"></div></div>
     </div>
   </section>
 
@@ -786,6 +794,7 @@ body[data-p=tg] .fab.cerca,body[data-p=set] .fab.cerca{display:grid;bottom:calc(
   <section class="page" id="p-set">
     <h1 class="titolo">Impostazioni</h1>
     <div class="bento">
+      <div data-fold="piano" class="c"><div class="ch"><h2><svg class="i"><use href="#i-repeat"/></svg>Piano fisso</h2><button class="ib" data-form="AllenPiano" aria-label="Aggiungi allenamento fisso"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="piano"></div></div>
       <div class="c s12"><div class="ch"><h2>🎨 Aspetto</h2></div><div id="setAspetto"></div></div>
       <div class="c s12"><div class="ch"><h2>🔔 Notifiche</h2></div><div id="setNotifiche"></div></div>
       <div class="c s12"><div class="ch"><h2>🎯 Obiettivi</h2></div><div id="setObiettivi"></div></div>
@@ -1648,9 +1657,26 @@ function renderScheda(){const t=D.oggi,v=(D.impegni||[]).filter(i=>/^vm-/.test(i
   setText('schedaTxt',fatta?'Seduta di oggi completata':v?(v.data===t?'Oggi':new Date(v.data+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric'}))+': '+n+(v.ora?' alle '+v.ora:''):'Serie, carichi e progressi')}
 function apriScheda(){if(typeof window.chiama!=='function'||$('schedaBox'))return;const b=document.createElement('div');b.id='schedaBox';b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label','La tua scheda');
   b.innerHTML='<header><b>Scheda</b><button type="button">Chiudi</button></header><iframe src="scheda.html" title="La tua scheda" allow="clipboard-write"></iframe>';
-  const chiudi=()=>{b.remove();document.documentElement.style.overflow='';removeEventListener('keydown',esc_);$('schedaBtn').focus();carica('getDashboard')},esc_=e=>{if(e.key==='Escape')chiudi()};
+  const chiudi=()=>{b.remove();document.documentElement.style.overflow='';removeEventListener('keydown',esc_);$('schedaBtn').focus();carica('getDashboard');window.schedaRicarica&&schedaRicarica()},esc_=e=>{if(e.key==='Escape')chiudi()};
   b.querySelector('button').onclick=chiudi;addEventListener('keydown',esc_);document.documentElement.style.overflow='hidden';document.body.appendChild(b);b.querySelector('button').focus()}
 setP('schedaBtn','onclick',apriScheda);
+/* scheda dentro la pagina: su PC scorre nella sua card, sul telefono si allunga quanto il contenuto */
+(()=>{const f=$('schedaFrame');if(!f)return;let ro=null;
+  if(typeof window.chiama!=='function'){setText('schedaTxt','Si apre dentro l’app Cervello');return}
+  f.hidden=false;f.src='scheda.html?embed=1';
+  const doc=()=>{try{return f.contentDocument}catch(e){return null}},alto=()=>!DESK.matches;
+  const posiziona=()=>{const d=doc();if(!d||!alto())return;const b=f.getBoundingClientRect(),t=Math.max(0,b.top),g=Math.min(innerHeight,b.bottom);
+    d.documentElement.style.setProperty('--vt',Math.max(0,-b.top)+'px');d.documentElement.style.setProperty('--vh',Math.max(0,g-t)+'px')};
+  const misura=()=>{const d=doc();if(!d||!d.body)return;const r=d.documentElement;r.classList.toggle('auto-h',alto());
+    if(alto()){const m=d.querySelector('main');if(m){const h=Math.ceil(m.getBoundingClientRect().bottom)+8;if(Math.abs(f.offsetHeight-h)>2)f.style.height=h+'px'}posiziona()}
+    else{f.style.height='';r.style.removeProperty('--vt');r.style.removeProperty('--vh')}};
+  window.schedaTema=()=>{try{f.contentWindow.CERV_TEMA&&f.contentWindow.CERV_TEMA()}catch(e){}};
+  window.schedaRicarica=()=>{try{f.contentWindow.location.reload()}catch(e){}};
+  f.addEventListener('load',()=>{const d=doc();if(!d||!d.body)return;schedaTema();if(ro)ro.disconnect();ro=new ResizeObserver(misura);ro.observe(d.body);misura()});
+  document.addEventListener('scroll',posiziona,{capture:true,passive:true});addEventListener('resize',misura);
+  DESK.addEventListener&&DESK.addEventListener('change',misura);
+  new MutationObserver(()=>{if(document.body.dataset.p==='gym')schedaTema()}).observe(document.body,{attributes:true,attributeFilter:['class','data-p']})})();
+
 
 /* ---------- VINTED (vinted.html dentro Cervello, solo lettura) ---------- */
 function renderVinted(){let V=null;try{V=JSON.parse(store.get('cervello_vinted'))}catch(e){}if(!V||!V.articoli)return;
@@ -1685,8 +1711,8 @@ function riassCardio(s){if(!isCardio(s.attivita))return'';const t=tipoAllen(s.at
   return[Number(s.distanza_km)?distTxt(s.distanza_km,t):'',Number(s.tempo_sec)?mmss(s.tempo_sec):'',p?passoTxt(p,t):''].filter(Boolean).join(' · ')}
 function renderCardio(){const S=sedute(),lun=lunedi(D.oggi),mese=D.oggi.slice(0,7);
   const tot=(t,f)=>S.filter(s=>tipoAllen(s.attivita)===t&&s.data<=D.oggi&&f(s)).reduce((a,s)=>a+(Number(s.distanza_km)||0),0);
-  setHTML('cardio','<div class="stats">'+['corsa','nuoto'].map(t=>{const best=S.filter(s=>tipoAllen(s.attivita)===t&&passo(s)).sort((a,b)=>passo(a)-passo(b))[0],ico=t==='corsa'?'🏃':'🏊';
-    return`<div><small>${ico} questa settimana</small><strong>${distTxt(tot(t,s=>s.data>=lun),t)}</strong><span>questo mese ${distTxt(tot(t,s=>s.data.slice(0,7)===mese),t)}</span></div><div><small>${ico} miglior passo</small><strong>${best?mmss(passo(best)):'—'}</strong><span>${best?(t==='nuoto'?'ogni 100 m':'al km')+' · '+dmy(best.data):'serve distanza e tempo'}</span></div>`}).join('')+'</div>')}
+  setHTML('cardio',['corsa','nuoto'].map(t=>{const best=S.filter(s=>tipoAllen(s.attivita)===t&&passo(s)).sort((a,b)=>passo(a)-passo(b))[0],ico=t==='corsa'?'🏃':'🏊';
+    return`<div class="row"><span class="tm">${ico}</span><div class="t"><b>${t==='corsa'?'Corsa':'Nuoto'} · ${distTxt(tot(t,s=>s.data>=lun),t)} questa settimana</b><span>mese ${distTxt(tot(t,s=>s.data.slice(0,7)===mese),t)} · miglior passo ${best?mmss(passo(best))+(t==='nuoto'?' ogni 100 m':' al km'):'—'}</span></div></div>`}).join(''))}
 function renderPreviste(){const M=D.mappaQuadro||[],C=D.conferme||[],viste={};
   const righe=(D.impegniOggi||[]).filter(i=>i.categoria==='Quadro Kydoimos').map(i=>{const t=norma(i.titolo)+' ';
     const v=M.filter(m=>norma(m.attivita)&&t.startsWith(norma(m.attivita)+' ')).sort((a,b)=>norma(b.attivita).length-norma(a.attivita).length)[0];
@@ -1700,11 +1726,11 @@ function renderSalute(){const H=D.salute||{obiettivo:10000,giorni:[]},G=H.giorni
   if(!u){setHTML('salute',empty('Ancora nessun dato da Apple Salute: configura il Comando Rapido sull’iPhone.'));return}
   const gg=[];for(let k=6;k>=0;k--){const d=new Date(D.oggi+'T12:00');d.setDate(d.getDate()-k);const i=iso(d);gg.push({i,r:G.find(g=>g.data===i)||{}})}
   const graf=(titolo,campo,min,fmt)=>{const mx=Math.max(min,...gg.map(x=>n(x.r[campo])));return`<div><b>${titolo}</b><div class="vol v7">${gg.map(x=>{const v=n(x.r[campo]);return`<div class="${v>=min?'cur':''}" title="${dmy(x.i)}: ${v?fmt(v):'nessun dato'}"><i style="height:${Math.round(v/mx*100)}%"></i><small>${GG[new Date(x.i+'T12:00').getDay()]}</small></div>`}).join('')}</div></div>`};
-  setHTML('salute',`<div class="stats"><button type="button" data-obiettivo><small>👣 Passi</small><strong>${n(u.passi)?mig(u.passi):'—'}</strong><span>obiettivo ${mig(ob)} · cambia</span></button>
+  setHTML('salute',`<div class="stats mini"><button type="button" data-obiettivo><small>👣 Passi</small><strong>${n(u.passi)?mig(u.passi):'—'}</strong><span>obiettivo ${mig(ob)} · cambia</span></button>
     <div><small>😴 Sonno</small><strong>${n(u.sonno_ore)?ore(u.sonno_ore):'—'}</strong><span>${u.a_letto&&u.sveglia?esc(u.a_letto)+' → '+esc(u.sveglia):''}</span></div>
     <div><small>❤️ Battito a riposo</small><strong>${n(u.battito_riposo)||'—'}</strong><span>bpm</span></div>
     <div><small>🔥 Calorie attive</small><strong>${n(u.calorie_attive)?mig(u.calorie_attive):'—'}</strong><span>kcal</span></div></div>
-    <div class="grafici">${graf('Passi · 7 giorni','passi',ob,mig)}${graf('Sonno · 7 giorni (rosso da '+obS+' h)','sonno_ore',obS,ore)}</div>`)}
+    ${DESK.matches?`<div class="grafici">${graf('Passi · 7 giorni','passi',ob,mig)}${graf('Sonno · 7 giorni (rosso da '+obS+' h)','sonno_ore',obS,ore)}</div>`:''}`)}
 const lunedi=iso_=>{const d=new Date(iso_+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
 function ultimaVolta(nome,escludi){for(const s of sedute()){if(s.id===escludi)continue;const g=gruppi(s).find(e=>e.nome.toLowerCase()===nome.toLowerCase());if(g)return{data:s.data,sets:g.sets}}return null}
 function recordDi(nome){let best=null,e1=0;const n=nome.trim().toLowerCase();
@@ -2070,10 +2096,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 /* ---------- desktop: le stesse card divise in colonne ---------- */
 const COLONNE={oggi:[['conf','lez','agenda','soldiHome'],['nond','scadHome'],['anelli','smarco','sett','evid']],fare:[['scad'],['prom'],['prossimi','week','ask','apps']],
   acc:[['pds','quadro','storico'],['esami','timer'],['studio','turni','serv','cal','appsAcc']],
-  gym:[['scheda','oggi','diario'],['wgym','cardio','vol','rec'],['anelli7','salute','piano']],
-  tg:[['tgT'],['tgD']],set:[['aspetto','obiettivi','licenze','orario','info'],['azioni','notifiche','stato']]};
-const DENTRO={scheda:'schedaTxt',lez:'lezHome',week:'weekOggi',conf:'confCard',agenda:'agenda',prossimi:'impegni',scad:'scad',prom:'prom',scadHome:'scadHome',nond:'nond',sett:'sett',evid:'evid',azioni:'setAzioni',soldiHome:'soldiHome',anelli:'anelli',timer:'timer',studio:'studio',storico:'storico',anelli7:'anelli7',ask:'askF',apps:'apps',
-  pds:'pds',esami:'esami',turni:'turni',quadro:'quadro',serv:'servizio',cal:'cal',appsAcc:'appsAcc',oggi:'allen',diario:'diario',wgym:'weekGym',cardio:'cardio',vol:'vol',rec:'rec',salute:'salute',piano:'piano',
+  gym:[['scheda'],['oggi','wgym','diario'],['cardio','salute']],
+  tg:[['tgT'],['tgD']],set:[['aspetto','obiettivi','licenze','orario','info'],['azioni','notifiche','stato','piano']]};
+const DENTRO={scheda:'schedaTxt',lez:'lezHome',week:'weekOggi',conf:'confCard',agenda:'agenda',prossimi:'impegni',scad:'scad',prom:'prom',scadHome:'scadHome',nond:'nond',sett:'sett',evid:'evid',azioni:'setAzioni',soldiHome:'soldiHome',anelli:'anelli',timer:'timer',studio:'studio',storico:'storico',ask:'askF',apps:'apps',
+  pds:'pds',esami:'esami',turni:'turni',quadro:'quadro',serv:'servizio',cal:'cal',appsAcc:'appsAcc',oggi:'allen',diario:'diario',wgym:'weekGym',cardio:'cardio',salute:'salute',piano:'piano',
   tgT:'tgTrading',tgD:'tgDrop',aspetto:'setAspetto',obiettivi:'setObiettivi',licenze:'setLicenze',orario:'setOrario',info:'setInfo',notifiche:'setNotifiche',stato:'setStato'};
 const CARD={smarco:$('smarcoBox')};Object.keys(DENTRO).forEach(k=>{const e=$(DENTRO[k]);CARD[k]=e&&e.closest('.c')||document.createElement('div')});
 Object.keys(CARD).forEach(k=>{if(k!=='smarco')CARD[k].dataset.d=k});

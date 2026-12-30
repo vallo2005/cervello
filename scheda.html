@@ -134,7 +134,24 @@ nav a{min-height:54px;display:grid;place-items:center;font:600 clamp(12px,3.5vw,
 .exh>div:only-child{grid-column:1/-1}.er{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.en{text-align:left;background:none;border:0;min-height:52px;display:grid;gap:2px;padding:4px 0;color:var(--ink)}.er.on .en b{color:var(--acc)}.ea{height:46px;border-radius:9px;border:1px solid var(--line);background:var(--p2);font-size:18px;color:var(--ink)}.ea:disabled{opacity:.3}.eh{padding:14px 0 4px}.ef{display:grid;gap:12px;background:var(--p2);border-radius:12px;padding:14px;margin-bottom:10px}.ef .btn{background:var(--bg)}.ef .btn.pri{background:var(--acc)}.ed input,.ed select{width:100%;min-width:0}.ed .ok{position:sticky;bottom:0}.chs{display:flex;min-height:54px;gap:8px;overflow-x:auto;padding-bottom:4px}.chs .btn{flex:none}.va .nf{display:grid;place-items:center;aspect-ratio:1;font-size:13px;color:var(--mut)}#dlg .ed{align-self:stretch;align-content:start}
 .fx{display:grid;gap:12px}.chk.on[data-a=bk] span:last-child{text-decoration:none;color:var(--ink)}.go{border:1px solid var(--acc);border-radius:12px;padding:14px;background:var(--p2)}.cell .bk{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--acc)}.cell.ok .bk{background:var(--on)}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0}
-</style></head><body>
+
+/* dentro la pagina Workout di Cervello (scheda.html?embed=1): niente copertina, niente barra in basso, colori di Cervello */
+html.embed,html.embed body{background:transparent!important}html.embed body{padding-bottom:0}html.embed{scroll-behavior:auto}
+html.embed #hero,html.embed #profile,html.embed #cerv,html.embed nav{display:none!important}
+html.embed main{max-width:none;padding:0;gap:14px}html.embed .card{box-shadow:none}
+html.embed.auto-h #rest{position:absolute;bottom:auto;top:calc(var(--vt,0px) + var(--vh,100vh) - 86px)}
+html.embed.auto-h #toast{position:absolute;top:calc(var(--vt,0px) + 14px)}
+html.embed.auto-h #dlg{position:absolute;inset:auto 0 auto 0;top:var(--vt,0px);height:var(--vh,100vh)}
+html.embed.auto-h #dlg .show{max-height:calc(var(--vh,100dvh) - 36px)}
+</style><script>
+if(/[?&]embed=1/.test(location.search)){document.documentElement.classList.add('embed');
+  /* prende i colori della pagina Workout di Cervello */
+  window.CERV_TEMA=()=>{try{const b=parent.document.body,c=parent.getComputedStyle(b),v=k=>c.getPropertyValue(k).trim(),r=document.documentElement,dark=b.classList.contains('dark');
+    if(dark)delete r.dataset.theme;else r.dataset.theme='light';
+    [['--acc','--a1'],['--acct','--a1'],['--p','--card'],['--p2','--paper2'],['--bg','--paper'],['--ink','--ink'],['--mut','--mut'],['--line','--line']].forEach(([a,k])=>{const x=v(k);if(x)r.style.setProperty(a,x)});
+    r.style.setProperty('--on','#fff');r.style.setProperty('--glow','transparent')}catch(e){}};
+  CERV_TEMA()}
+</script></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="bS" x2="1"><stop stop-color="#59616d"/><stop offset=".6" stop-color="#2b3038"/><stop offset="1" stop-color="#808b9b"/></linearGradient><radialGradient id="bM" cx=".42" cy=".28" r=".85"><stop stop-color="#d3dbe6"/><stop offset=".38" stop-color="#818b99"/><stop offset="1" stop-color="#2f353e"/></radialGradient><radialGradient id="bL" cx=".45" cy=".35" r=".8"><stop stop-color="#ffd27a"/><stop offset=".4" stop-color="#fb8a24"/><stop offset="1" stop-color="#c63d00"/></radialGradient><radialGradient id="bH" cx=".4" cy=".25" r=".8"><stop stop-color="#e3e9f1"/><stop offset=".4" stop-color="#77818f"/><stop offset="1" stop-color="#242931"/></radialGradient><pattern id="bF" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M0 0H3.2" stroke="#0a0c10" stroke-width=".8" opacity=".38"/></pattern><filter id="bG" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="6"/></filter></defs></svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mA" x2="1" y2="1"><stop stop-color="var(--m1)"/><stop offset="1" stop-color="var(--m2)"/></linearGradient><linearGradient id="mF" x2="1" y2="1"><stop stop-color="var(--m3)"/><stop offset="1" stop-color="var(--m4)"/></linearGradient><linearGradient id="mH" x2="1" y2="1"><stop stop-color="#ffa45c"/><stop offset="1" stop-color="#e85f06"/></linearGradient><linearGradient id="mP" x2="0" y2="1"><stop stop-color="var(--rub1)"/><stop offset="1" stop-color="var(--m4)"/></linearGradient><radialGradient id="mR"><stop stop-color="var(--rub1)"/><stop offset="1" stop-color="var(--rub2)"/></radialGradient></defs></svg>
 <main>
@@ -945,7 +962,7 @@ window.claude={use:async n=>n==='mcp'?mcp:n==='db'?db:null};
 window.CERVELLO={load,
   async done(id,R,GYM){await load(true);const S=(D.allenDiario||{}).sedute||[],gym=x=>x.data===R.data&&/palestra|forza|\bpesi\b/i.test(x.attivita);
     const own=S.find(x=>String(x.id)===id),same=S.find(x=>gym(x)&&!(x.serie||[]).length),r=own||same||{};
-    await ch('salvaSeduta',{id:String(r.id||id),data:R.data,attivita:r.attivita||GYM,note:R.note,durata:r.durata||'',serie:R.serie.map(({esercizio,serie,rip,kg})=>({esercizio,serie,rip,kg,rpe:''}))})}};
+    await ch('salvaSeduta',{id:String(r.id||id),data:R.data,attivita:r.attivita||GYM,note:R.note,durata:r.durata||'',serie:R.serie.map(({esercizio,serie,rip,kg})=>({esercizio,serie,rip,kg,rpe:''}))});try{parent.aggiorna&&parent.aggiorna(800)}catch(e){}}};
 /* i link interni devono scorrere la scheda, non ricaricare Cervello */
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView({behavior:'smooth'})}});
 /* il programma sta in un file privato su Drive, non in questo codice pubblico */
