@@ -1059,6 +1059,8 @@ const GIORNI=['','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato
 const GG=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
 let D=null;
 const $=id=>document.getElementById(id);
+/* scritture sicure: se la card non esiste non succede nulla (una card mancante non blocca le altre) */
+const setText=(id,v)=>{const e=$(id);if(e)e.textContent=v},setHTML=(id,v)=>{const e=$(id);if(e)e.innerHTML=v},setP=(id,k,v)=>{const e=$(id);if(e)e[k]=v};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dmy=i=>i?String(i).slice(8,10)+'/'+String(i).slice(5,7):'';
 const ic=(n,c='')=>`<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
@@ -1215,29 +1217,29 @@ function rigaScad(s){const g=giorniDa(s.data),u=g<=3?'ur':g<=14?'ua':'ug';
   const q=g<0?'scaduta da '+-g+' gg':g===0?'oggi':g===1?'domani':'tra '+g+' gg';
   return`<div class="row scad ${u}"><button type="button" class="chk" data-done="Scadenze:${esc(s.id)}" aria-label="Fatta: ${esc(s.testo)}">${ic('check')}</button><div class="t" data-edit="Scadenze:${esc(s.id)}"><b>${esc(s.testo)}</b><span>entro ${new Date(s.data+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'short',year:s.data.slice(0,4)===D.oggi.slice(0,4)?undefined:'numeric'})}${ripetiTxt_(s.ripeti)?' · '+ripetiTxt_(s.ripeti):''}</span></div><span class="quando">${q}</span></div>`}
 function renderScadenze(){const L=scadOrd();
-  $('scad').innerHTML=L.length?L.map(rigaScad).join(''):empty('Nessuna scadenza. Aggiungine una con +.');
-  $('scadN').textContent=L.length?L.length+' apert'+(L.length===1?'a':'e'):'';
-  $('scadHome').innerHTML=(L.length?L.slice(0,3).map(rigaScad).join(''):empty('Nessuna scadenza in vista.'))+(L.length?`<button type="button" class="mini" data-go="fare">Vedi tutte${L.length>3?' ('+L.length+')':''} →</button>`:'')}
+  setHTML('scad',L.length?L.map(rigaScad).join(''):empty('Nessuna scadenza. Aggiungine una con +.'));
+  setText('scadN',L.length?L.length+' apert'+(L.length===1?'a':'e'):'');
+  setHTML('scadHome',(L.length?L.slice(0,3).map(rigaScad).join(''):empty('Nessuna scadenza in vista.'))+(L.length?`<button type="button" class="mini" data-go="fare">Vedi tutte${L.length>3?' ('+L.length+')':''} →</button>`:''))}
 function renderPromemoria(){const sel=listaSel(),P=(D.promemoria||[]).filter(x=>x.fatto!=='si'),S=D.spesa||[],daPrendere=S.filter(x=>x.preso!=='si').length;
   const nota=id=>id==='spesa'?daPrendere:P.filter(x=>x.lista===id).length;
-  $('listeChips').innerHTML=listeOrd().map(l=>{const n=nota(l.id);return`<button type="button" data-lista="${esc(l.id)}" aria-pressed="${l.id===sel}">${esc(l.nome)}${n?' <b>'+n+'</b>':''}</button>`}).join('');
-  $('promIn').placeholder='+ '+nomeLista(sel)+': scrivi e invia';
-  $('spesaBtn').hidden=!daPrendere;$('spesaBtn').textContent='🛒 '+daPrendere;$('spesaBtn').setAttribute('aria-label','Da comprare: '+daPrendere);
+  setHTML('listeChips',listeOrd().map(l=>{const n=nota(l.id);return`<button type="button" data-lista="${esc(l.id)}" aria-pressed="${l.id===sel}">${esc(l.nome)}${n?' <b>'+n+'</b>':''}</button>`}).join(''));
+  setP('promIn','placeholder','+ '+nomeLista(sel)+': scrivi e invia');
+  setP('spesaBtn','hidden',!daPrendere);setText('spesaBtn','🛒 '+daPrendere);$('spesaBtn').setAttribute('aria-label','Da comprare: '+daPrendere);
   if(sel==='spesa'){const L=S.slice().sort((a,b)=>(a.preso==='si')-(b.preso==='si'));
-    $('prom').innerHTML=L.length?L.map(x=>`<div class="row ${x.preso==='si'?'preso':''}"><button type="button" class="chk ${x.preso==='si'?'on':''}" data-spesa="${esc(x.id)}" aria-pressed="${x.preso==='si'}" aria-label="Preso: ${esc(x.cosa)}">${ic('check')}</button><div class="t"><b>${esc(x.cosa)}</b></div><button type="button" class="x" data-spesadel="${esc(x.id)}" aria-label="Togli ${esc(x.cosa)}">${ic('x')}</button></div>`).join('')
-      +(L.length>daPrendere?'<button type="button" class="mini" data-spesapulisci>Togli quelli presi</button>':''):empty('Lista vuota.');return}
+    setHTML('prom',L.length?L.map(x=>`<div class="row ${x.preso==='si'?'preso':''}"><button type="button" class="chk ${x.preso==='si'?'on':''}" data-spesa="${esc(x.id)}" aria-pressed="${x.preso==='si'}" aria-label="Preso: ${esc(x.cosa)}">${ic('check')}</button><div class="t"><b>${esc(x.cosa)}</b></div><button type="button" class="x" data-spesadel="${esc(x.id)}" aria-label="Togli ${esc(x.cosa)}">${ic('x')}</button></div>`).join('')
+      +(L.length>daPrendere?'<button type="button" class="mini" data-spesapulisci>Togli quelli presi</button>':''):empty('Lista vuota.'));return}
   // le voci di una lista che non esiste più finiscono in "Altro"
   const ids=listeOrd().map(l=>l.id),L=P.filter(x=>(ids.includes(x.lista)?x.lista:'altro')===sel);
-  $('prom').innerHTML=L.length?L.map(x=>`<div class="row"><button type="button" class="chk" data-done="Promemoria:${esc(x.id)}" aria-label="Fatto: ${esc(x.testo)}">${ic('check')}</button><div class="t" data-edit="Promemoria:${esc(x.id)}"><b>${esc(x.testo)}</b></div><button type="button" class="x" data-del="Promemoria:${esc(x.id)}" aria-label="Elimina">${ic('x')}</button></div>`).join(''):empty('Niente in questa lista.')}
+  setHTML('prom',L.length?L.map(x=>`<div class="row"><button type="button" class="chk" data-done="Promemoria:${esc(x.id)}" aria-label="Fatto: ${esc(x.testo)}">${ic('check')}</button><div class="t" data-edit="Promemoria:${esc(x.id)}"><b>${esc(x.testo)}</b></div><button type="button" class="x" data-del="Promemoria:${esc(x.id)}" aria-label="Elimina">${ic('x')}</button></div>`).join(''):empty('Niente in questa lista.'))}
 function salvaRigaQ(sh,o){modifica('salva:'+sh+':'+o.id,{k:'salva',fn:'salvaV2',args:[sh,o]})}
 function aggiungiProm(testo,lista){testo=testo.slice(0,200);
   if(lista==='spesa')salvaRigaQ('Spesa',{id:nuovoId('sp'),cosa:testo.slice(0,120),preso:''});
   else salvaRigaQ('Promemoria',{id:nuovoId('pm'),testo,lista,fatto:'',fatto_il:''})}
 function gestisciListe(){const L=listeOrd();
-  $('sheet').innerHTML='<h3>Liste</h3><div id="gliste">'+L.map((l,i)=>`<div class="gl"><input data-lnome="${esc(l.id)}" value="${esc(l.nome)}" aria-label="Nome della lista"><button type="button" class="ib" data-lsu="${i}" ${i?'':'disabled'} aria-label="Sposta su">↑</button><button type="button" class="ib" data-lsu="${i+1}" ${i<L.length-1?'':'disabled'} aria-label="Sposta giù">↓</button></div>`).join('')
-    +'</div><form class="askrow" id="lnewF"><input id="lnew" placeholder="Nuova lista" autocomplete="off"><button class="btn" type="submit" aria-label="Crea">'+ic('plus')+'</button></form>';
-  $('lnewF').onsubmit=e=>{e.preventDefault();const n=$('lnew').value.trim().slice(0,40);if(!n)return;const id=nuovoId('l');store.set('lista',id);
-    salvaRigaQ('Liste',{id,nome:n,ordine:Math.max(0,...listeOrd().map(l=>Number(l.ordine)||0))+1});gestisciListe()};
+  setHTML('sheet','<h3>Liste</h3><div id="gliste">'+L.map((l,i)=>`<div class="gl"><input data-lnome="${esc(l.id)}" value="${esc(l.nome)}" aria-label="Nome della lista"><button type="button" class="ib" data-lsu="${i}" ${i?'':'disabled'} aria-label="Sposta su">↑</button><button type="button" class="ib" data-lsu="${i+1}" ${i<L.length-1?'':'disabled'} aria-label="Sposta giù">↓</button></div>`).join('')
+    +'</div><form class="askrow" id="lnewF"><input id="lnew" placeholder="Nuova lista" autocomplete="off"><button class="btn" type="submit" aria-label="Crea">'+ic('plus')+'</button></form>');
+  setP('lnewF','onsubmit',e=>{e.preventDefault();const n=$('lnew').value.trim().slice(0,40);if(!n)return;const id=nuovoId('l');store.set('lista',id);
+    salvaRigaQ('Liste',{id,nome:n,ordine:Math.max(0,...listeOrd().map(l=>Number(l.ordine)||0))+1});gestisciListe()});
   $('sheet').querySelectorAll('[data-lnome]').forEach(i=>i.onchange=()=>{const l=listeOrd().find(x=>x.id===i.dataset.lnome),n=i.value.trim().slice(0,40);if(l&&n)salvaRigaQ('Liste',{id:l.id,nome:n,ordine:l.ordine})});
   if(!$('dlg').open)$('dlg').showModal()}
 function spostaLista(i){const L=listeOrd();if(i<1||i>=L.length)return;[L[i-1],L[i]]=[L[i],L[i-1]];
@@ -1295,7 +1297,12 @@ function vociDel(data){const v=[];
   (D.impegni||[]).filter(i=>i.data===data&&!(i.categoria==='Franchigia'&&inLic(data))).forEach(i=>metti(i.ora,i.titolo,i.categoria===CAT_Q?'qu':'ev',i.categoria,i.fine,i.id));
   (D.turni||[]).filter(t=>t.data===data).forEach(t=>metti(t.ora,t.tipo,'tu',t.note));
   quadroDel(data).forEach(q=>{const m=String(q).match(/^(\d{1,2}[:.]\d\d)\s*(.*)$/);metti(m?m[1]:'',m?m[2]:q,'qu','Quadro Kydoimos')});
-  googleDel(data).forEach(e=>metti(e.ora,e.titolo,'ev','Google Calendar',e.fine));
+  const minuti=o=>{o=hhmm(o);return o?+o.slice(0,2)*60+ +o.slice(3):null};
+  googleDel(data).forEach(e=>{const t=String(e.titolo||'').replace(' ★','').trim(),m=minuti(e.ora);
+    /* stesso evento già negli Impegni (stessa ora ±15 min, titolo contenuto): tieni l'impegno e segna "anche in Calendar" */
+    const dup=m==null?null:v.find(x=>x.id&&x.s!=='Google Calendar'&&minuti(x.o)!=null&&Math.abs(minuti(x.o)-m)<=15&&t&&(norma(x.t).includes(norma(t))||norma(t).includes(norma(x.t))));
+    if(dup){if(!/anche in Calendar/.test(dup.s))dup.s=(dup.s?dup.s+' · ':'')+'anche in Calendar';return}
+    metti(e.ora,e.titolo,'ev','Google Calendar',e.fine)});
   lezioniDel(data,v).forEach(l=>{if(!v.some(x=>x.o===l.o&&norma(x.t)===norma(l.t)&&x.k!=='ac'))v.push(l)});
   return v.sort((a,b)=>(a.o||'99').localeCompare(b.o||'99'))}
 /* orario lezioni: valido dal/al del periodo, niente lezioni in licenza; il Quadro ha la precedenza (lezione "sostituita") */
@@ -1328,10 +1335,10 @@ function franchigiaInCorso(){const t=Date.now();
     const a=new Date(f.data+'T'+f.uscita).getTime(),b=new Date(f.rientro_data+'T'+f.rientro_ora).getTime();if(t>=a&&t<b)return{f,min:Math.ceil((b-t)/60000)}}return null}
 const tra_=m=>m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+'m';
 function renderProssima(){if(!D)return;const n=new Date(),hm=oraOra();
-  $('dataTxt').textContent=n.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+  setText('dataTxt',n.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}));
   const V=vociDel(iso(n)),T=V.filter(x=>x.o&&!x.sost),corso=T.filter(x=>x.o<=hm&&hm<fineDi(x)).pop(),p=T.find(x=>x.o>hm),senza=V.find(x=>!x.o);
   const nome=x=>x.t.split(' @ ')[0],luogo=x=>x.t.split(' @ ')[1],min=o=>Number(o.slice(0,2))*60+Number(o.slice(3));
-  const box=(a,b,c)=>$('prossima').innerHTML=(a?`<small>${a}</small>`:'')+`<b>${esc(b)}</b>`+(c?`<span>${esc(c)}</span>`:'');
+  const box=(a,b,c)=>setHTML('prossima',(a?`<small>${a}</small>`:'')+`<b>${esc(b)}</b>`+(c?`<span>${esc(c)}</span>`:''));
   const fr=franchigiaInCorso();
   if(fr)box('Franchigia','Rientro tra '+tra_(fr.min),'alle '+fr.f.rientro_ora+(fr.f.rientro_data!==iso(n)?' · '+giornoTxt(fr.f.rientro_data):'')+' · scelta '+fr.f.scelta);
   else if(corso)box('In corso',nome(corso),(corso.fine?'fino alle '+corso.fine:'dalle '+corso.o)+(luogo(corso)?' · '+luogo(corso):'')+(p?' · poi '+p.o+' '+nome(p):''));
@@ -1342,16 +1349,16 @@ function renderLez(){const c=$('lezCard');if(!c||!D)return;if(!(D.orario||[]).le
   const hm=oraOra();let g=D.oggi,L=[];for(let k=0;k<8&&!L.length;k++){g=piuGiorni(D.oggi,k);L=vociDel(g).filter(x=>x.k==='ac')}
   if(!L.length){c.style.display='none';return}c.style.display='';
   const oggi=g===D.oggi,pr=L.find(x=>!x.sost&&(!oggi||hm<fineDi(x))),nm=x=>x.t.split(' @ ')[0];
-  $('lezHome').innerHTML=(pr?`<span class="lezb"><small>${oggi&&pr.o<=hm?'In corso':'Prossima lezione'}${oggi?'':' · '+giornoTxt(g)}</small><b>${esc(nm(pr))}</b>${pr.o}–${pr.fine}${pr.aula?' · aula '+esc(pr.aula):''}</span>`:'')
-    +L.map(x=>rigaVoce(Object.assign({},x,{id:''}))).join('')}
+  setHTML('lezHome',(pr?`<span class="lezb"><small>${oggi&&pr.o<=hm?'In corso':'Prossima lezione'}${oggi?'':' · '+giornoTxt(g)}</small><b>${esc(nm(pr))}</b>${pr.o}–${pr.fine}${pr.aula?' · aula '+esc(pr.aula):''}</span>`:'')
+    +L.map(x=>rigaVoce(Object.assign({},x,{id:''}))).join(''))}
 setInterval(()=>{try{renderProssima();renderNond();renderLez()}catch(e){}},20000);
 /* agenda: oggi e domani, oppure il giorno scelto nella settimana */
 let GIORNO=null;
 const rigaVoce=a=>`<div class="row${a.sost?' sost':''}"><span class="tm">${esc(a.o||'—')}</span><span class="dot k-${a.k}"></span><div class="t"><b>${esc(a.t)}</b><span>${esc(a.s||'')}</span></div>${a.id?`<button class="x" data-del="Impegni:${esc(a.id)}" aria-label="Elimina">${ic('x')}</button>`:''}</div>`;
 const allenDel=d=>(D.allenPiano||[]).filter(p=>Number(p.giorno)===gsett(d));
 function renderAgenda(){if(GIORNO&&(GIORNO<=D.oggi||GIORNO>piuGiorni(D.oggi,6)))GIORNO=null;
-  const g=GIORNO,el=$('agenda');$('agendaOggi').hidden=!g;
-  $('agendaTit').textContent=g?'Agenda di '+new Date(g+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric'}):'Agenda di oggi e domani';
+  const g=GIORNO,el=$('agenda');setP('agendaOggi','hidden',!g);
+  setText('agendaTit',g?'Agenda di '+new Date(g+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric'}):'Agenda di oggi e domani');
   if(g){const altre=scadOrd().filter(s=>s.data===g).map(s=>({o:'',t:s.testo,k:'sc',s:'Scadenza'})).concat(allenDel(g).map(p=>({o:hhmm(p.ora),t:p.attivita,k:'al',s:'Allenamento'})));
     const V=vociDel(g).concat(altre).sort((a,b)=>(a.o||'99').localeCompare(b.o||'99'));el.innerHTML=(inLic(g)?LIC_BADGE:'')+(V.length?V.map(rigaVoce).join(''):empty('Niente in programma.'));return}
   const og=vociDel(D.oggi),dom=vociDel(piuGiorni(D.oggi,1));
@@ -1361,7 +1368,7 @@ function renderSett(){let h='';const sc=scadOrd();
     if(sc.some(s=>s.data===d))tipi.push('sc');if(allenDel(d).length)tipi.push('al');
     const x=new Date(d+'T12:00'),rt=etichetta(d).c;
     h+=`<button type="button" class="sg ${k?'':'oggi'}" data-giorno="${d}" aria-pressed="${d===(GIORNO||D.oggi)}" aria-label="${x.toLocaleDateString('it-IT',{weekday:'long',day:'numeric'})}${rt?', '+rt:''}"><small>${GG[x.getDay()]}</small><b>${x.getDate()}</b><i>${tipi.map(t=>`<span class="k-${t}"></span>`).join('')}</i><em class="${etichetta(d).lic?'lic':''}">${esc(rt)}</em></button>`}
-  $('sett').innerHTML=h}
+  setHTML('sett',h)}
 /* azioni di oggi: mail importanti, voci fisse (mensa, quadro) e quelle create in Impostazioni */
 const LINK_QUADRO='https://49-12-20-182.sslip.io/kydoimos/';
 function azioniOggi(){const oggi=D.oggi,hm=oraOra(),g=String(gsett(oggi)),A=D.azioni||[],fatta=id=>A.some(a=>a.id===id&&a.fatto_il===oggi),out=[];
@@ -1379,8 +1386,8 @@ function azioniOggi(){const oggi=D.oggi,hm=oraOra(),g=String(gsett(oggi)),A=D.az
     const o=hhmm(a.ora);
     out.push({id:a.id,ico:'📌',titolo:a.nome,sotto:o?(hm>o?'era entro le ':'entro le ')+o:'da fare oggi',link,apri:'Apri',tardi:o&&hm>o})});
   return out}
-function renderNond(){if(!D)return;const L=azioniOggi();$('nondN').textContent=L.length;$('nondN').hidden=!L.length;
-  $('nond').innerHTML=L.length?L.map(a=>`<div class="az ${a.tardi?'tardi':''}"><span class="ico">${a.ico}</span><div class="t"><b>${esc(a.titolo)}</b><span>${esc(a.sotto)}</span></div>${a.link?`<a class="btn ghost" href="${esc(a.link)}" target="_blank" rel="noopener">${a.apri}</a>`:''}<button type="button" class="chk" data-fattoggi="${esc(a.id)}" aria-label="Fatto oggi: ${esc(a.titolo)}" title="Fatto oggi">${ic('check')}</button></div>`).join(''):empty('Tutto fatto ✅')}
+function renderNond(){if(!D)return;const L=azioniOggi();setText('nondN',L.length);setP('nondN','hidden',!L.length);
+  setHTML('nond',L.length?L.map(a=>`<div class="az ${a.tardi?'tardi':''}"><span class="ico">${a.ico}</span><div class="t"><b>${esc(a.titolo)}</b><span>${esc(a.sotto)}</span></div>${a.link?`<a class="btn ghost" href="${esc(a.link)}" target="_blank" rel="noopener">${a.apri}</a>`:''}<button type="button" class="chk" data-fattoggi="${esc(a.id)}" aria-label="Fatto oggi: ${esc(a.titolo)}" title="Fatto oggi">${ic('check')}</button></div>`).join(''):empty('Tutto fatto ✅'))}
 function fattoOggi(id){salvaRigaQ('Azioni',id.startsWith('mail_')?{id,tipo:'mail',fatto_il:D.oggi}:id.startsWith('fr_')?{id,tipo:'avviso',fatto_il:D.oggi}:{id,fatto_il:D.oggi});toast('Fatto per oggi')}
 function listaUtile(){const P=(D.promemoria||[]).filter(x=>x.fatto!=='si'),n=id=>id==='spesa'?(D.spesa||[]).filter(x=>x.preso!=='si').length:P.filter(x=>x.lista===id).length;
   const lic=(D.smarco||[]).find(x=>/licenza/i.test(x.nome)),mancano=lic?giorniDa(lic.data):99;
@@ -1391,8 +1398,8 @@ function listaUtile(){const P=(D.promemoria||[]).filter(x=>x.fatto!=='si'),n=id=
 function listaEvid(){let s=null;try{s=JSON.parse(store.get('evid')||'null')}catch(e){}return s&&s.g===D.oggi&&listeOrd().some(l=>l.id===s.l)?s.l:listaUtile()}
 function renderEvid(){const sel=listaEvid(),ids=listeOrd().map(l=>l.id);
   const L=sel==='spesa'?(D.spesa||[]).filter(x=>x.preso!=='si').map(x=>({t:x.cosa,b:`data-spesa="${esc(x.id)}"`})):(D.promemoria||[]).filter(x=>x.fatto!=='si'&&(ids.includes(x.lista)?x.lista:'altro')===sel).map(x=>({t:x.testo,b:`data-done="Promemoria:${esc(x.id)}"`}));
-  if(document.activeElement!==$('evidSel'))$('evidSel').innerHTML=listeOrd().map(l=>`<option value="${esc(l.id)}" ${l.id===sel?'selected':''}>${esc(l.nome)}</option>`).join('');
-  $('evid').innerHTML=(L.length?L.slice(0,8).map(x=>`<div class="row"><button type="button" class="chk" ${x.b} aria-label="Fatto: ${esc(x.t)}">${ic('check')}</button><div class="t"><b>${esc(x.t)}</b></div></div>`).join(''):empty('Niente in questa lista.'))+(L.length>8?`<button type="button" class="mini" data-go="fare">Altre ${L.length-8} →</button>`:'')}
+  if(document.activeElement!==$('evidSel'))setHTML('evidSel',listeOrd().map(l=>`<option value="${esc(l.id)}" ${l.id===sel?'selected':''}>${esc(l.nome)}</option>`).join(''));
+  setHTML('evid',(L.length?L.slice(0,8).map(x=>`<div class="row"><button type="button" class="chk" ${x.b} aria-label="Fatto: ${esc(x.t)}">${ic('check')}</button><div class="t"><b>${esc(x.t)}</b></div></div>`).join(''):empty('Niente in questa lista.'))+(L.length>8?`<button type="button" class="mini" data-go="fare">Altre ${L.length-8} →</button>`:''))}
 const GIORNI_BREVI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
 function renderAzioniImp(){const A=(D.azioni||[]).filter(a=>a.tipo!=='mail'&&a.tipo!=='avviso'),el=$('setAzioni');if(el.contains(document.activeElement)&&document.activeElement.matches('input'))return;
   const I=imp(),g=a=>String(a.giorni).length===7?'ogni giorno':[...String(a.giorni)].map(n=>GIORNI_BREVI[n-1]).filter(Boolean).join(' ')||'giorni da impostare';
@@ -1411,18 +1418,18 @@ function render(){if(D.impostazioni){IMP_LOC=D.impostazioni;store.set('cervello_
   renderConferme();apriLink();renderPromemoria();renderScadenze();renderImpostazioni();renderProssima();renderAnelli();renderStudio();
   const now=new Date(),h=now.getHours(),today=D.oggi,L=D.link;
   const FR=D.frasi||{};document.querySelectorAll('[data-frase]').forEach(el=>el.textContent=FR[el.dataset.frase]||'');
-  $('saluto').textContent=h<12?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera';
+  setText('saluto',h<12?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera');
 
   /* --- OGGI --- */
   const ag=vociDel(today);renderAgenda();renderSett();renderLez();renderNond();renderEvid();renderAzioniImp();
   const hm=oraOra(),nx=ag.find(a=>a.o&&a.o>hm),ex=D.esami.find(e=>e.giorni>=0);
   {const S=D.soldi||{},k=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
-   $('soldiHome').innerHTML=S.saldo==null&&S.speso==null?empty(S.errore?'Finanze non raggiungibile.':'I dati di Finanze arrivano al prossimo aggiornamento.'):`<button type="button" class="soldih" data-go="fin">${k(S.saldo==null?'—':euro(S.saldo),'saldo')}${k(S.speso==null?'—':euro(S.speso),S.speso_dal?'speso dal '+dmy(S.speso_dal):'speso nel mese')}<i>💶 →</i></button>`}
+   setHTML('soldiHome',S.saldo==null&&S.speso==null?empty(S.errore?'Finanze non raggiungibile.':'I dati di Finanze arrivano al prossimo aggiornamento.'):`<button type="button" class="soldih" data-go="fin">${k(S.saldo==null?'—':euro(S.saldo),'saldo')}${k(S.speso==null?'—':euro(S.speso),S.speso_dal?'speso dal '+dmy(S.speso_dal):'speso nel mese')}<i>💶 →</i></button>`)}
    const AV=(D.avvisiSoldi||[]).filter(x=>!(D.azioni||[]).some(a=>a.id==='avv_'+x.id)).slice(0,2);
    $('soldiHome').insertAdjacentHTML('afterbegin',AV.map(x=>`<div class="az"><span class="ico">⚠️</span><div class="t"><b>${esc(x.oggetto)}</b></div><a class="btn ghost" href="https://mail.google.com/mail/u/0/#inbox/${encodeURIComponent(x.id)}" target="_blank" rel="noopener">Apri</a><button type="button" class="chk" data-avviso="${esc(x.id)}" aria-label="Visto: ${esc(x.oggetto)}">${ic('check')}</button></div>`).join(''));
   renderSoldi();
   const rtOggi=etichetta(today).l;
-  $('tagsOggi').innerHTML=(rtOggi?`<span class="tag${etichetta(today).lic?' lic':''}">${esc(rtOggi)}</span>`:'')+(nx?`<span class="tag solid">${ic('clock')} ${esc(nx.o)} · ${esc(nx.t)}</span>`:'')+(D.pagamenti.length?`<span class="tag warn">${ic('wallet')} ${D.pagamenti.length} da pagare</span>`:'')+(ex?`<span class="tag">${ic('grad')} ${esc(ex.materia)} tra ${ex.giorni} gg</span>`:'');
+  setHTML('tagsOggi',(rtOggi?`<span class="tag${etichetta(today).lic?' lic':''}">${esc(rtOggi)}</span>`:'')+(nx?`<span class="tag solid">${ic('clock')} ${esc(nx.o)} · ${esc(nx.t)}</span>`:'')+(D.pagamenti.length?`<span class="tag warn">${ic('wallet')} ${D.pagamenti.length} da pagare</span>`:'')+(ex?`<span class="tag">${ic('grad')} ${esc(ex.materia)} tra ${ex.giorni} gg</span>`:''));
 
   // settimana corrente (lun-dom) con puntini per impegni/turni/esami
   const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
@@ -1430,61 +1437,61 @@ function render(){if(D.impostazioni){IMP_LOC=D.impostazioni;store.set('cervello_
     const dots=[];if(D.impegni.some(i=>i.data===s)||(s===today&&D.agendaGoogle.length))dots.push('');if(D.turni.some(t=>t.data===s)||(D.quadroProssimi||[]).some(g=>g.data===s&&g.voci.some(v=>v.indexOf('★')>=0)))dots.push('b');if(D.esami.some(e=>e.inizio===s))dots.push('');
     cells.push({g:GG[d.getDay()],n:d.getDate(),cls:(s===today?'today':'')+(inLic(s)?' lic':''),dots:dots.slice(0,3),rt:etichetta(s).l})}
   weekStrip($('weekOggi'),cells);
-  $('meseTxt').textContent=now.toLocaleDateString('it-IT',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
-  $('settTxt').textContent=D.turni[0]?'guardia '+dmy(D.turni[0].data):'';
+  setText('meseTxt',now.toLocaleDateString('it-IT',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase()));
+  setText('settTxt',D.turni[0]?'guardia '+dmy(D.turni[0].data):'');
 
-  $('pagare').innerHTML=D.pagamenti.length?D.pagamenti.map(p=>`<div class="pay"><div class="amt">${p.importo?esc(p.importo)+'€':'—'}</div><div class="t"><b>${esc(p.titolo)}</b><span style="color:var(--ink2);font-size:13px">${esc(p.quando||'')} · non risulta pagato</span></div></div>`).join('')
-    :`<div class="pay ok"><div class="amt">${ic('ccheck','lg')}</div><div class="t"><b>Tutto pagato</b><span style="color:var(--ink2);font-size:13px">Affitto e scadenze sono in regola.</span></div></div>`;
+  setHTML('pagare',D.pagamenti.length?D.pagamenti.map(p=>`<div class="pay"><div class="amt">${p.importo?esc(p.importo)+'€':'—'}</div><div class="t"><b>${esc(p.titolo)}</b><span style="color:var(--ink2);font-size:13px">${esc(p.quando||'')} · non risulta pagato</span></div></div>`).join('')
+    :`<div class="pay ok"><div class="amt">${ic('ccheck','lg')}</div><div class="t"><b>Tutto pagato</b><span style="color:var(--ink2);font-size:13px">Affitto e scadenze sono in regola.</span></div></div>`);
   $('pagare').closest('.c').classList.toggle('nulla',!D.pagamenti.length);
   const qp=[];(D.quadroProssimi||[]).forEach(g=>g.voci.filter(v=>v.indexOf('★')>=0).forEach(v=>{const m=v.match(/^(\d{1,2}:\d{2})\s*(.*)$/);qp.push({data:g.data,ora:m?m[1]:'',titolo:(m?m[2]:v).replace(' ★',''),categoria:'Quadro Kydoimos',b:1})}));
   const fut=D.impegni.filter(i=>i.data>today).concat(qp).concat(D.turni.filter(t=>t.data>today).map(t=>({data:t.data,ora:t.ora,titolo:t.tipo,categoria:t.note,b:1}))).sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora)).slice(0,8);
-  $('impegni').innerHTML=fut.length?fut.map(i=>`<div class="row"><span class="tm">${dmy(i.data)}</span><span class="dot ${i.b?'b':''}"></span><div class="t"><b>${esc(i.titolo)}</b><span>${esc(i.ora||'')} ${esc(i.categoria||'')}</span></div>${i.id?`<button class="x" data-del="Impegni:${i.id}" aria-label="Elimina">${ic('x')}</button>`:''}</div>`).join(''):empty('Niente nei prossimi giorni.');
+  setHTML('impegni',fut.length?fut.map(i=>`<div class="row"><span class="tm">${dmy(i.data)}</span><span class="dot ${i.b?'b':''}"></span><div class="t"><b>${esc(i.titolo)}</b><span>${esc(i.ora||'')} ${esc(i.categoria||'')}</span></div>${i.id?`<button class="x" data-del="Impegni:${i.id}" aria-label="Elimina">${ic('x')}</button>`:''}</div>`).join(''):empty('Niente nei prossimi giorni.'));
   const app=(href,col,icn,n,s)=>`<a class="app" href="${href}" target="_blank" rel="noopener"><span class="ic" style="background:${col}">${ic(icn)}</span><span>${n}<small>${s}</small></span></a>`;
-  $('apps').innerHTML=app(L.FINANZE,'var(--a2)','wallet','Finanze','conti')+app('https://mail.google.com','var(--a1)','mail','Gmail','posta')+app('https://claude.ai/project/01a111fc-0235-706a-8c25-2d9fb5055e93','var(--a2)','scale','Regolamenti','chiedi');
-  $('appsAcc').innerHTML=app(L.BAULICA,'#1b6b47','shield','App Baulica','turni')+app(L.KYDOIMOS,'#9a780f','clip','App Kydoimos','quadro');
+  setHTML('apps',app(L.FINANZE,'var(--a2)','wallet','Finanze','conti')+app('https://mail.google.com','var(--a1)','mail','Gmail','posta')+app('https://claude.ai/project/01a111fc-0235-706a-8c25-2d9fb5055e93','var(--a2)','scale','Regolamenti','chiedi'));
+  setHTML('appsAcc',app(L.BAULICA,'#1b6b47','shield','App Baulica','turni')+app(L.KYDOIMOS,'#9a780f','clip','App Kydoimos','quadro'));
 
   /* --- SMARCOMETRI (licenza, viaggi) --- */
-  $('smarcoBox').innerHTML=(D.smarco||[]).map(S=>{const day=864e5,d0=new Date(S.dal+'T12:00'),d1=new Date(S.data+'T12:00'),td=new Date(today+'T12:00');
+  setHTML('smarcoBox',(D.smarco||[]).map(S=>{const day=864e5,d0=new Date(S.dal+'T12:00'),d1=new Date(S.data+'T12:00'),td=new Date(today+'T12:00');
     const rest=Math.round((d1-td)/day),tot=Math.round((d1-d0)/day),done=Math.min(tot,Math.max(0,Math.round((td-d0)/day)));
     if(rest<-3)return'';
     let g='';for(let k=1;k<=tot;k++){const d=new Date(d0.getTime()+k*day);g+=`<div class="sm-d ${k===tot?'end':k<done?'x':k===done?'t':''}" title="${d.toLocaleDateString('it-IT')}">${k===tot?S.fine:d.getDate()}</div>`}
     const head=`<div class="ch"><h2>${ic(S.icona||'gift')}<span>Smarcometro · ${esc(S.nome)}</span></h2><small>${d1.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})}${S.ora?' · '+S.ora:''}</small></div>`;
     const body=rest>0?`<div class="sm-top"><div class="sm-n">${rest}</div><div class="sm-l"><b>${rest===1?'giorno':'giorni'} · ${esc(S.nome)}</b><span>${done} smarcati su ${tot} · ${Math.round(done/tot*100)}%</span></div></div><div class="sm-bar"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div><div class="sm-grid">${g}</div>`
       :`<div class="sm-top"><div class="sm-n">${S.fine}</div><div class="sm-l"><b>${rest===0?'È oggi!':'Ci sei!'}</b><span>${esc(S.nome)}</span></div></div>`;
-    return`<div class="c s6 smarco ${esc(S.stile||'')}">${head}${body}${S.info?`<div class="sm-info">${esc(S.info)}</div>`:''}</div>`}).join('');
+    return`<div class="c s6 smarco ${esc(S.stile||'')}">${head}${body}${S.info?`<div class="sm-info">${esc(S.info)}</div>`:''}</div>`}).join(''));
   {const nx=(D.smarco||[]).map(S=>({S,r:Math.round((new Date(S.data+'T12:00')-new Date(today+'T12:00'))/864e5)})).filter(x=>x.r>0).sort((a,b)=>a.r-b.r)[0];   // in hero solo il più vicino
    if(nx)$('tagsOggi').innerHTML+=`<span class="tag">${ic(nx.S.icona||'gift')} ${esc(nx.S.nome)} tra ${nx.r} gg</span>`}
 
   renderTelegram();
 
   /* --- ACCADEMIA --- */
-  $('esami').innerHTML=D.esami.length?D.esami.map(e=>`<div class="ex ${e===ex?'prossimo':''} ${e.giorni<0?'past':e.giorni<=10?'urg':''}"><div class="n" style="color:${e.giorni<=10&&e.giorni>=0?'#ffd23f':'#f2d27a'}">${e.giorni<0?'✓':e.giorni}<small style="color:#9fb3a9">${e.giorni<0?'fatto':e.giorni===1?'giorno':'giorni'}</small></div><div class="t"><b style="display:block">${esc(e.materia)}</b><span style="color:#9fb3a9;font-size:13px">${esc(e.tipo)} · ${dmy(e.inizio)}${e.fine?'–'+dmy(e.fine):''}${e.voto?' · voto '+esc(e.voto):''}</span></div><button class="x" data-del="Esami:${e.id}" aria-label="Elimina" style="color:#6f8579">${ic('x')}</button></div>`).join(''):empty('Nessun esame. Aggiungi un esonero con +.');
-  $('qLink').href=L.KYDOIMOS;
+  setHTML('esami',D.esami.length?D.esami.map(e=>`<div class="ex ${e===ex?'prossimo':''} ${e.giorni<0?'past':e.giorni<=10?'urg':''}"><div class="n" style="color:${e.giorni<=10&&e.giorni>=0?'#ffd23f':'#f2d27a'}">${e.giorni<0?'✓':e.giorni}<small style="color:#9fb3a9">${e.giorni<0?'fatto':e.giorni===1?'giorno':'giorni'}</small></div><div class="t"><b style="display:block">${esc(e.materia)}</b><span style="color:#9fb3a9;font-size:13px">${esc(e.tipo)} · ${dmy(e.inizio)}${e.fine?'–'+dmy(e.fine):''}${e.voto?' · voto '+esc(e.voto):''}</span></div><button class="x" data-del="Esami:${e.id}" aria-label="Elimina" style="color:#6f8579">${ic('x')}</button></div>`).join(''):empty('Nessun esame. Aggiungi un esonero con +.'));
+  setP('qLink','href',L.KYDOIMOS);
   const qo=D.quadroOggi||[],qd=D.quadroDomani||[];
   const ql=a=>a.map(q=>{const m=q.match(/^(\d{1,2}[:.]\d{2})\s*(.*)$/);return`<div class="row"><span class="tm">${esc(m?m[1]:'')}</span><div class="t"><b>${esc((m?m[2]:q).replace(' ★',''))}</b></div></div>`}).join('');
-  $('quadro').innerHTML=(qo.length?'<div class="lbl">Oggi</div>'+ql(qo):'')+(qd.length?'<div class="lbl">Domani</div>'+ql(qd):'')+(!qo.length&&!qd.length?empty('Quando esce il quadro di domani ti arriva una notifica e lo trovi qui.'):'');
+  setHTML('quadro',(qo.length?'<div class="lbl">Oggi</div>'+ql(qo):'')+(qd.length?'<div class="lbl">Domani</div>'+ql(qd):'')+(!qo.length&&!qd.length?empty('Quando esce il quadro di domani ti arriva una notifica e lo trovi qui.'):''));
   let tot=0,fat=0;
-  $('pds').innerHTML=D.pds.map(p=>{tot+=p.periodi_tot;fat+=Math.min(p.svolti,p.periodi_tot);const w=p.periodi_tot?Math.min(1,p.svolti/p.periodi_tot):0;
-    return`<div class="row"><div class="t" data-edit="PdS:${p.id}" style="cursor:pointer" title="Tocca per modificare"><b>${esc(p.attivita)}</b><span>${esc(p.categoria)} · ${p.svolti} di ${p.periodi_tot} periodi · modifica</span><div class="bar"><i style="--w:${window._giaReso?w:0}" data-w="${w}"></i></div></div><div class="stepper"><button data-pds="${p.id}:-1" aria-label="Togli un periodo">−</button><button data-pds="${p.id}:1" aria-label="Aggiungi un periodo">+</button></div></div>`}).join('');
-  const pp=tot?Math.round(fat/tot*100):0;$('pdsPct').textContent=pp+'%';$('pdsTot').textContent=fat+' di '+tot+' periodi svolti';
+  setHTML('pds',D.pds.map(p=>{tot+=p.periodi_tot;fat+=Math.min(p.svolti,p.periodi_tot);const w=p.periodi_tot?Math.min(1,p.svolti/p.periodi_tot):0;
+    return`<div class="row"><div class="t" data-edit="PdS:${p.id}" style="cursor:pointer" title="Tocca per modificare"><b>${esc(p.attivita)}</b><span>${esc(p.categoria)} · ${p.svolti} di ${p.periodi_tot} periodi · modifica</span><div class="bar"><i style="--w:${window._giaReso?w:0}" data-w="${w}"></i></div></div><div class="stepper"><button data-pds="${p.id}:-1" aria-label="Togli un periodo">−</button><button data-pds="${p.id}:1" aria-label="Aggiungi un periodo">+</button></div></div>`}).join(''));
+  const pp=tot?Math.round(fat/tot*100):0;setText('pdsPct',pp+'%');setText('pdsTot',fat+' di '+tot+' periodi svolti');
   const nt=D.turni[0];
-  $('tagsAcc').innerHTML=(ex?`<span class="tag solid">${ic('grad')} ${esc(ex.materia)} tra ${ex.giorni} gg</span>`:'')+`<span class="tag">${ic('trend')} PdS ${pp}%</span>`+(nt?`<span class="tag">${ic('shield')} guardia ${dmy(nt.data)}</span>`:'');
+  setHTML('tagsAcc',(ex?`<span class="tag solid">${ic('grad')} ${esc(ex.materia)} tra ${ex.giorni} gg</span>`:'')+`<span class="tag">${ic('trend')} PdS ${pp}%</span>`+(nt?`<span class="tag">${ic('shield')} guardia ${dmy(nt.data)}</span>`:''));
   const cg=D.checklistGuardia;
-  $('turni').innerHTML=(D.turni.length?D.turni.slice(0,5).map(t=>`<div class="row"><span class="tm">${dmy(t.data)}</span><div class="t"><b>${esc(t.tipo)}</b><span>${esc(t.ora||'')} ${esc(t.note||'')}</span></div></div>`).join(''):empty('Nessuna guardia in arrivo.'))+
-    (cg&&cg.voci.length?`<div class="lbl">Checklist del ${dmy(cg.data)}</div>`+cg.voci.map(v=>`<div class="row"><span class="dot g"></span><div class="t" style="font-size:14px">${esc(v)}</div></div>`).join(''):'');
+  setHTML('turni',(D.turni.length?D.turni.slice(0,5).map(t=>`<div class="row"><span class="tm">${dmy(t.data)}</span><div class="t"><b>${esc(t.tipo)}</b><span>${esc(t.ora||'')} ${esc(t.note||'')}</span></div></div>`).join(''):empty('Nessuna guardia in arrivo.'))+
+    (cg&&cg.voci.length?`<div class="lbl">Checklist del ${dmy(cg.data)}</div>`+cg.voci.map(v=>`<div class="row"><span class="dot g"></span><div class="t" style="font-size:14px">${esc(v)}</div></div>`).join(''):''));
   const sv=D.servizio.filter(s=>s.fatto!=='si');
-  $('servizio').innerHTML=sv.length?sv.map(s=>`<div class="row"><span class="tm">${dmy(s.scadenza)}</span><div class="t"><b>${esc(s.titolo)}</b><span>${esc(s.tipo||'')} ${esc(s.note||'')}</span></div><button class="btn ghost" data-done="Servizio:${s.id}">Fatto</button></div>`).join(''):empty('Niente in sospeso.');
-  $('cal').innerHTML=D.calendario.length?D.calendario.map(c=>`<div class="row"><span class="tm">${dmy(c.dal)}</span><div class="t"><b>${esc(c.evento)}</b><span>${c.al?'fino al '+dmy(c.al):''} ${esc(c.note||'')}</span></div><button class="x" data-del="Calendario:${c.id}" aria-label="Elimina">${ic('x')}</button></div>`).join(''):empty('Aggiungi licenze, esercitazioni e periodi.');
+  setHTML('servizio',sv.length?sv.map(s=>`<div class="row"><span class="tm">${dmy(s.scadenza)}</span><div class="t"><b>${esc(s.titolo)}</b><span>${esc(s.tipo||'')} ${esc(s.note||'')}</span></div><button class="btn ghost" data-done="Servizio:${s.id}">Fatto</button></div>`).join(''):empty('Niente in sospeso.'));
+  setHTML('cal',D.calendario.length?D.calendario.map(c=>`<div class="row"><span class="tm">${dmy(c.dal)}</span><div class="t"><b>${esc(c.evento)}</b><span>${c.al?'fino al '+dmy(c.al):''} ${esc(c.note||'')}</span></div><button class="x" data-del="Calendario:${c.id}" aria-label="Elimina">${ic('x')}</button></div>`).join(''):empty('Aggiungi licenze, esercitazioni e periodi.'));
 
   /* --- WORKOUT --- */
   const s=D.allenSett,gp=s.previsti?Math.round(s.fatti/s.previsti*100):0;
   weekStrip($('weekGym'),(s.giorni||[]).map(g=>{const d=new Date(g.data+'T12:00');return{g:GG[d.getDay()],n:d.getDate(),tt:g.fatti+'/'+g.previsti,
     cls:g.previsti&&g.fatti>=g.previsti?'done':g.fatti?'part':(g.data===today?'today':''),dots:[]}}));
-  $('gymPct').textContent=s.fatti+' di '+s.previsti+' sessioni · '+gp+'%';
+  setText('gymPct',s.fatti+' di '+s.previsti+' sessioni · '+gp+'%');
   renderScheda();
-  $('allenData').textContent=GIORNI[new Date(today+'T12:00').getDay()||7];
+  setText('allenData',GIORNI[new Date(today+'T12:00').getDay()||7]);
   const sedOggi=a=>sedute().find(x=>x.data===today&&x.attivita===a.attivita)||sedute().find(x=>x.data===today&&tipoAllen(x.attivita)===tipoAllen(a.attivita));
-  $('allen').innerHTML=D.allenOggi.length?D.allenOggi.map(a=>{const sd=sedOggi(a);return`<div class="row"><button class="chk ${a.fatto?'on':''}" data-gym="${esc(a.attivita)}" aria-pressed="${a.fatto}" aria-label="Segna ${esc(a.attivita)} come fatto" style="width:44px;height:44px;border-radius:12px">${ic('check')}</button><div class="t gtap" data-diario="${esc(a.attivita)}" role="button" tabindex="0" aria-label="Apri il diario di ${esc(a.attivita)}"><b style="font-size:16px">${esc(a.attivita)}</b><span>${esc(a.ora||'')}${a.ora?' · ':''}${a.fatto?'fatto ✓ · ':''}<u>${sd?esc(riassSed(sd)):'apri il diario'}</u></span></div>${ic('chev')}</div>`}).join(''):empty('Giorno di riposo, o piano fisso ancora vuoto.');
+  setHTML('allen',D.allenOggi.length?D.allenOggi.map(a=>{const sd=sedOggi(a);return`<div class="row"><button class="chk ${a.fatto?'on':''}" data-gym="${esc(a.attivita)}" aria-pressed="${a.fatto}" aria-label="Segna ${esc(a.attivita)} come fatto" style="width:44px;height:44px;border-radius:12px">${ic('check')}</button><div class="t gtap" data-diario="${esc(a.attivita)}" role="button" tabindex="0" aria-label="Apri il diario di ${esc(a.attivita)}"><b style="font-size:16px">${esc(a.attivita)}</b><span>${esc(a.ora||'')}${a.ora?' · ':''}${a.fatto?'fatto ✓ · ':''}<u>${sd?esc(riassSed(sd)):'apri il diario'}</u></span></div>${ic('chev')}</div>`}).join(''):empty('Giorno di riposo, o piano fisso ancora vuoto.'));
   // allenamenti di oggi che non sono nel piano fisso (a mano, dal Quadro, dal Watch)
   const nelPiano=new Set(D.allenOggi.map(a=>tipoAllen(a.attivita)));
   $('allen').innerHTML+=sedute().filter(x=>x.data===today&&!nelPiano.has(tipoAllen(x.attivita))).map(x=>`<div class="row gtap" data-seduta="${esc(x.id)}" role="button" tabindex="0"><span class="chk on" style="width:44px;height:44px;border-radius:12px;display:grid;place-items:center">${ic('check')}</span><div class="t"><b style="font-size:16px">${esc(x.attivita)}</b><span>fatto ✓ · <u>${esc(riassSed(x))}</u></span></div>${ic('chev')}</div>`).join('');
@@ -1492,9 +1499,9 @@ function render(){if(D.impostazioni){IMP_LOC=D.impostazioni;store.set('cervello_
   renderSalute();
   renderDiario();
   const fo=D.allenOggi.filter(a=>a.fatto).length;
-  $('tagsGym').innerHTML=`<span class="tag solid">${ic('flame')} settimana ${gp}%</span><span class="tag">${ic('ccheck')} oggi ${fo}/${D.allenOggi.length}</span><span class="tag">🎯 ${sedute().filter(x=>x.data>=lunedi(today)&&x.data<=today).length}/${esc(imp().ob_allen)} allenamenti</span>`;
+  setHTML('tagsGym',`<span class="tag solid">${ic('flame')} settimana ${gp}%</span><span class="tag">${ic('ccheck')} oggi ${fo}/${D.allenOggi.length}</span><span class="tag">🎯 ${sedute().filter(x=>x.data>=lunedi(today)&&x.data<=today).length}/${esc(imp().ob_allen)} allenamenti</span>`);
   const by={};D.allenPiano.forEach(p=>(by[p.giorno]=by[p.giorno]||[]).push(p));
-  $('piano').innerHTML=D.allenPiano.length?Object.keys(by).sort().map(g=>`<div class="row"><span class="tm">${GIORNI[g].slice(0,3)}</span><div class="t">${by[g].map(p=>`<span class="chip">${esc(p.ora?p.ora+' · ':'')}${esc(p.attivita)}<button class="x" data-del="AllenPiano:${p.id}" aria-label="Elimina" style="padding:0">${ic('x')}</button></span>`).join('')}</div></div>`).join(''):empty('Premi + e aggiungi giorno, attività e ora.');
+  setHTML('piano',D.allenPiano.length?Object.keys(by).sort().map(g=>`<div class="row"><span class="tm">${GIORNI[g].slice(0,3)}</span><div class="t">${by[g].map(p=>`<span class="chip">${esc(p.ora?p.ora+' · ':'')}${esc(p.attivita)}<button class="x" data-del="AllenPiano:${p.id}" aria-label="Elimina" style="padding:0">${ic('x')}</button></span>`).join('')}</div></div>`).join(''):empty('Premi + e aggiungi giorno, attività e ora.'));
 
   requestAnimationFrame(()=>document.querySelectorAll('.bar i').forEach(b=>b.style.setProperty('--w',b.dataset.w)));
   window._giaReso=true;
@@ -1533,14 +1540,14 @@ const LISTA={Studio:'studio',Giustifiche:'giustifiche',Spesa:'spesa',Impegni:'im
 function form(sh,o0){const F=FORMS[sh],td=iso(new Date());o0=o0||(sh==='Promemoria'?{lista:listaSel()==='spesa'?'altro':listaSel()}:sh==='Scadenze'?{avvisi:'7,1'}:{});
   const cats=[...new Set((D.pds||[]).map(p=>p.categoria).filter(Boolean))];
   const val=(k,ty)=>o0[k]!=null&&o0[k]!==''?esc(o0[k]):(ty==='date'&&!['fine','al'].includes(k)&&!o0.id?td:'');
-  $('sheet').innerHTML=`<h3>${o0.id?'Modifica':F.t}</h3><form id="frm">`+F.f.map(([k,l,ty])=>`<label for="f_${k}">${l}</label>`+
+  setHTML('sheet',`<h3>${o0.id?'Modifica':F.t}</h3><form id="frm">`+F.f.map(([k,l,ty])=>`<label for="f_${k}">${l}</label>`+
     (ty==='ripeti'?(()=>{const x=leggiRipeti_(o0[k]);return`<div class="riprow"><input id="f_ripeti" type="number" inputmode="numeric" min="1" max="999" placeholder="mai" value="${x?x.n:''}"><select id="f_ripu" aria-label="Unità">${['giorni','settimane','mesi','anni'].map(u=>`<option ${u===(x?x.u:'mesi')?'selected':''}>${u}</option>`).join('')}</select></div>`})()
     :ty==='giorni'?`<div class="gg" id="f_${k}">${GIORNI_BREVI.map((n,i)=>`<label><input type="checkbox" value="${i+1}" ${String(o0[k]||'').includes(String(i+1))?'checked':''}><span>${n}</span></label>`).join('')}</div>`
     :ty==='liste'?`<select id="f_${k}">${listeOrd().filter(x=>x.id!=='spesa').map(x=>`<option value="${esc(x.id)}" ${o0[k]===x.id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>`:Array.isArray(ty)?`<select id="f_${k}">${ty.map(o=>{const v=Array.isArray(o)?o[0]:o,t=Array.isArray(o)?o[1]:o;return`<option value="${v}" ${String(o0[k])===String(v)?'selected':''}>${t}</option>`}).join('')}</select>`
     :ty==='cat'?`<input id="f_${k}" list="dl_cat" value="${val(k)}"><datalist id="dl_cat">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`
     :`<input id="f_${k}" type="${ty||'text'}" ${ty==='number'?'inputmode="numeric" min="0"':''} value="${val(k,ty)}">`)).join('')
-    +`<button class="btn" type="submit">Salva</button>${o0.id&&o0.tipo!=='fissa'?`<button class="btn ghost" type="button" id="frmDel" style="margin-top:8px;color:#c8102e;background:transparent;border:1px solid var(--line);box-shadow:none">Elimina</button>`:''}</form>`;
-  $('frm').onsubmit=e=>{e.preventDefault();const o={};F.f.forEach(([k,,ty])=>{let v=ty==='giorni'?[...$('f_'+k).querySelectorAll(':checked')].map(x=>x.value).join(''):$('f_'+k).value.trim();
+    +`<button class="btn" type="submit">Salva</button>${o0.id&&o0.tipo!=='fissa'?`<button class="btn ghost" type="button" id="frmDel" style="margin-top:8px;color:#c8102e;background:transparent;border:1px solid var(--line);box-shadow:none">Elimina</button>`:''}</form>`);
+  setP('frm','onsubmit',e=>{e.preventDefault();const o={};F.f.forEach(([k,,ty])=>{let v=ty==='giorni'?[...$('f_'+k).querySelectorAll(':checked')].map(x=>x.value).join(''):$('f_'+k).value.trim();
       if(ty==='ripeti')v=v?normRipeti_(v+' '+$('f_ripu').value):'no';if(ty==='number')v=v===''?'':Number(v);o[k]=v});
     if(!o[F.f[0][0]]&&sh!=='AllenPiano'){$('f_'+F.f[0][0]).focus();return}
     if(sh==='Orario'&&((o.al&&o.al<o.dal)||o.fine<=o.inizio||!o.inizio)){toast('Controlla date e orari');return}
@@ -1552,10 +1559,10 @@ function form(sh,o0){const F=FORMS[sh],td=iso(new Date());o0=o0||(sh==='Promemor
     if(sh==='Azioni'){if(o.link&&!/^https?:\/\//i.test(o.link))o.link='https://'+o.link;if(!o0.id){o.tipo='mia';o.fatto_il='';o.avvisato_il=''}}
     o.id=o0.id||nuovoId('n');$('dlg').close();
     if(sh==='PdS'&&o0.id){const sv=o.svolti;delete o.svolti;if(sv!==''&&sv!=null&&Number(sv)!==Number(o0.svolti))modifica('pds:'+o.id,{k:'pds',fn:'pdsImposta',args:[o.id,Math.max(0,Number(sv)||0)]})}
-    modifica('salva:'+sh+':'+o.id,{k:'salva',fn:'salvaV2',args:[sh,o]});toast('Salvato')};
+    modifica('salva:'+sh+':'+o.id,{k:'salva',fn:'salvaV2',args:[sh,o]});toast('Salvato')});
   if(sh==='Scadenze'){const inp=$('f_entro'),nota=document.createElement('small');inp.after(nota);
     const vedi=()=>{const d=inp.value===o0.entro?o0.data:dataEntro_(inp.value,D.oggi,tappe());nota.textContent=d?'→ entro '+new Date(d+'T12:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'long',year:'numeric'}):inp.value?'Data non capita':''};inp.oninput=vedi;vedi()}
-  if(o0.id&&$('frmDel'))$('frmDel').onclick=()=>{if(!confirm('Eliminare?'))return;$('dlg').close();togli(sh,o0.id)};
+  if(o0.id&&$('frmDel'))setP('frmDel','onclick',()=>{if(!confirm('Eliminare?'))return;$('dlg').close();togli(sh,o0.id)});
   if(!$('dlg').open)$('dlg').showModal()}
 /* modifiche istantanee: cambio subito la pagina, il server lavora in sottofondo */
 function salvaLocale(){if(D)store.set('dash_cache',JSON.stringify(D))}
@@ -1638,22 +1645,22 @@ function pdsPiu(id,n){const p=(D.pds||[]).find(x=>String(x.id)===String(id));if(
    Le sedute in programma sono impegni con id "vm-…"; quelle fatte finiscono nel diario. */
 function renderScheda(){const t=D.oggi,v=(D.impegni||[]).filter(i=>/^vm-/.test(i.id)&&i.data>=t).sort((a,b)=>a.data<b.data?-1:1)[0],n=v&&String(v.titolo).replace(/^.*?:\s*/,'');
   const fatta=sedute().some(s=>/^vm-/.test(s.id)&&s.data===t);
-  if(!$('schedaTxt'))return;$('schedaTxt').textContent=fatta?'Seduta di oggi completata':v?(v.data===t?'Oggi':new Date(v.data+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric'}))+': '+n+(v.ora?' alle '+v.ora:''):'Serie, carichi e progressi'}
+  setText('schedaTxt',fatta?'Seduta di oggi completata':v?(v.data===t?'Oggi':new Date(v.data+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric'}))+': '+n+(v.ora?' alle '+v.ora:''):'Serie, carichi e progressi')}
 function apriScheda(){if(typeof window.chiama!=='function'||$('schedaBox'))return;const b=document.createElement('div');b.id='schedaBox';b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label','La tua scheda');
   b.innerHTML='<header><b>Scheda</b><button type="button">Chiudi</button></header><iframe src="scheda.html" title="La tua scheda" allow="clipboard-write"></iframe>';
   const chiudi=()=>{b.remove();document.documentElement.style.overflow='';removeEventListener('keydown',esc_);$('schedaBtn').focus();carica('getDashboard')},esc_=e=>{if(e.key==='Escape')chiudi()};
   b.querySelector('button').onclick=chiudi;addEventListener('keydown',esc_);document.documentElement.style.overflow='hidden';document.body.appendChild(b);b.querySelector('button').focus()}
-$('schedaBtn').onclick=apriScheda;
+setP('schedaBtn','onclick',apriScheda);
 
 /* ---------- VINTED (vinted.html dentro Cervello, solo lettura) ---------- */
 function renderVinted(){let V=null;try{V=JSON.parse(store.get('cervello_vinted'))}catch(e){}if(!V||!V.articoli)return;
   const v=V.articoli.filter(a=>a.stato==='venduto'),f=V.articoli.filter(a=>a.stato!=='venduto'&&a.urgenza!==''&&Number(a.urgenza)<=5).length,s=v.reduce((t,a)=>t+(Number(a.prezzo_vendita)||0),0);
-  $('vintedTxt').textContent=v.length+' venduti · '+s.toLocaleString('it-IT')+' €'+(f?' · '+f+' da sistemare':'')}
+  setText('vintedTxt',v.length+' venduti · '+s.toLocaleString('it-IT')+' €'+(f?' · '+f+' da sistemare':''))}
 function apriVinted(){if(typeof window.chiama!=='function'||$('schedaBox'))return;const b=document.createElement('div');b.id='schedaBox';b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label','Vinted');
   b.innerHTML='<header><b>Vinted</b><button type="button">Chiudi</button></header><iframe src="vinted.html" title="Analisi Vinted"></iframe>';
   const chiudi=()=>{b.remove();document.documentElement.style.overflow='';removeEventListener('keydown',esc_);$('vintedBtn').focus();renderVinted()},esc_=e=>{if(e.key==='Escape')chiudi()};
   b.querySelector('button').onclick=chiudi;addEventListener('keydown',esc_);document.documentElement.style.overflow='hidden';document.body.appendChild(b);b.querySelector('button').focus()}
-$('vintedBtn').onclick=apriVinted;renderVinted();
+setP('vintedBtn','onclick',apriVinted);renderVinted();
 
 /* ---------- DIARIO ALLENAMENTO ---------- */
 const sedute=()=>(D&&D.allenDiario&&D.allenDiario.sedute)||[];
@@ -1678,26 +1685,26 @@ function riassCardio(s){if(!isCardio(s.attivita))return'';const t=tipoAllen(s.at
   return[Number(s.distanza_km)?distTxt(s.distanza_km,t):'',Number(s.tempo_sec)?mmss(s.tempo_sec):'',p?passoTxt(p,t):''].filter(Boolean).join(' · ')}
 function renderCardio(){const S=sedute(),lun=lunedi(D.oggi),mese=D.oggi.slice(0,7);
   const tot=(t,f)=>S.filter(s=>tipoAllen(s.attivita)===t&&s.data<=D.oggi&&f(s)).reduce((a,s)=>a+(Number(s.distanza_km)||0),0);
-  $('cardio').innerHTML='<div class="stats">'+['corsa','nuoto'].map(t=>{const best=S.filter(s=>tipoAllen(s.attivita)===t&&passo(s)).sort((a,b)=>passo(a)-passo(b))[0],ico=t==='corsa'?'🏃':'🏊';
-    return`<div><small>${ico} questa settimana</small><strong>${distTxt(tot(t,s=>s.data>=lun),t)}</strong><span>questo mese ${distTxt(tot(t,s=>s.data.slice(0,7)===mese),t)}</span></div><div><small>${ico} miglior passo</small><strong>${best?mmss(passo(best)):'—'}</strong><span>${best?(t==='nuoto'?'ogni 100 m':'al km')+' · '+dmy(best.data):'serve distanza e tempo'}</span></div>`}).join('')+'</div>'}
+  setHTML('cardio','<div class="stats">'+['corsa','nuoto'].map(t=>{const best=S.filter(s=>tipoAllen(s.attivita)===t&&passo(s)).sort((a,b)=>passo(a)-passo(b))[0],ico=t==='corsa'?'🏃':'🏊';
+    return`<div><small>${ico} questa settimana</small><strong>${distTxt(tot(t,s=>s.data>=lun),t)}</strong><span>questo mese ${distTxt(tot(t,s=>s.data.slice(0,7)===mese),t)}</span></div><div><small>${ico} miglior passo</small><strong>${best?mmss(passo(best)):'—'}</strong><span>${best?(t==='nuoto'?'ogni 100 m':'al km')+' · '+dmy(best.data):'serve distanza e tempo'}</span></div>`}).join('')+'</div>')}
 function renderPreviste(){const M=D.mappaQuadro||[],C=D.conferme||[],viste={};
   const righe=(D.impegniOggi||[]).filter(i=>i.categoria==='Quadro Kydoimos').map(i=>{const t=norma(i.titolo)+' ';
     const v=M.filter(m=>norma(m.attivita)&&t.startsWith(norma(m.attivita)+' ')).sort((a,b)=>norma(b.attivita).length-norma(a.attivita).length)[0];
     if(!v||!v.allenamento)return'';const id=String(i.data).replace(/-/g,'')+'_'+norma(v.attivita).replace(/ /g,'-'),c=C.find(x=>x.id===id);
     if(viste[id]||(c&&c.risposta))return'';viste[id]=1;
     return`<div class="row prevista"><span class="tm">${esc(i.ora||'')}</span><div class="t"><b>${esc(v.allenamento)}</b><span>prevista · ${esc(v.attivita)}</span></div>${c?`<span class="nuovi" style="margin:0"><button type="button" data-conf="${esc(id)}:si">Sì</button><button type="button" data-conf="${esc(id)}:no">No</button></span>`:''}</div>`}).join('');
-  $('previste').innerHTML=righe}
+  setHTML('previste',righe)}
 function renderSalute(){const H=D.salute||{obiettivo:10000,giorni:[]},G=H.giorni||[],ob=H.obiettivo||10000,obS=Number(imp().ob_sonno)||7;
   const u=G.filter(g=>g.data<=D.oggi)[0],n=v=>Number(v)||0,ore=v=>{const m=Math.round(n(v)*60);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')},mig=v=>Math.round(n(v)).toLocaleString('it-IT');
-  $('saluteQuando').textContent=u?(u.data===D.oggi?'oggi':'ultimo dato: '+dmy(u.data)):'';
-  if(!u){$('salute').innerHTML=empty('Ancora nessun dato da Apple Salute: configura il Comando Rapido sull’iPhone.');return}
+  setText('saluteQuando',u?(u.data===D.oggi?'oggi':'ultimo dato: '+dmy(u.data)):'');
+  if(!u){setHTML('salute',empty('Ancora nessun dato da Apple Salute: configura il Comando Rapido sull’iPhone.'));return}
   const gg=[];for(let k=6;k>=0;k--){const d=new Date(D.oggi+'T12:00');d.setDate(d.getDate()-k);const i=iso(d);gg.push({i,r:G.find(g=>g.data===i)||{}})}
   const graf=(titolo,campo,min,fmt)=>{const mx=Math.max(min,...gg.map(x=>n(x.r[campo])));return`<div><b>${titolo}</b><div class="vol v7">${gg.map(x=>{const v=n(x.r[campo]);return`<div class="${v>=min?'cur':''}" title="${dmy(x.i)}: ${v?fmt(v):'nessun dato'}"><i style="height:${Math.round(v/mx*100)}%"></i><small>${GG[new Date(x.i+'T12:00').getDay()]}</small></div>`}).join('')}</div></div>`};
-  $('salute').innerHTML=`<div class="stats"><button type="button" data-obiettivo><small>👣 Passi</small><strong>${n(u.passi)?mig(u.passi):'—'}</strong><span>obiettivo ${mig(ob)} · cambia</span></button>
+  setHTML('salute',`<div class="stats"><button type="button" data-obiettivo><small>👣 Passi</small><strong>${n(u.passi)?mig(u.passi):'—'}</strong><span>obiettivo ${mig(ob)} · cambia</span></button>
     <div><small>😴 Sonno</small><strong>${n(u.sonno_ore)?ore(u.sonno_ore):'—'}</strong><span>${u.a_letto&&u.sveglia?esc(u.a_letto)+' → '+esc(u.sveglia):''}</span></div>
     <div><small>❤️ Battito a riposo</small><strong>${n(u.battito_riposo)||'—'}</strong><span>bpm</span></div>
     <div><small>🔥 Calorie attive</small><strong>${n(u.calorie_attive)?mig(u.calorie_attive):'—'}</strong><span>kcal</span></div></div>
-    <div class="grafici">${graf('Passi · 7 giorni','passi',ob,mig)}${graf('Sonno · 7 giorni (rosso da '+obS+' h)','sonno_ore',obS,ore)}</div>`}
+    <div class="grafici">${graf('Passi · 7 giorni','passi',ob,mig)}${graf('Sonno · 7 giorni (rosso da '+obS+' h)','sonno_ore',obS,ore)}</div>`)}
 const lunedi=iso_=>{const d=new Date(iso_+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
 function ultimaVolta(nome,escludi){for(const s of sedute()){if(s.id===escludi)continue;const g=gruppi(s).find(e=>e.nome.toLowerCase()===nome.toLowerCase());if(g)return{data:s.data,sets:g.sets}}return null}
 function recordDi(nome){let best=null,e1=0;const n=nome.trim().toLowerCase();
@@ -1707,18 +1714,18 @@ function recordDi(nome){let best=null,e1=0;const n=nome.trim().toLowerCase();
 function renderDiario(){
   const S=sedute();
   renderCardio();
-  $('diario').innerHTML=S.length?S.slice(0,8).map(s=>`<div class="row gtap" data-seduta="${esc(s.id)}" role="button" tabindex="0"><span class="tm">${dmy(s.data)}</span><div class="t"><b>${esc(s.attivita)}</b><span>${esc(riassSed(s))}${s.durata&&!Number(s.tempo_sec)?' · '+esc(s.durata)+' min':''}${String(s.fonte||'').includes('watch')?' · ⌚':''}${s.note?' · '+esc(String(s.note).slice(0,60)):''}</span></div>${ic('chev')}</div>`).join('')
-    :empty('Ancora nessuna seduta. Tocca l’attività di oggi o + per registrare esercizi, serie, ripetizioni e kg.');
+  setHTML('diario',S.length?S.slice(0,8).map(s=>`<div class="row gtap" data-seduta="${esc(s.id)}" role="button" tabindex="0"><span class="tm">${dmy(s.data)}</span><div class="t"><b>${esc(s.attivita)}</b><span>${esc(riassSed(s))}${s.durata&&!Number(s.tempo_sec)?' · '+esc(s.durata)+' min':''}${String(s.fonte||'').includes('watch')?' · ⌚':''}${s.note?' · '+esc(String(s.note).slice(0,60)):''}</span></div>${ic('chev')}</div>`).join('')
+    :empty('Ancora nessuna seduta. Tocca l’attività di oggi o + per registrare esercizi, serie, ripetizioni e kg.'));
   // volume delle ultime 8 settimane
   const lun=lunedi(D.oggi),sett=[];for(let k=7;k>=0;k--){const d=new Date(lun+'T12:00');d.setDate(d.getDate()-7*k);sett.push({w:iso(d),v:0,n:0})}
   S.forEach(s=>{const w=sett.find(x=>x.w===lunedi(s.data));if(w){w.v+=volSed(s);w.n++}});
   const mx=Math.max(1,...sett.map(x=>x.v)),cur=sett[sett.length-1];
-  $('volTxt').textContent=cur.n?kgf(cur.v)+' kg · '+cur.n+' sedute':'';
-  $('vol').innerHTML=`<div class="vol">${sett.map((x,i)=>`<div class="${i===sett.length-1?'cur':''}" title="${dmy(x.w)}: ${kgf(x.v)} kg"><i style="height:${Math.round(x.v/mx*100)}%"></i><small>${dmy(x.w)}</small></div>`).join('')}</div>`;
+  setText('volTxt',cur.n?kgf(cur.v)+' kg · '+cur.n+' sedute':'');
+  setHTML('vol',`<div class="vol">${sett.map((x,i)=>`<div class="${i===sett.length-1?'cur':''}" title="${dmy(x.w)}: ${kgf(x.v)} kg"><i style="height:${Math.round(x.v/mx*100)}%"></i><small>${dmy(x.w)}</small></div>`).join('')}</div>`);
   // record personali
   const cnt={};S.forEach(s=>gruppi(s).forEach(g=>{const k=g.nome.trim();if(k)cnt[k]=(cnt[k]||0)+1}));
   const nomi=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,12),rs=nomi.map(n=>[n,recordDi(n)]).filter(x=>x[1]&&x[1].kg>0);
-  $('rec').innerHTML=rs.length?`<div class="rec">${rs.map(([n,r])=>`<div><b>${esc(n)}</b><strong>${kgf(r.kg)} kg</strong><span>× ${r.rip} · 1RM ~${kgf(Math.round(r.e1*2)/2)} kg · ${dmy(r.data)}</span></div>`).join('')}</div>`:empty('I record compaiono dopo le prime serie con i kg.')}
+  setHTML('rec',rs.length?`<div class="rec">${rs.map(([n,r])=>`<div><b>${esc(n)}</b><strong>${kgf(r.kg)} kg</strong><span>× ${r.rip} · 1RM ~${kgf(Math.round(r.e1*2)/2)} kg · ${dmy(r.data)}</span></div>`).join('')}</div>`:empty('I record compaiono dopo le prime serie con i kg.'))}
 let W=null;   // seduta in modifica
 const BOZZA='diario_bozza';
 function apriDiario(o){o=o||{};let s=o.id?sedute().find(x=>x.id===o.id):null;
@@ -1734,7 +1741,7 @@ function disegnaDiario(){const att=[...new Set((D.allenPiano||[]).map(p=>p.attiv
   const tipo=tipoAllen(W.attivita);
   const nomi=[...new Set(sedute().flatMap(s=>(s.serie||[]).map(x=>x.esercizio)))].sort();
   $('sheet').classList.add('big');
-  $('sheet').innerHTML=`<h3>Diario · ${esc(W.attivita)}</h3>
+  setHTML('sheet',`<h3>Diario · ${esc(W.attivita)}</h3>
    <div class="g3"><div><label for="dAtt">Attività</label><input id="dAtt" list="dlAtt" value="${esc(W.attivita)}"></div><div><label for="dData">Data</label><input id="dData" type="date" value="${esc(W.data)}"></div><div><label for="dDur">Minuti</label><input id="dDur" inputmode="numeric" value="${esc(W.durata)}" placeholder="—"></div></div>
    <datalist id="dlAtt">${att.map(a=>`<option value="${esc(a)}">`).join('')}</datalist><datalist id="dlEx">${nomi.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
    ${isCardio(W.attivita)?`<div class="g2"><div><label for="dDist">Distanza (${tipo==='nuoto'?'metri':'km'})</label><input id="dDist" inputmode="decimal" value="${esc(W.dist||'')}" placeholder="${tipo==='nuoto'?'1000':'5,0'}"></div><div><label for="dTempo">Tempo (mm:ss)</label><input id="dTempo" inputmode="numbers-and-punctuation" value="${esc(W.tempo||'')}" placeholder="25:30"></div></div><div class="hint" id="dPasso" style="margin-top:6px;color:var(--mut);font-size:13px">${esc(passoBozza())}</div>`:''}
@@ -1746,9 +1753,9 @@ function disegnaDiario(){const att=[...new Set((D.allenPiano||[]).map(p=>p.attiv
      <div class="exa"><button type="button" data-sadd="${i}">+ serie</button>${u?`<button type="button" data-copia="${i}">${ic('repeat')} copia ultima volta</button>`:''}<button type="button" class="rm" data-exdel="${i}">Togli</button></div></div>`}).join('')}</div>
    <button class="addex" type="button" data-exadd>+ Esercizio</button>
    <button class="btn" type="button" data-dsalva>Salva seduta</button>
-   ${W.esiste?'<button class="btn sec" type="button" data-ddel>Elimina seduta</button>':''}`}
+   ${W.esiste?'<button class="btn sec" type="button" data-ddel>Elimina seduta</button>':''}`)}
 function leggiDiario(){if(!W||!$('dAtt'))return;W.attivita=$('dAtt').value.trim()||W.attivita;W.data=$('dData').value||W.data;W.durata=$('dDur').value.trim();W.note=$('dNote').value;
-  if($('dDist')){W.dist=$('dDist').value.trim();W.tempo=$('dTempo').value.trim();$('dPasso').textContent=passoBozza()}}
+  if($('dDist')){W.dist=$('dDist').value.trim();W.tempo=$('dTempo').value.trim();setText('dPasso',passoBozza())}}
 // distanza e tempo scritti nel modulo → { distanza_km, tempo_sec }
 function cardioBozza(){const d=Number(String(W.dist||'').replace(tipoAllen(W.attivita)==='nuoto'?/\./g:/$^/,'').replace(',','.'))||0;
   return{distanza_km:d?(tipoAllen(W.attivita)==='nuoto'?d/1000:d):'',tempo_sec:secondi(W.tempo)||''}}
@@ -1774,9 +1781,9 @@ const SUGG=['Quando arriva lo stipendio?','Quanto ho speso questo mese?','Cosa d
 /* ---------- SOLDI (dalla dashboard Finanze) ---------- */
 const euro=v=>(Number(v)<0?'−':'')+Math.abs(Number(v)||0).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 function renderSoldi(){const el=$('soldi');if(!el)return;const S=D.soldi;
-  if(!S||S.mi_devono==null){$('soldiTot').textContent='';el.innerHTML=empty(S&&S.errore?'Finanze non raggiungibile: '+esc(S.errore):'I dati di Finanze arrivano al prossimo aggiornamento.');return}
+  if(!S||S.mi_devono==null){setText('soldiTot','');el.innerHTML=empty(S&&S.errore?'Finanze non raggiungibile: '+esc(S.errore):'I dati di Finanze arrivano al prossimo aggiornamento.');return}
   const dc=S.da_classificare||{totale:0,primi:[]},ap=S.aperte||[],pr=S.proposte||[];
-  $('soldiTot').textContent=S.errore?'dato non aggiornato':(dc.totale?dc.totale+' da classificare':'');
+  setText('soldiTot',S.errore?'dato non aggiornato':(dc.totale?dc.totale+' da classificare':''));
   const kpi=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
   let h='<div class="conti">'+(S.saldo!=null?kpi(euro(S.saldo),'saldo'):'')+(S.speso!=null?kpi(euro(S.speso),'speso'+(S.speso_dal?' dal '+dmy(S.speso_dal):' nel mese')):'')+kpi(dc.totale,'da classificare')+'</div>';
   h+=`<div class="pay"><div class="amt">${euro(S.mi_devono)}</div><div class="t"><b>Mi devono ancora</b><span style="color:var(--ink2);font-size:13px">${ap.length?ap.length+(ap.length===1?' spesa divisa':' spese divise')+' · entrano nel conto quando arrivano':'nessuno ti deve soldi'}</span></div></div>`;
@@ -1802,13 +1809,13 @@ function renderLog(){const el=$('askLog');if(!el)return;const S=storia().slice(-
     +(S.length?'<button class="mini" type="button" data-chatclear>Cancella le domande</button>':'');el.scrollTop=el.scrollHeight}
 function renderAsk(){renderLog();const fatte=[...new Set(storia().filter(m=>m.r==='u').map(m=>m.t).reverse())].slice(0,3);
   const lista=fatte.concat(SUGG.filter(s=>fatte.indexOf(s)<0)).slice(0,5);
-  $('askChips').innerHTML=lista.map(q=>`<button type="button" data-ask="${esc(q)}">${esc(q)}</button>`).join('')+(storia().length?`<button type="button" data-chat>${ic('chat')} conversazione</button>`:'')}
+  setHTML('askChips',lista.map(q=>`<button type="button" data-ask="${esc(q)}">${esc(q)}</button>`).join('')+(storia().length?`<button type="button" data-chat>${ic('chat')} conversazione</button>`:''))}
 var chatAttesa=false;
 function apriChat(){const S=storia();
-  $('sheet').innerHTML=`<h3>Chiedi a Cervello</h3><div class="chat" id="chatLog">${S.length?S.map(m=>`<div class="bub ${m.r}">${m.r==='a'?md(m.t):esc(m.t)}</div>`).join(''):'<div class="empty">Chiedimi di stipendio, spese, pagamenti e scadenze.</div>'}${chatAttesa?'<div class="bub a wait">Sto guardando i tuoi dati…</div>':''}</div>
+  setHTML('sheet',`<h3>Chiedi a Cervello</h3><div class="chat" id="chatLog">${S.length?S.map(m=>`<div class="bub ${m.r}">${m.r==='a'?md(m.t):esc(m.t)}</div>`).join(''):'<div class="empty">Chiedimi di stipendio, spese, pagamenti e scadenze.</div>'}${chatAttesa?'<div class="bub a wait">Sto guardando i tuoi dati…</div>':''}</div>
    <form class="askrow" id="chatF"><input id="chatIn" placeholder="Scrivi una domanda" autocomplete="off" enterkeyhint="send" aria-label="Domanda"><button class="btn" type="submit" aria-label="Invia">${ic('send')}</button></form>
-   ${S.length?'<button class="mini" type="button" data-chatclear>Cancella le domande salvate sul telefono</button>':''}`;
-  $('chatF').onsubmit=e=>{e.preventDefault();chiedi($('chatIn').value)};
+   ${S.length?'<button class="mini" type="button" data-chatclear>Cancella le domande salvate sul telefono</button>':''}`);
+  setP('chatF','onsubmit',e=>{e.preventDefault();chiedi($('chatIn').value)});
   if(!$('dlg').open)$('dlg').showModal();const lg=$('chatLog');lg.scrollTop=lg.scrollHeight}
 function chiedi(q){q=String(q||'').trim();if(!q||chatAttesa)return;const prima=storia();
   {const c=D&&interpreta(q);if(c&&c.crea){c.fai();store.set(STORIA,JSON.stringify(prima.concat([{r:'u',t:q,q:Date.now()},{r:'a',t:'Segnato. '+c.ant,q:Date.now()}]).slice(-30)));if(!DESK.matches)apriChat();renderAsk();return}}const S=prima.concat([{r:'u',t:q,q:Date.now()}]);store.set(STORIA,JSON.stringify(S.slice(-30)));
@@ -1817,8 +1824,8 @@ function chiedi(q){q=String(q||'').trim();if(!q||chatAttesa)return;const prima=s
       const S2=storia();S2.push({r:'a',t:t+(r&&r.troncata?' …':''),q:Date.now()});store.set(STORIA,JSON.stringify(S2.slice(-30)))},
     e=>{const S2=storia();S2.push({r:'a',t:'Non sono riuscito a rispondere ('+String(e&&e.message||e).slice(0,80)+'). Riprova.',q:Date.now(),err:1});store.set(STORIA,JSON.stringify(S2.slice(-30)))})
     .then(()=>{chatAttesa=false;renderAsk();if($('dlg').open&&$('chatLog'))apriChat()})}
-$('askF').onsubmit=e=>{e.preventDefault();const v=$('askIn').value;$('askIn').value='';chiedi(v)};
-function quick(){$('sheet').innerHTML='<h3>Aggiungi</h3><div class="qa"><button data-cmd>🔍 Comando</button><button data-form="Promemoria">📝 Promemoria</button><button data-form="Scadenze">⏳ Scadenza</button><button data-form="Impegni">📅 Evento</button><button data-apri-spesa>🛒 Da comprare</button>'+`<button data-quadro="">${ic('clip')}Quadro</button>`+[['Esami','grad','Esame'],['Servizio','clip','BO/Rapporto'],['Pagamenti','wallet','Spesa fissa'],['AllenPiano','dumbbell','Allenamento']].map(([s,i,l])=>`<button data-form="${s}">${ic(i)}${l}</button>`).join('')+'</div>';$('dlg').showModal()}
+setP('askF','onsubmit',e=>{e.preventDefault();const v=$('askIn').value;setP('askIn','value','');chiedi(v)});
+function quick(){setHTML('sheet','<h3>Aggiungi</h3><div class="qa"><button data-cmd>🔍 Comando</button><button data-form="Promemoria">📝 Promemoria</button><button data-form="Scadenze">⏳ Scadenza</button><button data-form="Impegni">📅 Evento</button><button data-apri-spesa>🛒 Da comprare</button>'+`<button data-quadro="">${ic('clip')}Quadro</button>`+[['Esami','grad','Esame'],['Servizio','clip','BO/Rapporto'],['Pagamenti','wallet','Spesa fissa'],['AllenPiano','dumbbell','Allenamento']].map(([s,i,l])=>`<button data-form="${s}">${ic(i)}${l}</button>`).join('')+'</div>');$('dlg').showModal()}
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-diario],[data-seduta]'))e.target.click()});
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go],[data-edit],[data-diario],[data-seduta]');if(!b)return;const d=b.dataset;
@@ -1870,9 +1877,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
     if(si&&isCardio(a.attivita))apriDiario({att:a.attivita})}   // corsa e nuoto: chiedo subito distanza e tempo (facoltativi)
 });
 
-$('evidSel').onchange=e=>{store.set('evid',JSON.stringify({g:D.oggi,l:e.target.value}));e.target.blur();renderEvid()};
-$('evidF').onsubmit=e=>{e.preventDefault();const v=$('evidIn').value.trim();if(!v||!D)return;$('evidIn').value='';aggiungiProm(v,listaEvid())};
-$('promF').onsubmit=e=>{e.preventDefault();const v=$('promIn').value.trim();if(!v||!D)return;$('promIn').value='';const l=listaSel();store.set('lista',l);aggiungiProm(v,l)};
+setP('evidSel','onchange',e=>{store.set('evid',JSON.stringify({g:D.oggi,l:e.target.value}));e.target.blur();renderEvid()});
+setP('evidF','onsubmit',e=>{e.preventDefault();const v=$('evidIn').value.trim();if(!v||!D)return;setP('evidIn','value','');aggiungiProm(v,listaEvid())});
+setP('promF','onsubmit',e=>{e.preventDefault();const v=$('promIn').value.trim();if(!v||!D)return;setP('promIn','value','');const l=listaSel();store.set('lista',l);aggiungiProm(v,l)});
 
 function renderTelegram(){const B=D.bots||{},eur=v=>(v<0?'−':'')+'$'+Math.abs(v).toLocaleString('it-IT',{maximumFractionDigits:0}),pc=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2)+'%';
   const quando=q=>String(q||'').replace(/^\d{4}-(\d\d)-(\d\d)/,'$2/$1');
@@ -1894,27 +1901,27 @@ function renderImpostazioni(){const a=document.activeElement;if(a&&a.matches&&a.
   const seg=(k,nome,op)=>`<div class="lbl">${nome}</div><div class="seg" role="group" aria-label="${nome}">${op.map(([v,t])=>`<button type="button" data-set="${k}:${v}" aria-pressed="${I[k]===v}">${t}</button>`).join('')}</div>`;
   const sw=(k,nome,sotto)=>`<div class="opt"><span>${nome}${sotto?`<small>${sotto}</small>`:''}</span><button type="button" class="sw" role="switch" aria-checked="${I[k]!=='no'}" aria-label="${nome}" data-set="${k}:${I[k]!=='no'?'no':'si'}"></button></div>`;
   const campo=(k,nome,tipo,extra,sotto)=>`<div class="opt"><span>${nome}${sotto?`<small>${sotto}</small>`:''}</span><input type="${tipo}" data-imp="${k}" value="${esc(I[k])}" aria-label="${nome}" ${extra||''}></div>`;
-  $('setAspetto').innerHTML=seg('tema','Tema',[['light','Chiaro'],['dark','Scuro'],['auto','Automatico']])+seg('testo','Dimensione testo',[['normale','Normale'],['grande','Grande']])+sw('hero','Foto in alto');
-  $('setNotifiche').innerHTML=campo('ora_briefing','Briefing del mattino','time','','circa, ±15 minuti')+campo('ora_sera','Riassunto serale','time','','circa, ±15 minuti')
-    +sw('n_impegni','Promemoria impegni','e turni, 30 minuti prima')+sw('n_svolto','“Hai svolto?”')+sw('n_reminder','Scadenze in anticipo e saldi drop')+sw('n_trading','Pagella trading')+sw('n_quadro','Quadro cambiato','e quadro di domani')+sw('n_franchigia','Franchigia','rientro e scelta in scadenza')+campo('fr_push_min','Avviso prima del rientro (minuti)','number','inputmode="numeric" min="5" max="240" step="5"')+campo('fr_chiusura_ore','Avviso prima della chiusura (ore)','number','inputmode="numeric" min="1" max="72" step="1"')+sw('n_muse','Modifiche di Muse','quando scrive in Cervello');
-  $('setMuse').innerHTML='<div class="lbl">Muse (WhatsApp)</div>'+sw('muse_scrive','Muse può scrivere','spento: solo lettura')+sw('muse_blocca','Blocca Muse','rifiuta subito ogni richiesta')+'<p><a class="mini" href="muse.html" target="_blank" rel="noopener">Come collegare Muse</a></p>';
-  $('setObiettivi').innerHTML=campo('ob_passi','Passi al giorno','number','inputmode="numeric" min="1000" max="100000" step="500"')+campo('ob_sonno','Ore di sonno','number','inputmode="decimal" min="4" max="12" step="0.5"')+campo('ob_allen','Allenamenti a settimana','number','inputmode="numeric" min="1" max="21"')+campo('ob_studio','Minuti di studio al giorno','number','inputmode="numeric" min="10" max="720" step="10"');
-  $('setLicenze').innerHTML=(D&&(D.licenze||[]).length)?[...D.licenze].sort((a,b)=>String(a.dal).localeCompare(String(b.dal))).map(l=>`<div class="row"><span class="tm">${dmy(l.dal)}</span><div class="t" data-edit="Licenze:${esc(l.id)}"><b>${esc(l.nota||'Licenza')}</b><span>${l.al&&l.al!==l.dal?'fino al '+dmy(l.al):'un giorno'} · niente franchigie</span></div><button type="button" class="x" data-del="Licenze:${esc(l.id)}" aria-label="Elimina">${ic('x')}</button></div>`).join(''):empty('Nessuna licenza: aggiungi un periodo con +.');
+  setHTML('setAspetto',seg('tema','Tema',[['light','Chiaro'],['dark','Scuro'],['auto','Automatico']])+seg('testo','Dimensione testo',[['normale','Normale'],['grande','Grande']])+sw('hero','Foto in alto'));
+  setHTML('setNotifiche',campo('ora_briefing','Briefing del mattino','time','','circa, ±15 minuti')+campo('ora_sera','Riassunto serale','time','','circa, ±15 minuti')
+    +sw('n_impegni','Promemoria impegni','e turni, 30 minuti prima')+sw('n_svolto','“Hai svolto?”')+sw('n_reminder','Scadenze in anticipo e saldi drop')+sw('n_trading','Pagella trading')+sw('n_quadro','Quadro cambiato','e quadro di domani')+sw('n_franchigia','Franchigia','rientro e scelta in scadenza')+campo('fr_push_min','Avviso prima del rientro (minuti)','number','inputmode="numeric" min="5" max="240" step="5"')+campo('fr_chiusura_ore','Avviso prima della chiusura (ore)','number','inputmode="numeric" min="1" max="72" step="1"')+sw('n_muse','Modifiche di Muse','quando scrive in Cervello'));
+  setHTML('setMuse','<div class="lbl">Muse (WhatsApp)</div>'+sw('muse_scrive','Muse può scrivere','spento: solo lettura')+sw('muse_blocca','Blocca Muse','rifiuta subito ogni richiesta')+'<p><a class="mini" href="muse.html" target="_blank" rel="noopener">Come collegare Muse</a></p>');
+  setHTML('setObiettivi',campo('ob_passi','Passi al giorno','number','inputmode="numeric" min="1000" max="100000" step="500"')+campo('ob_sonno','Ore di sonno','number','inputmode="decimal" min="4" max="12" step="0.5"')+campo('ob_allen','Allenamenti a settimana','number','inputmode="numeric" min="1" max="21"')+campo('ob_studio','Minuti di studio al giorno','number','inputmode="numeric" min="10" max="720" step="10"'));
+  setHTML('setLicenze',(D&&(D.licenze||[]).length)?[...D.licenze].sort((a,b)=>String(a.dal).localeCompare(String(b.dal))).map(l=>`<div class="row"><span class="tm">${dmy(l.dal)}</span><div class="t" data-edit="Licenze:${esc(l.id)}"><b>${esc(l.nota||'Licenza')}</b><span>${l.al&&l.al!==l.dal?'fino al '+dmy(l.al):'un giorno'} · niente franchigie</span></div><button type="button" class="x" data-del="Licenze:${esc(l.id)}" aria-label="Elimina">${ic('x')}</button></div>`).join(''):empty('Nessuna licenza: aggiungi un periodo con +.'));
   const GN={LUN:'Lun',MAR:'Mar',MER:'Mer',GIO:'Gio',VEN:'Ven',SAB:'Sab'},OR=D&&D.orario||[];
-  $('setOrario').innerHTML=`<div class="opt"><span>Prima settimana valida<small>per le lezioni "a settimane alterne": una data qualsiasi di quella settimana</small></span><input type="date" data-imp="orario_alt_dal" value="${esc(I.orario_alt_dal||'')}" aria-label="Prima settimana valida"></div>`
-    +(OR.length?OR.map(l=>`<div class="row"><span class="tm">${GN[l.giorno]||l.giorno} ${esc(l.inizio)}</span><div class="t" data-edit="Orario:${esc(l.id)}"><b>${esc(l.materia)}</b><span>${l.periodo}° periodo ${dmy(l.dal)}–${dmy(l.al)} · ${esc(l.fine)}${l.aula?' · '+esc(l.aula):''}${/alterne/i.test(l.note)?' · sett. alterne':''}</span></div><button type="button" class="x" data-del="Orario:${esc(l.id)}" aria-label="Elimina">${ic('x')}</button></div>`).join(''):empty('Nessuna lezione.'));
-  $('setInfo').innerHTML=`<div class="opt"><span>Versione motore</span><b>${esc((D&&D.versione)||'—')}</b></div><button type="button" class="btn" data-forza style="width:100%;margin-top:10px">Forza aggiornamento</button>`;
-  if(!$('setStato').innerHTML)$('setStato').innerHTML=empty('Controllo in corso…')}
+  setHTML('setOrario',`<div class="opt"><span>Prima settimana valida<small>per le lezioni "a settimane alterne": una data qualsiasi di quella settimana</small></span><input type="date" data-imp="orario_alt_dal" value="${esc(I.orario_alt_dal||'')}" aria-label="Prima settimana valida"></div>`
+    +(OR.length?OR.map(l=>`<div class="row"><span class="tm">${GN[l.giorno]||l.giorno} ${esc(l.inizio)}</span><div class="t" data-edit="Orario:${esc(l.id)}"><b>${esc(l.materia)}</b><span>${l.periodo}° periodo ${dmy(l.dal)}–${dmy(l.al)} · ${esc(l.fine)}${l.aula?' · '+esc(l.aula):''}${/alterne/i.test(l.note)?' · sett. alterne':''}</span></div><button type="button" class="x" data-del="Orario:${esc(l.id)}" aria-label="Elimina">${ic('x')}</button></div>`).join(''):empty('Nessuna lezione.')));
+  setHTML('setInfo',`<div class="opt"><span>Versione motore</span><b>${esc((D&&D.versione)||'—')}</b></div><button type="button" class="btn" data-forza style="width:100%;margin-top:10px">Forza aggiornamento</button>`);
+  if(!$('setStato').innerHTML)setHTML('setStato',empty('Controllo in corso…'))}
 document.addEventListener('change',e=>{const t=e.target.closest('input[data-imp]');if(!t)return;const k=t.dataset.imp;if(t.type==='text'){salvaImp(k,t.value.trim().slice(0,400));toast('Salvato');return}const v=String(t.value).replace(',','.');
   const ok=t.type==='date'?(v===''||/^\d{4}-\d\d-\d\d$/.test(v)):t.type==='time'?/^\d\d:\d\d$/.test(v):v!==''&&Number(v)>=Number(t.min)&&Number(v)<=Number(t.max);
   if(!ok){toast('Valore non valido');t.value=imp()[k];return}salvaImp(k,v);toast('Salvato')});
 function caricaStato(){chiamaQ('statoCollegamenti',[],false).then(L=>{
-    $('setStato').innerHTML=(L||[]).map(x=>`<div class="opt"><span>${x.ok?'✅':'❌'} ${esc(x.nome)}<small>${esc([x.nota,x.quando].filter(Boolean).join(' · '))}</small></span></div>`).join('')+'<button type="button" class="mini" data-stato>Ricontrolla</button>'},
-  ()=>{$('setStato').innerHTML=empty('Stato non disponibile: controlla la connessione.')+'<button type="button" class="mini" data-stato>Riprova</button>'})}
+    setHTML('setStato',(L||[]).map(x=>`<div class="opt"><span>${x.ok?'✅':'❌'} ${esc(x.nome)}<small>${esc([x.nota,x.quando].filter(Boolean).join(' · '))}</small></span></div>`).join('')+'<button type="button" class="mini" data-stato>Ricontrolla</button>')},
+  ()=>{setHTML('setStato',empty('Stato non disponibile: controlla la connessione.')+'<button type="button" class="mini" data-stato>Riprova</button>')})}
 
 /* ---------- METEO LIVORNO (Open-Meteo, senza chiave, cache 30 minuti) ---------- */
 function disegnaMeteo(m){const c=m.code,i=c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌦️':c<=86?'🌨️':'⛈️';
-  $('meteo').innerHTML=`<b>${i} ${Math.round(m.t)}°</b><span>max ${Math.round(m.max)}° · min ${Math.round(m.min)}°</span><span>Livorno</span>`}
+  setHTML('meteo',`<b>${i} ${Math.round(m.t)}°</b><span>max ${Math.round(m.max)}° · min ${Math.round(m.min)}°</span><span>Livorno</span>`)}
 function meteo(){let m=null;try{m=JSON.parse(store.get('meteo')||'null')}catch(e){}
   if(m)disegnaMeteo(m);if(m&&Date.now()-m.quando<30*60000)return;
   fetch('https://api.open-meteo.com/v1/forecast?latitude=43.55&longitude=10.31&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FRome&forecast_days=1')
@@ -1937,12 +1944,12 @@ function svgAnelli(p){return'<svg viewBox="0 0 92 92" aria-hidden="true">'+[[40,
   return`<circle cx="46" cy="46" r="${r}" fill="none" stroke="var(${col})" stroke-opacity=".18" stroke-width="9"/>`+(p[i]>0?`<circle cx="46" cy="46" r="${r}" fill="none" stroke="var(${col})" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*p[i]} ${C}" transform="rotate(-90 46 46)"/>`:'')}).join('')+'</svg>'}
 function renderAnelli(){const a=anelliDi(D.oggi),n=serie(),it=x=>Math.round(x).toLocaleString('it-IT'),dot=v=>`<i style="background:var(${v})"></i>`;
   const stato=a.fatto?'fatto ✓':a.giust?'giustificato':a.previsto?'da fare':'riposo ✓';
-  $('anelli').innerHTML=`<div class="anelli">${svgAnelli(a.p)}<div class="alegg"><div>${dot('--r1')}👣 ${it(a.passi)} / ${it(a.obP)}</div>
+  setHTML('anelli',`<div class="anelli">${svgAnelli(a.p)}<div class="alegg"><div>${dot('--r1')}👣 ${it(a.passi)} / ${it(a.obP)}</div>
     <div>${dot('--r2')}💪 ${stato}${!a.fatto&&a.previsto?`<button type="button" class="mini" data-giustifica>${a.giust?'annulla':'giustifica'}</button>`:''}</div>
-    <div>${dot('--r3')}📚 ${a.studio} / ${a.obS} min</div></div><div class="fuoco" title="Giorni di fila con tutti e tre gli anelli chiusi"><b>🔥 ${n}</b><span>${n===1?'giorno':'giorni'}</span></div></div>`;
+    <div>${dot('--r3')}📚 ${a.studio} / ${a.obS} min</div></div><div class="fuoco" title="Giorni di fila con tutti e tre gli anelli chiusi"><b>🔥 ${n}</b><span>${n===1?'giorno':'giorni'}</span></div></div>`);
   const gg=[];for(let k=6;k>=0;k--){const d=new Date(D.oggi+'T12:00');d.setDate(d.getDate()-k);gg.push(d)}
-  $('anelli7').innerHTML='<div class="sette">'+gg.map(d=>{const x=anelliDi(iso(d));return`<div title="${dmy(iso(d))}: ${it(x.passi)} passi, ${x.studio} min di studio">${GG[d.getDay()]}${svgAnelli(x.p)}${x.chiusi?'🔥':x.giust?'✋':'&nbsp;'}</div>`}).join('')+'</div>';
-  $('streak7').textContent='serie di '+n+(n===1?' giorno':' giorni')}
+  setHTML('anelli7','<div class="sette">'+gg.map(d=>{const x=anelliDi(iso(d));return`<div title="${dmy(iso(d))}: ${it(x.passi)} passi, ${x.studio} min di studio">${GG[d.getDay()]}${svgAnelli(x.p)}${x.chiusi?'🔥':x.giust?'✋':'&nbsp;'}</div>`}).join('')+'</div>');
+  setText('streak7','serie di '+n+(n===1?' giorno':' giorni'))}
 function giustifica(){if((D.giustifiche||[]).some(g=>g.data===D.oggi)){togli('Giustifiche',D.oggi);return}
   const m=prompt('Perché oggi salti l’allenamento?','Guardia');if(m===null)return;
   modifica('salva:Giustifiche:'+D.oggi,{k:'salva',fn:'salvaV2',args:['Giustifiche',{id:D.oggi,data:D.oggi,motivo:m.trim().slice(0,100)||'giustificato'}]});toast('Giustificato: la serie resta')}
@@ -1958,15 +1965,15 @@ function tickPomo(){if(POMO&&POMO.fine&&Date.now()>=POMO.fine){if(navigator.vibr
     else{POMO=null;toast('Pausa finita')}salvaPomo()}
   disegnaPomo()}
 function disegnaPomo(){const ms=POMO?restoPomo():(Number(imp().pomo_studio)||25)*60000,t=mmss(Math.ceil(ms/1000));
-  $('pomoTempo').textContent=t;$('pomoFase').textContent=!POMO?'':(POMO.fase==='pausa'?'pausa':'studio')+(POMO.fine?'':' · fermo');
-  $('pomoGo').textContent=!POMO?'Avvia':POMO.fine?'Pausa':'Riprendi';$('pomoMat').disabled=!!POMO;
+  setText('pomoTempo',t);setText('pomoFase',!POMO?'':(POMO.fase==='pausa'?'pausa':'studio')+(POMO.fine?'':' · fermo'));
+  setText('pomoGo',!POMO?'Avvia':POMO.fine?'Pausa':'Riprendi');setP('pomoMat','disabled',!!POMO);
   const chip=$('pomoChip');chip.hidden=!POMO||document.body.dataset.p==='acc';if(POMO)chip.textContent=(POMO.fase==='pausa'?'☕ ':'⏱️ ')+t}
 function pomo(azione){
   if(azione==='avvia'){if(!POMO){const t=(Number(imp().pomo_studio)||25)*60000;POMO={id:nuovoId('st'),mat:$('pomoMat').value||'Studio',fase:'studio',tot:t,resto:t,fine:Date.now()+t}}
     else if(POMO.fine){POMO.resto=restoPomo();POMO.fine=null}else POMO.fine=Date.now()+POMO.resto}
   else if(POMO){if(POMO.fase==='studio'){const fatti=Math.floor((POMO.tot-restoPomo())/60000);if(fatti>=1)registraStudio(fatti,Date.now());else toast('Meno di un minuto: non registrato')}POMO=null}
   salvaPomo();disegnaPomo()}
-$('pomoChip').onclick=()=>go('acc');
+setP('pomoChip','onclick',()=>go('acc'));
 const oreTxt=m=>m>=60?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+' min';
 function renderStudio(){const E=D.esami||[],materie=[...new Set(E.filter(e=>e.giorni>=0).concat(E).map(e=>e.materia).concat('Altro'))],sel=$('pomoMat');
   if(sel.dataset.m!==materie.join('|')){const prima=POMO?POMO.mat:sel.value||store.get('pomo_mat');sel.innerHTML=materie.map(m=>`<option>${esc(m)}</option>`).join('');sel.dataset.m=materie.join('|');if(materie.includes(prima))sel.value=prima}
@@ -1974,13 +1981,13 @@ function renderStudio(){const E=D.esami||[],materie=[...new Set(E.filter(e=>e.gi
   document.querySelectorAll('#timer input[data-imp]').forEach(i=>{if(document.activeElement!==i)i.value=imp()[i.dataset.imp]});
   const S=D.studio||[],lun=lunedi(D.oggi),per=l=>l.reduce((o,x)=>(o[x.materia]=(o[x.materia]||0)+(Number(x.minuti)||0),o),{});
   const sett=per(S.filter(x=>x.data>=lun&&x.data<=D.oggi)),tot=per(S),mx=Math.max(1,...Object.values(sett)),somma=Object.values(sett).reduce((a,b)=>a+b,0);
-  $('studioTot').textContent=somma?oreTxt(somma)+' questa settimana':'';
+  setText('studioTot',somma?oreTxt(somma)+' questa settimana':'');
   const prossimi=E.filter(e=>e.giorni>=0);
-  $('studio').innerHTML=(Object.keys(sett).length?'<div class="lbl">Questa settimana</div>'+Object.keys(sett).sort((a,b)=>sett[b]-sett[a]).map(m=>`<div class="row"><div class="t"><b>${esc(m)}</b><span>${oreTxt(sett[m])}</span><div class="bar"><i style="--w:${sett[m]/mx}" data-w="${sett[m]/mx}"></i></div></div></div>`).join(''):empty('Nessuna sessione questa settimana. Avvia il timer.'))
+  setHTML('studio',(Object.keys(sett).length?'<div class="lbl">Questa settimana</div>'+Object.keys(sett).sort((a,b)=>sett[b]-sett[a]).map(m=>`<div class="row"><div class="t"><b>${esc(m)}</b><span>${oreTxt(sett[m])}</span><div class="bar"><i style="--w:${sett[m]/mx}" data-w="${sett[m]/mx}"></i></div></div></div>`).join(''):empty('Nessuna sessione questa settimana. Avvia il timer.'))
     +(prossimi.length?'<div class="lbl">Totale verso gli esami</div>'+prossimi.map(e=>`<div class="row"><div class="t"><b>${esc(e.materia)}</b><span>tra ${e.giorni} giorni</span></div><b>${oreTxt(tot[e.materia]||0)}</b></div>`).join(''):'')
-    +(S.length?'<div class="lbl">Ultime sessioni</div>'+S.slice().sort((a,b)=>String(b.data).localeCompare(String(a.data))).slice(0,5).map(x=>`<div class="row"><span class="tm">${dmy(x.data)}</span><div class="t"><b>${esc(x.materia)}</b><span>${x.minuti} min</span></div><button type="button" class="x" data-studiodel="${esc(x.id)}" aria-label="Elimina sessione">${ic('x')}</button></div>`).join(''):'');
+    +(S.length?'<div class="lbl">Ultime sessioni</div>'+S.slice().sort((a,b)=>String(b.data).localeCompare(String(a.data))).slice(0,5).map(x=>`<div class="row"><span class="tm">${dmy(x.data)}</span><div class="t"><b>${esc(x.materia)}</b><span>${x.minuti} min</span></div><button type="button" class="x" data-studiodel="${esc(x.id)}" aria-label="Elimina sessione">${ic('x')}</button></div>`).join(''):''));
   disegnaPomo()}
-$('pomoMat').onchange=()=>store.set('pomo_mat',$('pomoMat').value);
+setP('pomoMat','onchange',()=>store.set('pomo_mat',$('pomoMat').value));
 setInterval(()=>{try{tickPomo()}catch(e){console.error(e)}},1000);
 
 /* ---------- BARRA COMANDI ---------- */
@@ -2035,18 +2042,18 @@ function disegnaCmd(){const q=$('cmdIn').value,r=interpreta(q),trovati=D?cercaTu
   if(trovati.length)h+='<div class="lbl">Trovati</div>'+trovati.map(x=>`<button type="button" class="cvoce" data-cvai="${x.p}"><span>${x.i} ${esc(x.t)}</span><small>${dmy(x.d)}</small></button>`).join('');
   if(!r&&q.trim()&&!trovati.length)h+='<button type="button" class="cvoce primo" data-cgemini><span>✨ Non l’ho capito: chiedo a Gemini</span><small>Invio ⏎</small></button>';
   if(!q.trim())h='<div class="lbl">Prova con</div>'+['spesa uova e latte','domani alle 8 dosb','aggiornare pass entro gennaio','ricordami di portare il caricabatterie a casa','SIMAP +2','fatto palestra','corsa 5 km 25:00','aggiorna quadro','vai a workout'].map(x=>`<button type="button" class="cvoce" data-cesempio="${x}"><span>${x}</span></button>`).join('');
-  $('cmdOut').innerHTML=h}
-function apriCmd(){if($('dlg').open)$('dlg').close();CMD.nota='';$('cmdIn').value='';disegnaCmd();if(!$('cmd').open)$('cmd').showModal();$('cmdIn').focus()}
+  setHTML('cmdOut',h)}
+function apriCmd(){if($('dlg').open)$('dlg').close();CMD.nota='';setP('cmdIn','value','');disegnaCmd();if(!$('cmd').open)$('cmd').showModal();$('cmdIn').focus()}
 function eseguiCmd(i){const x=CMD.r&&(CMD.r.scelte?CMD.r.scelte[i]:CMD.r);if(!x)return;if(!x.resta)$('cmd').close();x.fai()}
-function chiediGemini(){const q=$('cmdIn').value.trim();if(!q)return;$('cmdOut').innerHTML=empty('Chiedo a Gemini…');
+function chiediGemini(){const q=$('cmdIn').value.trim();if(!q)return;setHTML('cmdOut',empty('Chiedo a Gemini…'));
   chiamaQ('interpretaComando',[q],false).then(r=>{if($('cmdIn').value.trim()!==q)return;
       if(r&&r.domanda){$('cmd').close();go('oggi');chiedi(q);return}
-      if(r&&r.comando&&interpreta(r.comando)){CMD.nota='Gemini ha capito così: controlla e premi Invio';$('cmdIn').value=r.comando;disegnaCmd();return}
-      $('cmdOut').innerHTML=empty('Non ho capito. Cancella e prova con uno degli esempi.')},
-    ()=>{$('cmdOut').innerHTML=empty('Gemini non è raggiungibile.')})}
-function istruzioniQuadro(){$('cmdOut').innerHTML='<ol><li>Apri il <a href="https://49-12-20-182.sslip.io/kydoimos/" target="_blank" rel="noopener">Quadro Kydoimos</a> e fai il login.</li><li>Tocca il preferito <b>Sync Cervello</b> (Mac: barra dei preferiti; iPhone: segnalibri di Safari).</li><li>Torni qui con le attività aggiornate.</li></ol><p style="margin-top:10px"><a href="sync-quadro.html" target="_blank">Non hai il preferito? Installalo da qui</a></p>'}
-$('cmdIn').oninput=()=>{CMD.nota='';disegnaCmd()};
-$('cmdF').onsubmit=e=>{e.preventDefault();disegnaCmd();if(CMD.r)eseguiCmd(0);else if(CMD.trovati.length){$('cmd').close();go(CMD.trovati[0].p)}else chiediGemini()};
+      if(r&&r.comando&&interpreta(r.comando)){CMD.nota='Gemini ha capito così: controlla e premi Invio';setP('cmdIn','value',r.comando);disegnaCmd();return}
+      setHTML('cmdOut',empty('Non ho capito. Cancella e prova con uno degli esempi.'))},
+    ()=>{setHTML('cmdOut',empty('Gemini non è raggiungibile.'))})}
+function istruzioniQuadro(){setHTML('cmdOut','<ol><li>Apri il <a href="https://49-12-20-182.sslip.io/kydoimos/" target="_blank" rel="noopener">Quadro Kydoimos</a> e fai il login.</li><li>Tocca il preferito <b>Sync Cervello</b> (Mac: barra dei preferiti; iPhone: segnalibri di Safari).</li><li>Torni qui con le attività aggiornate.</li></ol><p style="margin-top:10px"><a href="sync-quadro.html" target="_blank">Non hai il preferito? Installalo da qui</a></p>')}
+setP('cmdIn','oninput',()=>{CMD.nota='';disegnaCmd()});
+setP('cmdF','onsubmit',e=>{e.preventDefault();disegnaCmd();if(CMD.r)eseguiCmd(0);else if(CMD.trovati.length){$('cmd').close();go(CMD.trovati[0].p)}else chiediGemini()});
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&String(e.key).toLowerCase()==='k'){e.preventDefault();$('cmd').open?$('cmd').close():apriCmd()}});
 $('cmd').addEventListener('click',e=>{if(e.target===$('cmd'))$('cmd').close()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -2055,7 +2062,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.cfai!=null)eseguiCmd(Number(d.cfai));
   else if(d.cvai){$('cmd').close();go(d.cvai)}
   else if('cgemini' in d)chiediGemini();
-  else if(d.cesempio){$('cmdIn').value=d.cesempio;disegnaCmd();$('cmdIn').focus()}
+  else if(d.cesempio){setP('cmdIn','value',d.cesempio);disegnaCmd();$('cmdIn').focus()}
   else if('giustifica' in d)giustifica();
   else if(d.pomo)pomo(d.pomo);
   else if(d.studiodel){if(confirm('Eliminare la sessione?'))togli('Studio',d.studiodel)}});
@@ -2065,10 +2072,10 @@ const COLONNE={oggi:[['conf','lez','agenda','soldiHome'],['nond','scadHome'],['a
   acc:[['pds','quadro','storico'],['esami','timer'],['studio','turni','serv','cal','appsAcc']],
   gym:[['scheda','oggi','diario'],['wgym','cardio','vol','rec'],['anelli7','salute','piano']],
   tg:[['tgT'],['tgD']],set:[['aspetto','obiettivi','licenze','orario','info'],['azioni','notifiche','stato']]};
-const DENTRO={lez:'lezHome',week:'weekOggi',conf:'confCard',agenda:'agenda',prossimi:'impegni',scad:'scad',prom:'prom',scadHome:'scadHome',nond:'nond',sett:'sett',evid:'evid',azioni:'setAzioni',soldiHome:'soldiHome',anelli:'anelli',timer:'timer',studio:'studio',storico:'storico',anelli7:'anelli7',ask:'askF',apps:'apps',
-  pds:'pds',esami:'esami',turni:'turni',quadro:'quadro',serv:'servizio',cal:'cal',appsAcc:'appsAcc',oggi:'allen',scheda:'schedaBtn',diario:'diario',wgym:'weekGym',cardio:'cardio',vol:'vol',rec:'rec',salute:'salute',piano:'piano',
+const DENTRO={scheda:'schedaTxt',lez:'lezHome',week:'weekOggi',conf:'confCard',agenda:'agenda',prossimi:'impegni',scad:'scad',prom:'prom',scadHome:'scadHome',nond:'nond',sett:'sett',evid:'evid',azioni:'setAzioni',soldiHome:'soldiHome',anelli:'anelli',timer:'timer',studio:'studio',storico:'storico',anelli7:'anelli7',ask:'askF',apps:'apps',
+  pds:'pds',esami:'esami',turni:'turni',quadro:'quadro',serv:'servizio',cal:'cal',appsAcc:'appsAcc',oggi:'allen',diario:'diario',wgym:'weekGym',cardio:'cardio',vol:'vol',rec:'rec',salute:'salute',piano:'piano',
   tgT:'tgTrading',tgD:'tgDrop',aspetto:'setAspetto',obiettivi:'setObiettivi',licenze:'setLicenze',orario:'setOrario',info:'setInfo',notifiche:'setNotifiche',stato:'setStato'};
-const CARD={smarco:$('smarcoBox')};Object.keys(DENTRO).forEach(k=>{CARD[k]=$(DENTRO[k]).closest('.c')});
+const CARD={smarco:$('smarcoBox')};Object.keys(DENTRO).forEach(k=>{const e=$(DENTRO[k]);CARD[k]=e&&e.closest('.c')||document.createElement('div')});
 Object.keys(CARD).forEach(k=>{if(k!=='smarco')CARD[k].dataset.d=k});
 const ORDINE=Object.keys(COLONNE).map(p=>{const b=document.querySelector('#p-'+p+' .bento');return{p,b,figli:[...b.children]}});
 function disponi(){ORDINE.forEach(({p,b,figli})=>{
@@ -2088,9 +2095,9 @@ function rispondi(id,r,fonte){if(navigator.vibrate)navigator.vibrate(15);
 function renderConferme(){const tutte=(D&&D.conferme)||[],att=tutte.filter(c=>!c.risposta),fatte=tutte.filter(c=>c.risposta).slice(0,10);
   $('confCard').style.display=att.length?'':'none';
   const c=att[0],btn=(r,l,gh)=>`<button type="button" class="btn ${gh?'ghost':''}" data-conf="${esc(c.id)}:${r}" data-fonte="card">${l}</button>`;
-  $('conf').innerHTML=c?`<div class="conf1"><b>✅ Hai svolto ${esc(c.attivita_quadro)}? <small style="color:var(--mut);font-weight:500">${c.data===D.oggi?'':dmy(c.data)}${att.length>1?' · +'+(att.length-1):''}</small></b>${btn('si','Sì')}${btn('no','No',1)}</div>`:'';
+  setHTML('conf',c?`<div class="conf1"><b>✅ Hai svolto ${esc(c.attivita_quadro)}? <small style="color:var(--mut);font-weight:500">${c.data===D.oggi?'':dmy(c.data)}${att.length>1?' · +'+(att.length-1):''}</small></b>${btn('si','Sì')}${btn('no','No',1)}</div>`:'');
   const bs=(x,r,l)=>`<button type="button" class="btn ghost" data-conf="${esc(x.id)}:${r}" data-fonte="manuale">${l}</button>`;
-  $('storico').innerHTML=(fatte.length?'<div class="lbl">Ultime risposte</div>'+fatte.map(c=>`<div class="row"><span class="tm">${dmy(c.data)}</span><div class="t"><b>${esc(c.attivita_quadro)}</b><span>${c.risposta==='si'?'Svolta':'Non svolta'}${c.riga_pds?'':' · solo storico'}</span></div>${c.risposta==='si'?bs(c,'no','Cambia in No'):bs(c,'si','Cambia in Sì')}</div>`).join(''):'')||empty('Nessuna risposta negli ultimi 7 giorni.')}
+  setHTML('storico',(fatte.length?'<div class="lbl">Ultime risposte</div>'+fatte.map(c=>`<div class="row"><span class="tm">${dmy(c.data)}</span><div class="t"><b>${esc(c.attivita_quadro)}</b><span>${c.risposta==='si'?'Svolta':'Non svolta'}${c.riga_pds?'':' · solo storico'}</span></div>${c.risposta==='si'?bs(c,'no','Cambia in No'):bs(c,'si','Cambia in Sì')}</div>`).join(''):'')||empty('Nessuna risposta negli ultimi 7 giorni.'))}
 // la notifica apre …/cervello/#conferma=<id>
 let LINKC=null;
 function leggiLink(){const m=location.hash.match(/conferma=([A-Za-z0-9_-]+)(?:&r=(si|no))?/);if(!m)return;LINKC={id:m[1],r:m[2]};history.replaceState(null,'',location.pathname+location.search);apriLink()}
@@ -2098,18 +2105,18 @@ function apriLink(){if(!LINKC||!D)return;const c=(D.conferme||[]).find(x=>x.id==
   const r=LINKC.r;LINKC=null;
   if(r){setTimeout(()=>rispondi(c.id,r,'notifica'),0);return}
   const st='width:100%;font-size:22px;padding:22px;margin-top:12px';
-  $('sheet').innerHTML=`<h3>Hai svolto ${esc(c.attivita_quadro)}?</h3><p>${dmy(c.data)}${c.risposta?' · risposta attuale: '+(c.risposta==='si'?'Sì':'No'):''}</p><button class="btn" style="${st}" data-conf="${esc(c.id)}:si" data-fonte="notifica">Sì</button><button class="btn ghost" style="${st};background:transparent;border:1px solid var(--line);box-shadow:none;color:inherit" data-conf="${esc(c.id)}:no" data-fonte="notifica">No</button>`;
+  setHTML('sheet',`<h3>Hai svolto ${esc(c.attivita_quadro)}?</h3><p>${dmy(c.data)}${c.risposta?' · risposta attuale: '+(c.risposta==='si'?'Sì':'No'):''}</p><button class="btn" style="${st}" data-conf="${esc(c.id)}:si" data-fonte="notifica">Sì</button><button class="btn ghost" style="${st};background:transparent;border:1px solid var(--line);box-shadow:none;color:inherit" data-conf="${esc(c.id)}:no" data-fonte="notifica">No</button>`);
   if(!$('dlg').open)$('dlg').showModal()}
 addEventListener('hashchange',()=>{leggiLink();if(LINKC&&LIVE)carica('getDashboard')});
 /* inserimento veloce di un'attività del quadro */
 function formQuadro(){const M=(D&&D.mappaQuadro)||[];
   if(!M.length){toast('Aggiorna la pagina: elenco attività non ancora caricato');return}
-  $('sheet').innerHTML=`<h3>Attività del quadro</h3><form id="fq"><label for="q_att">Attività</label><select id="q_att">${M.map((m,i)=>`<option value="${i}">${esc(m.attivita)}</option>`).join('')}</select><label for="q_data">Data</label><input id="q_data" type="date" value="${iso(new Date())}" required><label for="q_ora">Ora inizio</label><input id="q_ora" type="time" required><label for="q_dur">Durata (minuti)</label><input id="q_dur" type="number" inputmode="numeric" min="0"><label for="q_luogo">Luogo (facoltativo)</label><input id="q_luogo"><button class="btn" type="submit">Salva</button></form>`;
-  const dur=()=>{$('q_dur').value=M[$('q_att').value].durata_min||''};$('q_att').onchange=dur;dur();
-  $('fq').onsubmit=e=>{e.preventDefault();const m=M[$('q_att').value],ora=$('q_ora').value,min=Number($('q_dur').value)||0,luogo=$('q_luogo').value.trim();let fine='';
+  setHTML('sheet',`<h3>Attività del quadro</h3><form id="fq"><label for="q_att">Attività</label><select id="q_att">${M.map((m,i)=>`<option value="${i}">${esc(m.attivita)}</option>`).join('')}</select><label for="q_data">Data</label><input id="q_data" type="date" value="${iso(new Date())}" required><label for="q_ora">Ora inizio</label><input id="q_ora" type="time" required><label for="q_dur">Durata (minuti)</label><input id="q_dur" type="number" inputmode="numeric" min="0"><label for="q_luogo">Luogo (facoltativo)</label><input id="q_luogo"><button class="btn" type="submit">Salva</button></form>`);
+  const dur=()=>{setP('q_dur','value',M[$('q_att').value].durata_min||'')};setP('q_att','onchange',dur);dur();
+  setP('fq','onsubmit',e=>{e.preventDefault();const m=M[$('q_att').value],ora=$('q_ora').value,min=Number($('q_dur').value)||0,luogo=$('q_luogo').value.trim();let fine='';
     if(min){const[h,mm]=ora.split(':').map(Number),t=(h*60+mm+min)%1440;fine=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
     const o={id:nuovoId('q'),titolo:m.attivita+(luogo?' @ '+luogo:''),data:$('q_data').value,ora,fine,categoria:'Quadro Kydoimos',note:''};
-    $('dlg').close();modifica('salva:Impegni:'+o.id,{k:'salva',fn:'salvaV2',args:['Impegni',o]});toast('Salvato')};
+    $('dlg').close();modifica('salva:Impegni:'+o.id,{k:'salva',fn:'salvaV2',args:['Impegni',o]});toast('Salvato')});
   if(!$('dlg').open)$('dlg').showModal()}
 leggiLink();
 
@@ -2117,7 +2124,7 @@ leggiLink();
 function leggiQuadroLink(){if(location.hash.indexOf('#quadro=')!==0)return;let p=null;
   try{p=JSON.parse(decodeURIComponent(location.hash.slice(8)))}catch(e){}
   history.replaceState(null,'',location.pathname+location.search);
-  const mostra=(t,h)=>{$('sheet').innerHTML=`<h3>${t}</h3>${h}`;if(!$('dlg').open)$('dlg').showModal()};
+  const mostra=(t,h)=>{setHTML('sheet',`<h3>${t}</h3>${h}`);if(!$('dlg').open)$('dlg').showModal()};
   if(!p){mostra('Sync non riuscito','<p>Il collegamento è incompleto. Rilancia il preferito dal Quadro.</p>');return}
   mostra('Sync Cervello','<p>Aggiorno gli impegni…</p>');
   chiamaQ('syncQuadro',[p],false).then(r=>{const n=(a,uno,tanti)=>a.length+' '+(a.length===1?uno:tanti);
