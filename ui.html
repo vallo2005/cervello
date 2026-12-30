@@ -315,10 +315,12 @@ body[data-p=acc]{--a1:#1b6b47;--a2:#9a780f;--a1s:rgba(27,107,71,.12);--a2s:rgba(
 body[data-p=gym]{--a1:#d50f1c;--a2:#151515;--a1s:rgba(213,15,28,.10);--a2s:rgba(21,21,21,.07);--paper:#f2eeee;--paper2:#e7dfdf;--card:#fff;--ink:#160c0d;--ink2:#46383a;--mut:#6f5f61;--rail:#151010}
 body[data-p=tg]{--a1:#1c86bf;--a2:#17679a;--a1s:rgba(34,158,217,.12);--a2s:rgba(23,103,154,.09);--paper:#ecf3f7;--paper2:#dfeaf1;--card:#fff;--ink:#0e1b24;--ink2:#354955;--mut:#5b707d;--rail:#17435e}
 body[data-p=fin]{--a1:#1f5a3a;--a2:#b8902a;--a1s:rgba(31,90,58,.12);--a2s:rgba(184,144,42,.14);--paper:#e6ede4;--paper2:#d7e2d6;--card:#fbfcf4;--ink:#0f2418;--ink2:#2c4837;--mut:#526b5a;--rail:#0f3a27;--line:rgba(31,90,58,.16)}
+body[data-p=vin]{--a1:#007782;--a2:#0a5c63;--a1s:rgba(0,119,130,.11);--a2s:rgba(10,92,99,.09);--paper:#eaf3f3;--paper2:#dbeaea;--card:#fff;--ink:#0c1d1f;--ink2:#334a4c;--mut:#5a7173;--rail:#0b3d42}
 body[data-p=set]{--a1:#4b5058;--a2:#4b5058;--a1s:rgba(75,80,88,.10);--a2s:rgba(75,80,88,.07);--paper:#f0f0f2;--paper2:#e4e4e8;--card:#fff;--ink:#17181b;--ink2:#41434a;--mut:#65686f;--rail:#2c2e33}
 body.dark[data-p=oggi]{--a1:#ff4a60;--a2:#6d98ff;--a1s:rgba(255,74,96,.13);--a2s:rgba(109,152,255,.13);--paper:#090d19;--paper2:#161d31;--card:#111728;--ink:#eef1fa;--ink2:#c2c9dc;--mut:#8e97b0;--rail:#16254f;--btn:#2f5fd0;--line:rgba(255,255,255,.09)}
 body.dark[data-p=acc]{--a1:#47c98c;--a2:#e0bc4c;--a1s:rgba(71,201,140,.13);--a2s:rgba(224,188,76,.13);--paper:#07130c;--paper2:#16291d;--card:#0e1e15;--ink:#eef4e8;--ink2:#c3d3c2;--mut:#8ca593;--rail:#16402c;--btn:#e0bc4c;--btnink:#10200f;--line:rgba(224,188,76,.16)}
 body.dark[data-p=gym]{--a1:#ff3d49;--a2:#9a9a9a;--a1s:rgba(255,61,73,.14);--a2s:rgba(255,255,255,.05);--paper:#0c0808;--paper2:#211717;--card:#171010;--ink:#f6eeee;--ink2:#d3c4c5;--mut:#a18f91;--rail:#241516;--btn:#d50f1c;--line:rgba(255,255,255,.09)}
+body.dark[data-p=vin]{--a1:#39c2c9;--a2:#8adfe3;--a1s:rgba(57,194,201,.14);--a2s:rgba(138,223,227,.09);--paper:#071213;--paper2:#132527;--card:#0e1c1e;--ink:#eaf5f5;--ink2:#bcd3d4;--mut:#86a2a4;--rail:#0f3a3e;--btn:#007782;--line:rgba(255,255,255,.09)}
 body.dark[data-p=tg]{--a1:#4fb8ee;--a2:#8fd0f5;--a1s:rgba(79,184,238,.13);--a2s:rgba(143,208,245,.09);--paper:#081117;--paper2:#162631;--card:#101c25;--ink:#ecf4f9;--ink2:#bfd0da;--mut:#889da9;--rail:#14384f;--btn:#1c86bf;--line:rgba(255,255,255,.09)}
 body.dark[data-p=set]{--a1:#c3c7cf;--a2:#c3c7cf;--a1s:rgba(255,255,255,.08);--a2s:rgba(255,255,255,.05);--paper:#0d0d0f;--paper2:#232327;--card:#18181b;--ink:#f1f1f3;--ink2:#c9cad0;--mut:#94969e;--rail:#2c2d32;--btn:#d9dbe0;--btnink:#141416;--line:rgba(255,255,255,.09)}
 .btn,body.dark .btn{background:var(--btn);color:var(--btnink)}
@@ -680,6 +682,27 @@ body[data-p=tg] .fab.cerca,body[data-p=set] .fab.cerca{display:grid;bottom:calc(
   #schedaFrame{flex:1 1 auto;height:auto;min-height:0;border-radius:var(--r-lg)}
   .stats.mini{grid-template-columns:1fr 1fr}
 }
+/* sezione Vinted */
+.vkpi{grid-template-columns:repeat(3,minmax(0,1fr))}.vtop>.ch h2{white-space:nowrap}
+@media (max-width:1023px){.tabbar button{font-size:10px;letter-spacing:-.01em}}
+.vnota{margin:10px 0 0;color:var(--mut);font-size:14px}
+.vchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.vchips button{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:600 15px var(--font);cursor:pointer}
+.vchips button b{color:var(--mut);font-weight:600;margin-left:2px}
+.vchips button[aria-pressed=true]{background:var(--a1);border-color:var(--a1);color:#fff}.vchips button[aria-pressed=true] b{color:#fff;opacity:.85}
+.vart1{border-top:1px solid var(--line);padding:12px 0}.vart1:first-child{border-top:0;padding-top:4px}
+.vsu{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.vsu b{font-size:16px;overflow-wrap:anywhere}
+.vpz{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;color:var(--a1)}
+.vdg{margin:3px 0 0;font-size:14px;font-weight:700;color:var(--mut)}.vdg.ok{color:#1f9d55}.vdg.warn{color:#c47f00}.vdg.bad{color:#d93f3f}
+body.dark .vdg.ok{color:#4cc38a}body.dark .vdg.warn{color:#f0b13c}body.dark .vdg.bad{color:#ff6b6b}
+.vaz{margin:3px 0 0;font-size:15px}.vnm{margin:4px 0 0;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.vtxt{margin:0 0 12px;color:var(--ink2)}.vlink{display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:1024px){
+  #p-vin .bento{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);flex:none;margin:64px 0 4px;align-items:start}
+  #p-vin .bento>.c{grid-column:auto}#p-vin .bento>.vtop{grid-column:1/-1}#p-vin .bento>.vart{grid-row:span 3}
+  #p-vin.page.on{height:auto}
+  .vkpi{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
 </style>
 </head>
 <body data-p="oggi">
@@ -789,8 +812,16 @@ body[data-p=tg] .fab.cerca,body[data-p=set] .fab.cerca{display:grid;bottom:calc(
     <div class="bento">
       <div class="c s12 soldi" id="soldiCard"><div class="ch"><h2><svg class="i"><use href="#i-landmark"/></svg>Soldi</h2><small id="soldiTot"></small></div><div id="soldi"></div></div>
       <div class="c s12"><div class="ch"><h2><svg class="i"><use href="#i-wallet"/></svg>Da pagare</h2><button class="ib" data-form="Pagamenti" aria-label="Aggiungi spesa fissa"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="pagare"></div></div>
-      <button type="button" class="c s12 dark schedaBtn" id="vintedBtn"><span><b>Vinted</b><small id="vintedTxt">Vendite, prezzi e cosa migliorare</small></span><i>Apri</i></button>
+      <button type="button" class="c s12 dark schedaBtn" id="vintedBtn"><span><b>Vinted</b><small id="vintedTxt">Vendite, prezzi e cosa migliorare</small></span><i>Vai</i></button>
     </div><div id="finEl"></div></section>
+  <section class="page" id="p-vin">
+    <h1 class="titolo">Vinted</h1>
+    <div class="bento">
+      <div class="c s12 vtop"><div class="ch"><h2>🏷️ Il tuo armadio</h2><small id="vinAgg"></small></div><div class="stats vkpi" id="vinKpi"></div><p class="vnota" id="vinNota" hidden></p></div>
+      <div class="c s12 vart"><div class="ch"><h2>Articoli</h2><button class="ib" data-vinric aria-label="Aggiorna i dati Vinted"><svg class="i"><use href="#i-repeat"/></svg></button></div><div class="vchips" id="vinChips" role="group" aria-label="Filtra gli articoli"></div><div id="vinLista"></div></div>
+      <div class="c s12" id="vinConfC" hidden><div class="ch"><h2>Altri venditori</h2><small>per confronto</small></div><div id="vinProfili"></div></div>
+      <div class="c s12"><div class="ch"><h2>Come aggiornarla</h2></div><p class="vtxt">Manda a Claude il video o gli screenshot del tuo armadio Vinted: legge visualizzazioni, preferiti e offerte, aggiorna i dati e ti dice cosa cambiare in ogni annuncio.</p><a class="btn vlink" href="https://claude.ai/artifact/WgV7L69yjZp6sxZvRzWgC1" target="_blank" rel="noopener">Apri l’analisi completa</a></div>
+    </div></section>
   <section class="page" id="p-set">
     <h1 class="titolo">Impostazioni</h1>
     <div class="bento">
@@ -816,6 +847,7 @@ body[data-p=tg] .fab.cerca,body[data-p=set] .fab.cerca{display:grid;bottom:calc(
   <button type="button" data-go="gym"><i aria-hidden="true">💪</i>Workout</button>
   <button type="button" data-go="tg"><i aria-hidden="true">✈️</i>Telegram</button>
   <button type="button" data-go="fin"><i aria-hidden="true">💶</i>Finanze</button>
+  <button type="button" data-go="vin"><i aria-hidden="true">🏷️</i>Vinted</button>
   <button type="button" data-go="set"><i aria-hidden="true">⚙️</i>Impostazioni</button>
 </nav>
 
@@ -1519,9 +1551,9 @@ function render(){if(D.impostazioni){IMP_LOC=D.impostazioni;store.set('cervello_
 /* ---------- azioni ---------- */
 function toast(t){const el=$('toast');el.innerHTML=ic('check')+esc(t);el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2000)}
 const upd=d=>{D=d;render()};
-const TAB=['oggi','fare','acc','gym','tg','fin','set'];
+const TAB=['oggi','fare','acc','gym','tg','fin','vin','set'];
 function go(p){if(!TAB.includes(p))p='oggi';store.set('tab',p);const doIt=()=>{document.body.dataset.p=p;theme();document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));
-  document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===p));scrollTo({top:0});dispatchEvent(new Event('resize'));if(p==='set')caricaStato();if(p==='fin')caricaFinanze()};
+  document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===p));scrollTo({top:0});dispatchEvent(new Event('resize'));if(p==='set')caricaStato();if(p==='fin')caricaFinanze();if(p==='vin')caricaVin()};
   document.startViewTransition&&!LITE?document.startViewTransition(doIt):doIt()}
 
 /* ---------- sezione Finanze: Cervello non calcola, legge dal ponte ---------- */
@@ -1681,12 +1713,43 @@ setP('schedaBtn','onclick',apriScheda);
 /* ---------- VINTED (vinted.html dentro Cervello, solo lettura) ---------- */
 function renderVinted(){let V=null;try{V=JSON.parse(store.get('cervello_vinted'))}catch(e){}if(!V||!V.articoli)return;
   const v=V.articoli.filter(a=>a.stato==='venduto'),f=V.articoli.filter(a=>a.stato!=='venduto'&&a.urgenza!==''&&Number(a.urgenza)<=5).length,s=v.reduce((t,a)=>t+(Number(a.prezzo_vendita)||0),0);
-  setText('vintedTxt',v.length+' venduti · '+s.toLocaleString('it-IT')+' €'+(f?' · '+f+' da sistemare':''))}
+  setText('vintedTxt',v.length+(v.length===1?' venduto · ':' venduti · ')+s.toLocaleString('it-IT')+' €'+(f?' · '+f+' da sistemare':''))}
 function apriVinted(){if(typeof window.chiama!=='function'||$('schedaBox'))return;const b=document.createElement('div');b.id='schedaBox';b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label','Vinted');
   b.innerHTML='<header><b>Vinted</b><button type="button">Chiudi</button></header><iframe src="vinted.html" title="Analisi Vinted"></iframe>';
   const chiudi=()=>{b.remove();document.documentElement.style.overflow='';removeEventListener('keydown',esc_);$('vintedBtn').focus();renderVinted()},esc_=e=>{if(e.key==='Escape')chiudi()};
   b.querySelector('button').onclick=chiudi;addEventListener('keydown',esc_);document.documentElement.style.overflow='hidden';document.body.appendChild(b);b.querySelector('button').focus()}
-setP('vintedBtn','onclick',apriVinted);renderVinted();
+setP('vintedBtn','onclick',()=>go('vin'));renderVinted();
+/* ---------- VINTED: sezione a parte. Dati in sola lettura dal file vinted_AAAAMMGGHHMM.svg su Drive (il più recente) ---------- */
+let VIN=null,vinVista='',vinJob=null;
+const vn=v=>v===''||v==null||isNaN(Number(v))?null:Number(v),veur=v=>v.toLocaleString('it-IT',{maximumFractionDigits:2})+' €',vnum=v=>v.toLocaleString('it-IT');
+function caricaVin(forza){try{const c=JSON.parse(store.get('cervello_vinted'));if(c&&c.articoli){VIN=c;renderVin()}}catch(e){}
+  if(!VIN)renderVin();
+  if(typeof window.chiama!=='function'||(vinJob&&!forza))return vinJob;
+  return vinJob=window.chiama('getAssets',[]).then(A=>{const k=Object.keys(A||{}).filter(x=>/^vinted_\d{12}$/.test(x)).sort().pop();if(!k)throw new Error('non trovo i dati Vinted su Drive');return window.chiama('getAsset',[A[k].id])})
+    .then(u=>{const svg=new TextDecoder().decode(Uint8Array.from(atob(String(u).split(',')[1]),c=>c.charCodeAt(0)));VIN=JSON.parse(new DOMParser().parseFromString(svg,'image/svg+xml').querySelector('metadata').textContent);
+      store.set('cervello_vinted',JSON.stringify(VIN));renderVin();renderVinted();if(forza)toast('Vinted aggiornato')})
+    .catch(e=>{vinJob=null;setP('vinNota','hidden',false);setText('vinNota',(VIN?'Mostro gli ultimi dati salvati. ':'')+'Dati non raggiungibili: '+(e&&e.message||e))})}
+function renderVin(){
+  if(!VIN||!VIN.articoli){setText('vinAgg','');setHTML('vinKpi','');setHTML('vinChips','');setHTML('vinLista',empty(typeof window.chiama==='function'?'Carico i dati…':'I dati Vinted si vedono dentro l’app Cervello.'));return}
+  const A=VIN.articoli,on=A.filter(a=>a.stato!=='venduto'),ve=A.filter(a=>a.stato==='venduto'),fare=on.filter(a=>vn(a.urgenza)!==null&&vn(a.urgenza)<=5).sort((a,b)=>vn(a.urgenza)-vn(b.urgenza));
+  const somma=(l,k)=>l.some(a=>vn(a[k])!==null)?l.reduce((t,a)=>t+(vn(a[k])||0),0):null,vis=somma(on,'visite'),pre=somma(on,'preferiti'),off=somma(on,'offerte');
+  if(!vinVista)vinVista=fare.length?'fare':'online';
+  setText('vinAgg',VIN.aggiornato?'al '+String(VIN.aggiornato).split('-').reverse().slice(0,2).join('/'):'');
+  const nota=vis===null?'Mancano visualizzazioni e preferiti: manda a Claude il video dell’armadio.':'';
+  setP('vinNota','hidden',!nota);if(nota)setText('vinNota',nota);
+  setHTML('vinKpi',[[vnum(on.length),'In vendita'],[vis===null?'—':vnum(vis),'Visite'],[pre===null?'—':vnum(pre),'Preferiti'],[off===null?'—':vnum(off),'Offerte'],[vnum(ve.length),'Venduti'],[veur(somma(ve,'prezzo_vendita')||0),'Incasso']]
+    .map(([b,t])=>`<div><small>${t}</small><strong>${esc(b)}</strong></div>`).join(''));
+  setHTML('vinChips',[['fare','Da fare',fare.length],['online','In vendita',on.length],['venduti','Venduti',ve.length]].map(([k,t,q])=>`<button type="button" data-vinvista="${k}" aria-pressed="${vinVista===k}">${t} <b>${q}</b></button>`).join(''));
+  const L=vinVista==='fare'?fare:vinVista==='venduti'?ve:on;
+  setHTML('vinLista',L.length?L.map(a=>{const u=vn(a.urgenza),pz=vinVista==='venduti'?vn(a.prezzo_vendita):vn(a.prezzo),cl=u===null?'':u===3?'bad':u<=2?'ok':u<=5?'warn':'';
+      const pl=(x,u,t)=>vnum(x)+' '+(x===1?u:t),m=[vn(a.visite)!==null&&pl(vn(a.visite),'visita','visite'),vn(a.preferiti)!==null&&pl(vn(a.preferiti),'preferito','preferiti'),vn(a.offerte)&&pl(vn(a.offerte),'offerta','offerte'),vn(a.minimo)!==null&&'minimo '+veur(vn(a.minimo)),a.mercato&&'simili '+a.mercato].filter(Boolean);
+      return`<article class="vart1"><div class="vsu"><b>${esc(a.nome)}</b><span class="vpz">${pz===null?'':veur(pz)}</span></div>${vinVista==='venduti'?'':`${a.diagnosi?`<p class="vdg ${cl}">${esc(a.diagnosi)}</p>`:''}${a.azione?`<p class="vaz">${esc(a.azione)}</p>`:''}${m.length?`<p class="vnm">${esc(m.join(' · '))}</p>`:''}`}</article>`}).join('')
+    :empty(vinVista==='fare'?(vis===null?'Ancora nessuna diagnosi: servono le visualizzazioni.':'Niente di urgente: lascia lavorare gli annunci.'):'Ancora niente qui.'));
+  const P=VIN.profili||[];setP('vinConfC','hidden',!P.length);
+  setHTML('vinProfili',P.map(p=>`<article class="vart1"><b>${esc(p.nome||'')}</b><p class="vnm">${esc([p.tipo,p.recensioni&&p.recensioni+' recensioni',p.prezzo_medio&&'prezzo medio '+p.prezzo_medio+' €'].filter(Boolean).join(' · '))}</p>${p.nota||p.lezione?`<p class="vaz">${esc(p.lezione||p.nota)}</p>`:''}</article>`).join(''))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vinvista]');if(b){vinVista=b.dataset.vinvista;renderVin();return}
+  if(e.target.closest('[data-vinric]'))caricaVin(true)});
+
 
 /* ---------- DIARIO ALLENAMENTO ---------- */
 const sedute=()=>(D&&D.allenDiario&&D.allenDiario.sedute)||[];
