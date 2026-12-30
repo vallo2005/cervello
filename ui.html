@@ -1638,7 +1638,7 @@ function pdsPiu(id,n){const p=(D.pds||[]).find(x=>String(x.id)===String(id));if(
    Le sedute in programma sono impegni con id "vm-…"; quelle fatte finiscono nel diario. */
 function renderScheda(){const t=D.oggi,v=(D.impegni||[]).filter(i=>/^vm-/.test(i.id)&&i.data>=t).sort((a,b)=>a.data<b.data?-1:1)[0],n=v&&String(v.titolo).replace(/^.*?:\s*/,'');
   const fatta=sedute().some(s=>/^vm-/.test(s.id)&&s.data===t);
-  $('schedaTxt').textContent=fatta?'Seduta di oggi completata':v?(v.data===t?'Oggi':new Date(v.data+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric'}))+': '+n+(v.ora?' alle '+v.ora:''):'Serie, carichi e progressi'}
+  if(!$('schedaTxt'))return;$('schedaTxt').textContent=fatta?'Seduta di oggi completata':v?(v.data===t?'Oggi':new Date(v.data+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric'}))+': '+n+(v.ora?' alle '+v.ora:''):'Serie, carichi e progressi'}
 function apriScheda(){if(typeof window.chiama!=='function'||$('schedaBox'))return;const b=document.createElement('div');b.id='schedaBox';b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label','La tua scheda');
   b.innerHTML='<header><b>Scheda</b><button type="button">Chiudi</button></header><iframe src="scheda.html" title="La tua scheda" allow="clipboard-write"></iframe>';
   const chiudi=()=>{b.remove();document.documentElement.style.overflow='';removeEventListener('keydown',esc_);$('schedaBtn').focus();carica('getDashboard')},esc_=e=>{if(e.key==='Escape')chiudi()};
@@ -2063,10 +2063,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 /* ---------- desktop: le stesse card divise in colonne ---------- */
 const COLONNE={oggi:[['conf','lez','agenda','soldiHome'],['nond','scadHome'],['anelli','smarco','sett','evid']],fare:[['scad'],['prom'],['prossimi','week','ask','apps']],
   acc:[['pds','quadro','storico'],['esami','timer'],['studio','turni','serv','cal','appsAcc']],
-  gym:[['oggi','diario'],['wgym','cardio','vol','rec'],['anelli7','salute','piano']],
+  gym:[['scheda','oggi','diario'],['wgym','cardio','vol','rec'],['anelli7','salute','piano']],
   tg:[['tgT'],['tgD']],set:[['aspetto','obiettivi','licenze','orario','info'],['azioni','notifiche','stato']]};
 const DENTRO={lez:'lezHome',week:'weekOggi',conf:'confCard',agenda:'agenda',prossimi:'impegni',scad:'scad',prom:'prom',scadHome:'scadHome',nond:'nond',sett:'sett',evid:'evid',azioni:'setAzioni',soldiHome:'soldiHome',anelli:'anelli',timer:'timer',studio:'studio',storico:'storico',anelli7:'anelli7',ask:'askF',apps:'apps',
-  pds:'pds',esami:'esami',turni:'turni',quadro:'quadro',serv:'servizio',cal:'cal',appsAcc:'appsAcc',oggi:'allen',diario:'diario',wgym:'weekGym',cardio:'cardio',vol:'vol',rec:'rec',salute:'salute',piano:'piano',
+  pds:'pds',esami:'esami',turni:'turni',quadro:'quadro',serv:'servizio',cal:'cal',appsAcc:'appsAcc',oggi:'allen',scheda:'schedaBtn',diario:'diario',wgym:'weekGym',cardio:'cardio',vol:'vol',rec:'rec',salute:'salute',piano:'piano',
   tgT:'tgTrading',tgD:'tgDrop',aspetto:'setAspetto',obiettivi:'setObiettivi',licenze:'setLicenze',orario:'setOrario',info:'setInfo',notifiche:'setNotifiche',stato:'setStato'};
 const CARD={smarco:$('smarcoBox')};Object.keys(DENTRO).forEach(k=>{CARD[k]=$(DENTRO[k]).closest('.c')});
 Object.keys(CARD).forEach(k=>{if(k!=='smarco')CARD[k].dataset.d=k});
